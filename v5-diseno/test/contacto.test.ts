@@ -53,3 +53,20 @@ test('contacto: saludo sin nombre utilizable', () => {
   assert.equal(saludoContacto('  '), 'Hola, te escribo de las clases.');
   assert.equal(saludoContacto('Ana'), 'Hola Ana, te escribo de las clases.');
 });
+
+test('contacto hostil: letras o caracteres de URL nunca arman un link wa.me', () => {
+  for (const malo of ['123?text=otro', '099 123 456&x=1', 'Carla 099123456', 'javascript:alert(1)', '12/34']) {
+    assert.equal(numeroWaMe(malo), '', `no debe normalizar ${malo}`);
+    const bloque = bloqueContacto('Carla T.', malo);
+    assert.equal(bloque.link, null, `sin link para ${malo}`);
+    assert.equal(bloque.visible, malo, 'el número se ve tal como se cargó para poder corregirlo');
+    assert.match(bloque.ayuda!, /Revisá el teléfono/);
+  }
+});
+
+test('contacto válido en formatos habituales sigue generando link', () => {
+  for (const bueno of ['099 123 456', '+598 99 123 456', '(099) 123-456', '+54 9 11 2345 6789']) {
+    assert.ok(numeroWaMe(bueno), `debe aceptar ${bueno}`);
+    assert.ok(bloqueContacto('Ana', bueno).link, `debe generar link para ${bueno}`);
+  }
+});

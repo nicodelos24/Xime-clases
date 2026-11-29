@@ -50,6 +50,16 @@ test('validación: acepta acentos, apóstrofos y guiones; ancla 1..31; contacto 
   assert.deepEqual(validarAlumno({ ...Input, contacto: '' }), {}, 'contacto vacío es opcional');
 });
 
+test('contacto: rechaza letras y caracteres de URL (seguridad wa.me)', () => {
+  assert.ok(validarAlumno({ ...Input, contacto: '123?text=otro' }).contacto);
+  assert.ok(validarAlumno({ ...Input, contacto: '099 123 456&x=1' }).contacto);
+  assert.ok(validarAlumno({ ...Input, contacto: 'Carla 099123456' }).contacto);
+  assert.ok(validarAlumno({ ...Input, contacto: '123' }).contacto, 'menos de 6 dígitos no es un teléfono');
+  assert.ok(validarAlumno({ ...Input, contacto: '1'.repeat(16) }).contacto, 'más de 15 dígitos se rechaza');
+  assert.deepEqual(validarAlumno({ ...Input, contacto: '099 123 456' }), {});
+  assert.deepEqual(validarAlumno({ ...Input, contacto: '+598 99 123 456' }), {});
+});
+
 test('iniciales: 1–2 letras, sin acentos', () => {
   assert.equal(iniciales('Nora Pérez'), 'NP');
   assert.equal(iniciales('  ana  '), 'A');

@@ -18,6 +18,7 @@ export type Modalidad = 'mensual' | 'individual';
 export type FormaPago = 'mensual-fijo' | 'por-clase' | 'otro';
 
 import type { DeudaIndividual } from './cobros.ts';
+import { telefonoEsValido } from './prefijo.ts';
 
 /** Ficha persistida. `id` estable: lo usan los pagos y la agenda histórica. */
 export type AlumnoFicha = {
@@ -139,6 +140,9 @@ export function validarAlumno(input: AlumnoFichaInput): Record<string, string> {
   }
   const contacto = texto(input.contacto);
   if (contacto.length > 120) errores.contacto = 'El contacto es demasiado largo (máximo 120 caracteres)';
+  else if (contacto && !telefonoEsValido(contacto)) {
+    errores.contacto = 'Revisá el teléfono: solo números y los signos +, espacios, guiones y paréntesis';
+  }
   if (input.fechaAlta !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(input.fechaAlta)) {
     errores.fechaAlta = 'Fecha de registro inválida';
   } else if (input.fechaAlta !== undefined) {

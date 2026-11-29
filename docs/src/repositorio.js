@@ -15,11 +15,11 @@
  *    cancelaciones, reversiones, reprogramaciones y el estado por hora.
  *  - Nunca se borra una clase: el historial de eventos queda en la clase.
  */
-import { cancelarClase, crearClase, deshacerCancelacion, deshacerMarcada, marcarDada, reconciliar, registrarMensajeEnviado, reprogramarClase, } from './clases.js?v=202611280542';
-import { hoyLocal } from './reloj.js?v=202611280542';
-import { anularPago as anularPagoDominio, corregirFechaPago as corregirFechaPagoDominio, normalizarPagosGuardados, registrarPago as registrarPagoDominio, } from './cobros.js?v=202611280542';
-import { crearAlumno, editarAlumno, esFotoValida, esIdAlumno, normalizarFichaGuardada, } from './alumnos.js?v=202611280542';
-import { conExcepcion, crearClaseSuelta, crearRutina, generarOcurrencias, generarOcurrenciasEnRango, } from './agendar.js?v=202611280542';
+import { cancelarClase, crearClase, deshacerCancelacion, deshacerMarcada, marcarDada, reconciliar, registrarMensajeEnviado, reprogramarClase, } from './clases.js?v=202611290825';
+import { hoyLocal } from './reloj.js?v=202611290825';
+import { anularPago as anularPagoDominio, corregirFechaPago as corregirFechaPagoDominio, normalizarPagosGuardados, registrarPago as registrarPagoDominio, } from './cobros.js?v=202611290825';
+import { crearAlumno, editarAlumno, esFotoValida, esIdAlumno, normalizarFichaGuardada, } from './alumnos.js?v=202611290825';
+import { conExcepcion, crearClaseSuelta, crearRutina, generarOcurrencias, generarOcurrenciasEnRango, } from './agendar.js?v=202611290825';
 /**
  * Versión del formato guardado. v2 agregó `alumnos` (Pieza C); las rutinas
  * semanales (20/11) se guardan como campo ADITIVO `rutinas` SIN subir la
@@ -49,18 +49,57 @@ export function almacenMemoria(inicial = null) {
     };
 }
 /**
+ * Modo demo (28-nov): los datos de la muestra se guardan en `sessionStorage`,
+ * que dura lo que dure la pestaña y se borra al cerrarla. La persistencia entre
+ * pantallas y el refresh (F5) siguen funcionando; lo que NO queda es una copia
+ * permanente de nombres/teléfonos/tarifas en el disco del navegador.
+ * `sessionStorage` → `localStorage` como respaldo si el navegador no lo expone.
+ * Puede activarse con `?demo=1` o con `XIME_DEMO=1` en el servidor de prueba.
+ */
+export function modoDemo(ventana = globalThis) {
+    try {
+        if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('demo') === '1')
+            return true;
+    }
+    catch { /* sin URL: no activa demo */ }
+    try {
+        if (typeof process !== 'undefined' && process.env?.XIME_DEMO === '1')
+            return true;
+    }
+    catch { /* sin process: no activa demo */ }
+    return Boolean(ventana.sessionStorage);
+}
+/** Borra TODO rastro local de la demo (estado, rutinas y prefijo de móvil). */
+export function reiniciarDatosDemo(ventana = globalThis) {
+    for (const almacen of [ventana.sessionStorage, ventana.localStorage]) {
+        if (!almacen)
+            continue;
+        try {
+            for (const clave of [CLAVE_ESTADO, CLAVE_RUTINAS, 'xime.v5.prefijo-movil']) {
+                if (almacen.removeItem)
+                    almacen.removeItem(clave);
+                else
+                    almacen.setItem(clave, '');
+            }
+        }
+        catch { /* storage bloqueado: la app sigue en memoria */ }
+    }
+}
+/**
  * `localStorage` del navegador, con respaldo en memoria si no existe o si
  * el navegador lo bloquea (modo privado, cuota llena): la app nunca rompe
  * por persistencia.
  */
-export function almacenLocalStorage(ventana = globalThis) {
+export function almacenLocalStorage(ventana = globalThis, demo = modoDemo(ventana)) {
     let ultimo = null;
     let soloMemoria = false;
+    const destino = () => demo ? (ventana.sessionStorage ?? ventana.localStorage ?? null) : (ventana.localStorage ?? null);
+    const nombre = demo ? 'sessionStorage' : 'localStorage';
     return {
         leer: () => {
             if (!soloMemoria) {
                 try {
-                    ultimo = ventana.localStorage?.getItem(CLAVE_ESTADO) ?? null;
+                    ultimo = destino()?.getItem(CLAVE_ESTADO) ?? null;
                 }
                 catch {
                     soloMemoria = true;
@@ -71,9 +110,10 @@ export function almacenLocalStorage(ventana = globalThis) {
         escribir: (texto, requierePersistencia = false) => {
             if (!soloMemoria) {
                 try {
-                    if (!ventana.localStorage)
-                        throw new Error('localStorage no disponible');
-                    ventana.localStorage.setItem(CLAVE_ESTADO, texto);
+                    const almacen = destino();
+                    if (!almacen)
+                        throw new Error(`${nombre} no disponible`);
+                    almacen.setItem(CLAVE_ESTADO, texto);
                     ultimo = texto;
                     return;
                 }
@@ -90,7 +130,7 @@ export function almacenLocalStorage(ventana = globalThis) {
             if (soloMemoria)
                 return null;
             try {
-                return ventana.localStorage?.getItem(CLAVE_RUTINAS) ?? null;
+                return destino()?.getItem(CLAVE_RUTINAS) ?? null;
             }
             catch {
                 return null;
@@ -103,9 +143,10 @@ export function almacenLocalStorage(ventana = globalThis) {
                 return;
             }
             try {
-                if (!ventana.localStorage)
-                    throw new Error('localStorage no disponible');
-                ventana.localStorage.setItem(CLAVE_RUTINAS, texto);
+                const almacen = destino();
+                if (!almacen)
+                    throw new Error(`${nombre} no disponible`);
+                almacen.setItem(CLAVE_RUTINAS, texto);
             }
             catch {
                 if (requierePersistencia)

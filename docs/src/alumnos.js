@@ -11,6 +11,7 @@
  * tutor/contacto como campo opcional no habilitado. Ninguna pantalla lo pide
  * para dar de alta; si se completa, es un dato sintético más de la ficha.
  */
+import { telefonoEsValido } from './prefijo.js?v=202611290825';
 /** Grupos existentes de la demo (seleccionables, sin crear grupos nuevos). */
 export const GRUPOS_DEMO = ['Martes A', 'Martes B', 'Viernes', 'Lunes', 'Sábado'];
 export const COLORES = ['avatar', 'avatar-2', 'avatar-3', 'avatar-4', 'avatar-5', 'avatar-6'];
@@ -68,6 +69,9 @@ export function validarAlumno(input) {
     const contacto = texto(input.contacto);
     if (contacto.length > 120)
         errores.contacto = 'El contacto es demasiado largo (máximo 120 caracteres)';
+    else if (contacto && !telefonoEsValido(contacto)) {
+        errores.contacto = 'Revisá el teléfono: solo números y los signos +, espacios, guiones y paréntesis';
+    }
     if (input.fechaAlta !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(input.fechaAlta)) {
         errores.fechaAlta = 'Fecha de registro inválida';
     }

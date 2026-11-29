@@ -1,26 +1,26 @@
 // Clases v5 · navegación + funcionamiento (auto-marcado, Cancelar clase, WhatsApp)
 // La estética vive en tokens.css/propuesta.css; acá solo se cambian estados,
 // textos y el flujo de cancelación. Sin emoji: solo SVG de icons.js.
-import { horaClase, } from './src/clases.js?v=202611280542';
-import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage } from './src/repositorio.js?v=202611280542';
-import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202611280542';
-import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202611280542';
-import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202611280542';
-import { precioPrecargado, precio } from './src/tarifas.js?v=202611280542';
-import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202611280542';
-import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202611280542';
-import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202611280542';
-import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202611280542';
-import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202611280542';
-import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202611280542';
-import { pistaDeTira } from './src/scroll-pista.js?v=202611280542';
-import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202611280542';
-import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202611280542';
-import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202611280542';
-import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202611280542';
-import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202611280542';
-import { bloqueContacto } from './src/contacto.js?v=202611280542';
-import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, } from './src/whatsapp.js?v=202611280542';
+import { horaClase, } from './src/clases.js?v=202611290825';
+import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo } from './src/repositorio.js?v=202611290825';
+import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202611290825';
+import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202611290825';
+import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202611290825';
+import { precioPrecargado, precio } from './src/tarifas.js?v=202611290825';
+import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202611290825';
+import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202611290825';
+import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202611290825';
+import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202611290825';
+import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202611290825';
+import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202611290825';
+import { pistaDeTira } from './src/scroll-pista.js?v=202611290825';
+import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202611290825';
+import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202611290825';
+import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202611290825';
+import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202611290825';
+import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202611290825';
+import { bloqueContacto } from './src/contacto.js?v=202611290825';
+import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoSeguro, telefonoValido, } from './src/whatsapp.js?v=202611290825';
 /* ------------------------------------------------- estado persistente (local) */
 const reloj = relojDelDispositivo();
 /** Quién opera la app hoy: único dueño. En Fase 4 sale de la sesión. */
@@ -29,6 +29,30 @@ const QUIEN = 'dueño';
 // ahí todo comando se guarda en localStorage (un refresh no pierde nada).
 const repo = new RepositorioClases(almacenLocalStorage(), reloj, datosDemo, fichasDemo);
 let clases;
+/**
+ * Modo demo (seguridad 28-nov): con `?demo=1` (o XIME_DEMO=1 en el servidor)
+ * los datos de la muestra viven en `sessionStorage` y NO se escribe PII en
+ * `localStorage`. El banner de la app hace visible que la pestaña es una demo:
+ * al cerrarla no queda rastro. Los ajustes (prefijo) siguen la misma regla.
+ */
+const demoEnUrl = (() => {
+    try {
+        return new URLSearchParams(location.search).get('demo') === '1';
+    }
+    catch {
+        return false;
+    }
+})();
+const demoActivo = modoDemo();
+/** Almacén de ajustes del dispositivo, con la misma regla que el repositorio. */
+function almacenAjustes() {
+    try {
+        return demoActivo ? (globalThis.sessionStorage ?? globalThis.localStorage ?? null) : (globalThis.localStorage ?? null);
+    }
+    catch {
+        return null;
+    }
+}
 /* ------------------------------------------------------------------- helpers */
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -2058,8 +2082,11 @@ function abrirFichaConCobro(ficha, origen, alCrear) {
     // Contacto (arreglo funcional): el número real se VE en la ficha y el botón
     // abre wa.me con ESE número. Sin número no se muestra un link falso.
     const contacto = bloqueContacto(ficha.nombre, ficha.contacto ?? '', prefijoMovil);
+    // `linkAvisoSeguro` (seguridad 28-nov): si el teléfono no es un número
+    // utilizable devuelve null en vez de lanzar; la ficha nunca se rompe por un
+    // contacto mal cargado.
     const avisoLink = deuda && contacto.link
-        ? linkAvisoVencimiento({ telefono: conPrefijo(ficha.contacto, prefijoMovil), nombre: ficha.nombre, vencimiento: deuda.fecha, montoUYU: deuda.alumno.montoUYU })
+        ? linkAvisoSeguro({ telefono: conPrefijo(ficha.contacto, prefijoMovil), nombre: ficha.nombre, vencimiento: deuda.fecha, montoUYU: deuda.alumno.montoUYU })
         : null;
     // Cabecera con chips (rediseño 23-nov, A4/B8): alumno + deuda + vencimiento
     // a la vista, cada dato en su chip. Deuda solo si la hay; sin deuda, el
@@ -2086,7 +2113,8 @@ function abrirFichaConCobro(ficha, origen, alCrear) {
     <p>${texto}${ultimo || deuda || individualPendiente ? burbujaAyuda(ayudaCobro) : ''}</p>
     ${contacto.visible
         ? `<p class="ficha-contacto"><span class="ficha-contacto-rotulo">WhatsApp</span> <b>${esc(contacto.visible)}</b></p>`
-        : `<p class="al-sub">${esc(contacto.ayuda ?? '')}</p>`}
+        : ''}
+    ${contacto.ayuda ? `<p class="al-sub ficha-contacto-aviso"${contacto.visible ? ' role="alert"' : ''}>${esc(contacto.ayuda)}</p>` : ''}
     <div class="ficha-acciones">
       ${contacto.link ? `<a class="cobros-link ficha-accion ficha-accion-wa" href="${contacto.link}" target="_blank" rel="noopener" data-wa><svg class="ico ficha-wa-ico" width="16" height="16" aria-hidden="true"><use href="#i-wa"/></svg>Enviar WhatsApp</a>` : ''}
       ${avisoLink ? `<a class="cobros-link ficha-accion" href="${avisoLink}" target="_blank" rel="noopener" data-avisar>Avisar por WhatsApp (por vencer)</a>` : ''}
@@ -3066,15 +3094,24 @@ function abrirPago(nombre, periodo, monto, origen, pago, fila) {
 campana.addEventListener('click', () => {
     const { avisos } = verCobros();
     const fichas = new Map(repo.listarAlumnos().map((f) => [f.id, f]));
+    // `linkAvisoSeguro`: un teléfono inválido no arma link ni rompe el panel.
     const avisarLink = (f) => {
         const ficha = fichas.get(f.alumno.id);
         const tel = ficha?.contacto ?? '';
-        return tel ? linkAvisoVencimiento({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: ficha?.tarifaUYU }) : null;
+        return tel ? linkAvisoSeguro({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: ficha?.tarifaUYU }) : null;
+    };
+    // Distingue «sin teléfono» de «teléfono mal cargado»: la dueña necesita
+    // saber que el dato existe pero no sirve para WhatsApp.
+    const avisoTelefono = (f) => {
+        const tel = fichas.get(f.alumno.id)?.contacto ?? '';
+        if (!tel)
+            return 'Sin teléfono cargado';
+        return telefonoValido(conPrefijo(tel, prefijoMovil)) ? '' : 'Revisá el teléfono cargado';
     };
     const dlg = abrirDialogoCobros('Avisos de cobro', 'Mensualidades', 'campana', avisos.length ? `<p class="cobros-panel-nota">${burbujaAyuda('Mensualidades sin pagar que vencen hoy o en los próximos 7 días. «Avisar por WhatsApp» abre el chat con el mensaje ya escrito: el envío lo confirmás vos en WhatsApp.')}</p>
     <ul class="cobros-panel-lista">${avisos.map((f, i) => `<li>
     <div><p class="al-nombre">${esc(f.alumno.nombre)}</p><p class="al-sub">${esc(f.alumno.grupo)}</p>
-    ${avisarLink(f) ? `<a class="cobros-link" href="${avisarLink(f)}" target="_blank" rel="noopener" data-avisar="${i}">Avisar por WhatsApp</a>` : '<span class="al-sub">Sin teléfono cargado</span>'}</div>
+    ${avisarLink(f) ? `<a class="cobros-link" href="${avisarLink(f)}" target="_blank" rel="noopener" data-avisar="${i}">Avisar por WhatsApp</a>` : `<span class="al-sub">${esc(avisoTelefono(f))}</span>`}</div>
     <span class="cobros-aviso${f.dias === 0 ? ' cobros-aviso-hoy' : ''}">${textoVence(f.dias)}</span></li>`).join('')}</ul>
     <div class="cobros-panel-pie"><button class="btn-secundario" type="button" data-ver-cobros>Ver Cobros</button></div>`
         : '<p class="cobros-panel-nota">No hay avisos de vencimientos.</p>', campana);
@@ -3620,7 +3657,7 @@ window.addEventListener('storage', (e) => { if (e.key === CLAVE_ESTADO) {
 } });
 /* --------------------------------------------------------------- arranque */
 /** Prefijo vigente en este dispositivo; se lee una vez al abrir. */
-let prefijoMovil = prefijoSeguro(localStorage.getItem(CLAVE_PREFIJO));
+let prefijoMovil = prefijoSeguro(almacenAjustes()?.getItem(CLAVE_PREFIJO) ?? null);
 function refrescar() {
     pintarSemana();
     pintarHoy();
@@ -3688,13 +3725,21 @@ setInterval(() => {
 }, 30000);
 /* ------------------------- configuración: prefijo de móvil (punto 9) ------- */
 function abrirConfiguracion(origen) {
+    const demoNota = demoActivo
+        ? `<p class="cobros-panel-nota">Modo demo activo: los datos de esta pestaña se borran al cerrarla${demoEnUrl ? ' (activado por <code>?demo=1</code>)' : ''}.</p>`
+        : '';
     const contenido = `<p class="cobros-panel-nota">Se agrega a los números de WhatsApp que no lo traigan. Ejemplo: ${esc(prefijoMovil)} (Uruguay).</p>
+    ${demoNota}
     <form novalidate>
       <label class="campo"><span>Prefijo de país</span><input name="prefijo" type="text" maxlength="5" inputmode="text" value="${esc(prefijoMovil)}" placeholder="${PREFIJO_POR_DEFECTO}"></label>
       <p class="cobros-panel-error" role="alert"></p>
       <div class="sheet-acciones"><button type="button" class="btn-secundario">Volver</button>
       <button type="submit" class="btn-primario">Guardar prefijo</button></div>
-    </form>`;
+    </form>
+    <div class="ajustes-peligro">
+      <p class="cobros-panel-nota">«Reiniciar datos» borra lo guardado en este dispositivo (clases, pagos, alumnos y prefijo) y vuelve a sembrar la demo. No se puede deshacer.</p>
+      <button type="button" class="btn-peligro" data-reiniciar-datos>Reiniciar datos</button>
+    </div>`;
     const dialogo = abrirDialogoCobros('Configuración', 'Ajustes de este dispositivo', 'ajustes', contenido, origen);
     const form = dialogo.querySelector('form');
     const error = form.querySelector('[role="alert"]');
@@ -3707,12 +3752,82 @@ function abrirConfiguracion(origen) {
             return;
         }
         prefijoMovil = valor;
-        localStorage.setItem(CLAVE_PREFIJO, valor);
+        almacenAjustes()?.setItem(CLAVE_PREFIJO, valor);
         dialogo.close();
         avisar(`Prefijo guardado: ${valor}`);
     });
+    dialogo.querySelector('[data-reiniciar-datos]')?.addEventListener('click', () => confirmarReinicio(dialogo));
+}
+/**
+ * Confirmación del botón «Reiniciar datos» (seguridad 28-nov). Es un <dialog>
+ * modal como los demás avisos, para quedar por encima del sheet de ajustes.
+ * Sólo borra al confirmar: cancelar/Escape dejan todo como está.
+ */
+function confirmarReinicio(origen) {
+    if (document.querySelector('dialog.confirmar-cambios[open]'))
+        return; // un solo aviso a la vez
+    const caja = document.createElement('dialog');
+    caja.className = 'confirmar-cambios';
+    caja.setAttribute('aria-label', 'Reiniciar datos');
+    caja.innerHTML = `
+    <div class="confirmar-cambios-caja">
+      <p class="sheet-eyebrow">Reiniciar datos</p>
+      <h3>¿Borrar los datos de este dispositivo?</h3>
+      <p class="confirmar-cambios-nota">Se borran clases, pagos, alumnos y el prefijo guardado. Vuelve la demo sembrada. No se puede deshacer.</p>
+      <div class="confirmar-cambios-acciones">
+        <button type="button" class="btn-peligro" data-decision="reiniciar">Borrar y reiniciar</button>
+        <button type="button" class="btn-secundario" data-decision="cancelar">Cancelar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(caja);
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-modal', 'true');
+    const soltarTrap = atraparTab(caja);
+    const retorno = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const cerrar = () => {
+        soltarTrap();
+        if (caja.open)
+            caja.close();
+        caja.remove();
+        liberarSiNoHaySheets();
+        if (retorno?.isConnected)
+            retorno.focus({ preventScroll: true });
+    };
+    caja.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+    caja.addEventListener('click', (e) => {
+        if (!(e.target instanceof Element))
+            return;
+        const boton = e.target.closest('[data-decision]');
+        if (!boton)
+            return;
+        if (boton.dataset.decision !== 'reiniciar') {
+            cerrar();
+            return;
+        }
+        reiniciarDatosDemo();
+        prefijoMovil = PREFIJO_POR_DEFECTO;
+        cerrar();
+        origen.close();
+        avisar('Datos reiniciados');
+        // Recarga limpia: el repositorio vuelve a sembrar la demo y no queda
+        // estado viejo en memoria. `?demo=1` se conserva en la URL.
+        setTimeout(() => location.reload(), 150);
+    });
+    caja.showModal();
+    caja.querySelector('[data-decision="cancelar"]')?.focus();
 }
 $('#ajustes-btn')?.addEventListener('click', (e) => abrirConfiguracion(e.currentTarget));
+// `?demo=1` visible: la etiqueta superior avisa que la pestaña es efímera y
+// que nada de la muestra queda guardado al cerrarla.
+if (demoEnUrl) {
+    const marca = $('.marca');
+    if (marca) {
+        marca.textContent = 'XIME CLASES · V5 · DEMO';
+        marca.classList.add('marca-demo');
+        marca.setAttribute('title', 'Modo demo: los datos se borran al cerrar la pestaña');
+        marca.setAttribute('aria-label', 'Xime Clases v5, modo demo: los datos se borran al cerrar la pestaña');
+    }
+}
 const inicial = vistaInicial(location.hash, vistas.map((v) => v.id));
 // Entrada directa (p. ej. abrir con #v-mes): se pinta UNA sola vista. Si el
 // hash no nombra una vista, manda la pantalla por defecto del HTML.

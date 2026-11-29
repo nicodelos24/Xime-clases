@@ -1274,6 +1274,23 @@ html[data-tema="oscuro"] .cobro-fila .cobro-vence.pronto { background: var(--amb
 .btn-primario.cobros-anular:hover { background: #7C2C47; }
 .btn-secundario { border: 1.5px solid var(--linea); background: var(--bg-alt); color: var(--tinta); }
 .btn-secundario:hover { background: var(--bg); }
+/* «Reiniciar datos» (seguridad 28-nov): acción destructiva, rosa de urgencia. */
+.btn-peligro {
+  font: inherit; font-size: 14px; font-weight: 700;
+  min-height: 44px; padding: 12px 14px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--rosa); background: var(--bg-alt); color: var(--rosa);
+  transition: background var(--t-rapida) var(--ease), transform var(--t-rapida) var(--ease);
+}
+.btn-peligro:hover { background: var(--rosa-tinte); }
+.btn-peligro:active { transform: scale(.97); }
+.confirmar-cambios-acciones .btn-peligro { width: 100%; background: var(--rosa); color: #fff; }
+.confirmar-cambios-acciones .btn-peligro:hover { background: #7C2C47; }
+.ajustes-peligro {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea);
+  display: grid; gap: 10px; justify-items: start;
+}
+.ficha-contacto-aviso { margin-top: 4px; color: var(--rosa); font-weight: 600; }
+.marca-demo { color: var(--rosa); letter-spacing: .12em; }
 [data-tema="oscuro"] .btn-primario { color: var(--bg-alt); }
 
 /* El toast del aviso también lleva la acción de deshacer. */

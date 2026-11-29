@@ -16,6 +16,21 @@ export function prefijoEsValido(valor: string): boolean {
   return /^\+\d{1,4}$/.test(valor.trim());
 }
 
+/**
+ * Formato admisible de un teléfono cargado a mano: solo dígitos y los signos
+ * habituales (+, espacios, guiones, paréntesis y puntos). Rechaza letras y
+ * caracteres de URL (`?`, `&`, `/`, `#`): el número termina dentro de un link
+ * `wa.me`, así que no debe poder cambiar el destinatario ni agregar parámetros.
+ * 6–15 dígitos cubre un fijo/móvil local (099 123 456) y E.164 completo.
+ */
+export function telefonoEsValido(valor: string): boolean {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return false;
+  if (!/^\+?[\d\s().-]+$/.test(texto)) return false;
+  const digitos = texto.replace(/\D/g, '').length;
+  return digitos >= 6 && digitos <= 15;
+}
+
 /** Normaliza lo guardado: válido → texto limpio; inválido/ausente → default. */
 export function prefijoSeguro(valor: string | null | undefined): string {
   if (typeof valor !== 'string') return PREFIJO_POR_DEFECTO;
