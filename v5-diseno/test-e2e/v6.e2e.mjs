@@ -247,6 +247,31 @@ t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «
   await p.context().close();
 });
 
+/* ---------------- Vuelta 2: el aviso de una deuda vencida no dice «por vencer» */
+t('Cobros: «Avisar» en una mensualidad VENCIDA dice «está vencida»; la que vence hoy, «está por vencer»', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  // Con el estado de la demo ya guardado, el reloj pasa al jueves 3: la
+  // mensualidad de Lucía C. (vencía el martes 1) queda vencida hace 2 días.
+  await p.clock.setSystemTime(new Date('2026-12-03T12:00:00-03:00'));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForFunction(() => document.documentElement.dataset.arranque === 'lista', null, { timeout: 8000 });
+  const textoAviso = async (fila) => {
+    const href = await fila.locator('a.cobro-avisar').getAttribute('href');
+    assert.match(href, /^https:\/\/wa\.me\/598\d+\?text=/);
+    return decodeURIComponent(href.split('?text=')[1]);
+  };
+  const lucia = p.locator('#lista-cobros li.cobro-item.pendiente.vencido').filter({ hasText: 'Lucía C.' });
+  assert.equal(await lucia.count(), 1, 'Lucía C. figura como vencida');
+  const texto = await textoAviso(lucia);
+  assert.doesNotMatch(texto, /está por vencer/, texto);
+  assert.match(texto, /tu mensualidad está vencida[\s\S]*Lucía C\. · \$6\.500 · venció 01\/12\/2026$/, texto);
+  // Control: Sofía M. vence hoy (dias = 0), todavía no venció.
+  const sofia = p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Sofía M.' }).first();
+  assert.match(await textoAviso(sofia), /tu mensualidad está por vencer[\s\S]*Sofía M\. · \$6\.500 · vence 03\/12\/2026$/);
+  await p.context().close();
+});
+
 /* ------------------------------ auditoría AA de todo texto visible */
 for (const tema of ['claro', 'oscuro']) {
   t(`Contraste AA (${tema}): todo texto visible de las 5 vistas y el calendario de Cobros`, async () => {

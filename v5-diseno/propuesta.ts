@@ -42,7 +42,7 @@ import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACI
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
-  textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, type Destino,
+  textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, linkAvisoCobro, type Destino,
 } from './src/whatsapp.ts';
 
 /* ------------------------------------------------- estado persistente (local) */
@@ -2605,9 +2605,10 @@ function pintarCobros() {
     const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
     const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
     const clave = `${f.alumno.id}|${f.periodo}`;
-    // Mismo aviso que el de la campana: wa.me al número de la ficha.
+    // Mismo aviso que el de la campana (wa.me al número de la ficha), pero
+    // una deuda ya vencida dice «está vencida», nunca «por vencer».
     const tel = fichaFila?.contacto ?? '';
-    const link = tel ? linkAvisoVencimiento({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }) : null;
+    const link = tel ? linkAvisoCobro({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }, f.dias) : null;
     const urgencia = f.pago ? '' : f.dias < 0 ? ' vencido' : f.dias <= 7 ? ' pronto' : '';
     return { urgencia: { dias: f.dias, pagado: Boolean(f.pago), individual: false }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}${urgencia}">
     <button type="button" class="cobro-fila" data-fila="${esc(clave)}" aria-haspopup="dialog"

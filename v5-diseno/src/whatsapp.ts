@@ -66,17 +66,36 @@ export type AvisoVencimiento = { telefono: string; nombre: string; vencimiento: 
 
 /** Mensaje sugerido con el nombre, el importe real de la ficha y la fecha de vencimiento (día/mes). */
 export function textoAvisoVencimiento(a: AvisoVencimiento, plantilla = PLANTILLA_VENCIMIENTO): string {
+  return textoAviso(a, plantilla || PLANTILLA_VENCIMIENTO, 'vence');
+}
+
+function textoAviso(a: AvisoVencimiento, plantilla: string, verbo: 'vence' | 'venció'): string {
   const [y, m, d] = a.vencimiento.split('-').map(Number);
   const importe = typeof a.montoUYU === 'number' && Number.isSafeInteger(a.montoUYU) && a.montoUYU > 0
     ? ` · $${new Intl.NumberFormat('es-UY').format(a.montoUYU)}`
     : '';
-  return `${(plantilla || PLANTILLA_VENCIMIENTO).trim()}\n${a.nombre}${importe} · vence ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+  return `${plantilla.trim()}\n${a.nombre}${importe} · ${verbo} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
 }
 
 /** Deep link wa.me con el aviso de «por vencer» ya precargado. */
 export function linkAvisoVencimiento(a: AvisoVencimiento, plantilla?: string): string {
   const tel = normalizarTelefono(a.telefono);
   return `https://wa.me/${tel}?text=${encodeURIComponent(textoAvisoVencimiento(a, plantilla))}`;
+}
+
+/** Plantilla para una mensualidad que ya venció (no se le dice «por vencer»). */
+export const PLANTILLA_VENCIDA = 'Hola, tu mensualidad está vencida. ¿Podés confirmar el pago?';
+
+/**
+ * Aviso de una fila de Cobros: elige la plantilla según `dias` (el que
+ * calculó resumenCobros; negativo = ya vencida). Vence hoy o más adelante →
+ * el mismo aviso «por vencer» de la campana. Vencida → «está vencida» y
+ * «venció DD/MM/AAAA». Nombre, importe y fecha son los mismos datos.
+ */
+export function linkAvisoCobro(a: AvisoVencimiento, dias: number): string {
+  if (dias >= 0) return linkAvisoVencimiento(a);
+  const texto = textoAviso(a, PLANTILLA_VENCIDA, 'venció');
+  return `https://wa.me/${normalizarTelefono(a.telefono)}?text=${encodeURIComponent(texto)}`;
 }
 
 /** Resumen para el toast de la app. */
