@@ -203,3 +203,42 @@ t('Agenda: cada día con clases dice su estado en el nombre y lo marca con FORMA
   assert.match(await p.locator('#v-mes .mes-leyenda').innerText(), /Por dar[\s\S]*Dada[\s\S]*Cancelada/);
   await p.context().close();
 });
+
+/* ------------------------------------------------- Cobros: número + urgencia */
+t('Cobros: lo cobrado del mes es el número protagonista', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  const cifra = p.locator('#v-cobros .cobros-cifra');
+  assert.equal(await cifra.isVisible(), true);
+  assert.match(await cifra.innerText(), /^\$\s?[\d.]+$/);
+  const px = await cifra.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(px >= 32, `cifra protagonista (${px}px)`);
+  assert.match(await p.locator('#v-cobros .cobros-hero').innerText(), /Cobrado en diciembre/);
+  await p.context().close();
+});
+
+t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «Registrar pago» en su fila', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  const orden = ['Vencidas', 'Clases sueltas sin pagar', 'Vencen esta semana', 'Más adelante', 'Pagadas'];
+  const titulos = (await p.locator('#lista-cobros .cobros-grupo').allTextContents()).map((s) => s.trim());
+  assert.ok(titulos.includes('Vencen esta semana'), `grupos: ${titulos}`);
+  assert.deepEqual(titulos, orden.filter((x) => titulos.includes(x)), 'orden de urgencia');
+  const pendientes = p.locator('#lista-cobros li.cobro-item.pendiente');
+  const n = await pendientes.count();
+  assert.ok(n > 0);
+  for (let i = 0; i < n; i++) {
+    const fila = pendientes.nth(i);
+    assert.equal(await fila.getByRole('button', { name: /^Registrar pago/ }).count(), 1, `fila ${i}: Registrar pago`);
+    assert.equal(await fila.locator('.cobro-avisar').count(), 1, `fila ${i}: Avisar`);
+    assert.match(await fila.locator('.cobro-avisar').innerText(), /Avisar/);
+  }
+  // Lucía C. vence hoy y tiene WhatsApp: Avisar es un wa.me con el aviso escrito.
+  const lucia = pendientes.filter({ hasText: 'Lucía C.' }).first();
+  const href = await lucia.locator('a.cobro-avisar').getAttribute('href');
+  assert.match(href, /^https:\/\/wa\.me\/598\d+\?text=/);
+  // «Registrar pago» abre el mismo diálogo de pago de siempre.
+  await lucia.getByRole('button', { name: /^Registrar pago/ }).click();
+  await p.getByRole('dialog', { name: 'Registrar pago' }).waitFor();
+  await p.context().close();
+});

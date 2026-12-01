@@ -56,3 +56,31 @@ export function estadoDiaMes(delDia: readonly Clase[]): EstadoDiaMes | null {
   if (delDia.every((c) => c.estado === 'dada')) return { estado: 'dadas', clase: ' todas-dadas', texto: 'todas las clases dadas' };
   return { estado: 'pordar', clase: '', texto: 'con clases por dar' };
 }
+
+/* ------------------------------------------------ Cobros: grupos por urgencia */
+export type FilaUrgencia = { dias: number; pagado: boolean; individual: boolean };
+export type GrupoCobro = { clave: 'vencidas' | 'sueltas' | 'semana' | 'adelante' | 'pagadas'; titulo: string; indices: number[] };
+
+/**
+ * Reparte las filas YA filtradas y ordenadas (ordenarCobros) en tramos de
+ * urgencia, sin reordenar dentro de cada tramo. `dias` es el que calculó
+ * resumenCobros (negativo = vencida). «Esta semana» = hoy a 7 días, el mismo
+ * corte que usa el aviso de vencimientos.
+ */
+export function gruposDeCobro(filas: readonly FilaUrgencia[]): GrupoCobro[] {
+  const grupos: GrupoCobro[] = [
+    { clave: 'vencidas', titulo: 'Vencidas', indices: [] },
+    { clave: 'sueltas', titulo: 'Clases sueltas sin pagar', indices: [] },
+    { clave: 'semana', titulo: 'Vencen esta semana', indices: [] },
+    { clave: 'adelante', titulo: 'Más adelante', indices: [] },
+    { clave: 'pagadas', titulo: 'Pagadas', indices: [] },
+  ];
+  const tramo = (f: FilaUrgencia): GrupoCobro['clave'] => {
+    if (f.pagado) return 'pagadas';
+    if (f.individual) return 'sueltas';
+    if (f.dias < 0) return 'vencidas';
+    return f.dias <= 7 ? 'semana' : 'adelante';
+  };
+  filas.forEach((f, i) => grupos.find((g) => g.clave === tramo(f))!.indices.push(i));
+  return grupos.filter((g) => g.indices.length > 0);
+}

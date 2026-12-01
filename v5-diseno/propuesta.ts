@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy, estadoDiaMes } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -2507,6 +2507,8 @@ function pintarCobros() {
   };
   for (const [selector, valor] of Object.entries(kpis)) $(`${selector} .kpi-valor`)!.textContent = valor;
   $('#v-cobros .conteo')!.textContent = etiquetaMes(`${r.periodo}-01`).replace(/^./, (letra) => letra.toUpperCase());
+  const rotuloCobrado = $('#v-cobros .cobros-hero-rotulo');
+  if (rotuloCobrado) rotuloCobrado.textContent = `Cobrado en ${etiquetaMes(`${r.periodo}-01`).replace(/\s+\d{4}$/, '').toLowerCase()}`;
   const n = r.vencenHoy.length;
   // Estado vacío = información neutra, no alerta ámbar (sin vencimientos no hay nada que alertar).
   $('#v-hoy .aviso')!.classList.toggle('vacio', n === 0);
@@ -2533,16 +2535,26 @@ function pintarCobros() {
   const individualesVisibles = filasIndividuales.filter((f) => filtrarCobros([{
     dias: -1, alumno: { nombre: f.alumno.nombre }, pago: f.pago,
   }], estadoCobros).length > 0);
-  listaCobros.innerHTML = [
-    ...individualesVisibles.map((f) => {
-      const fichaFila = repo.listarAlumnos().find((a) => a.id === f.alumno.id);
+  // v6 (01-dic): cada fila es una tarjeta con la fila de datos (abre la ficha
+  // o el pago, como antes) y, si debe, «Avisar» + «Registrar pago» al lado.
+  // La lista conserva filtro y orden de siempre (ordenarCobros) y, con el
+  // orden por vencimiento, se corta en tramos de urgencia (gruposDeCobro).
+  const fichasPorId = new Map(repo.listarAlumnos().map((a) => [a.id, a]));
+  const svgAccion = (icono: string) => `<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-${icono}"/></svg>`;
+  const botonAvisar = (nombre: string, idAlumno: string, link: string | null) => link
+    ? `<a class="cobro-accion cobro-avisar" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Avisar a ${esc(nombre)} por WhatsApp">${svgAccion('whatsapp')}Avisar</a>`
+    : `<button type="button" class="cobro-accion cobro-avisar" data-sin-tel="${esc(idAlumno)}" aria-label="Avisar a ${esc(nombre)}: falta su WhatsApp, abrir la ficha">${svgAccion('whatsapp')}Avisar</button>`;
+  const itemsIndividuales = individualesVisibles.map((f) => {
+      const fichaFila = fichasPorId.get(f.alumno.id);
       const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
       const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
       const monto = f.pago ? f.pago.montoUYU : precioPrecargado(f.alumno, 'clase-individual', f.fecha);
       const sinTarifa = !f.pago && f.alumno.montoUYU <= 0;
       const importe = f.pago ? uyu(monto) : sinTarifa ? 'Falta cargar la tarifa' : uyu(monto);
-      return `<li>
-    <button type="button" class="cobro-fila" data-clase-cobro="${esc(`${f.alumno.id}|${f.clase.id}`)}" aria-haspopup="dialog"
+      const clave = `${f.alumno.id}|${f.clase.id}`;
+      const link = fichaFila ? bloqueContacto(fichaFila.nombre, fichaFila.contacto ?? '', prefijoMovil).link : null;
+      return { urgencia: { dias: -1, pagado: Boolean(f.pago), individual: true }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}">
+    <button type="button" class="cobro-fila" data-clase-cobro="${esc(clave)}" aria-haspopup="dialog"
       aria-label="${f.pago ? 'Ver ficha de' : 'Ver ficha de'} ${esc(nomCobro)}, ${f.pago ? `pagado el ${fechaBreve(f.pago.fecha)}, ${uyu(f.pago.montoUYU)}` : `clase del ${fechaBreve(f.fecha)}, ${importe}`}">
       ${avatar}
       <span class="cobro-row">
@@ -2552,29 +2564,65 @@ function pintarCobros() {
       <span class="cobro-importe"><b class="${sinTarifa ? 'cobro-sin-tarifa' : ''}">${importe}</b><small class="${f.pago ? 'pagado' : ''}">${f.pago ? 'Pagado' : 'Debe'}</small></span>
       <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-der"/></svg>
     </button>
-  </li>`;
-    }),
-    ...filasVisibles.map((f) => {
+    ${f.pago ? '' : `<div class="cobro-acciones">
+      ${botonAvisar(nomCobro, f.alumno.id, link)}
+      <button type="button" class="cobro-accion cobro-registrar" data-registrar-clase="${esc(clave)}" aria-label="Registrar pago de ${esc(nomCobro)}">${svgAccion('efectivo')}Registrar pago</button>
+    </div>`}
+  </li>` };
+    });
+  const itemsMensuales = filasVisibles.map((f) => {
     // Avatar idéntico al de Alumnos: mismo ID, mismo color, misma foto.
-    const fichaFila = repo.listarAlumnos().find((a) => a.id === f.alumno.id);
+    const fichaFila = fichasPorId.get(f.alumno.id);
     const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
     const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
-    return `<li>
-    <button type="button" class="cobro-fila" data-fila="${esc(`${f.alumno.id}|${f.periodo}`)}" aria-haspopup="dialog"
+    const clave = `${f.alumno.id}|${f.periodo}`;
+    // Mismo aviso que el de la campana: wa.me al número de la ficha.
+    const tel = fichaFila?.contacto ?? '';
+    const link = tel ? linkAvisoVencimiento({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }) : null;
+    const urgencia = f.pago ? '' : f.dias < 0 ? ' vencido' : f.dias <= 7 ? ' pronto' : '';
+    return { urgencia: { dias: f.dias, pagado: Boolean(f.pago), individual: false }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}${urgencia}">
+    <button type="button" class="cobro-fila" data-fila="${esc(clave)}" aria-haspopup="dialog"
       aria-label="${f.pago ? 'Ver ficha de' : 'Ver ficha de'} ${esc(nomCobro)}, ${f.pago ? `pagado el ${fechaBreve(f.pago.fecha)}, ${uyu(f.alumno.montoUYU)}` : `deuda ${uyu(f.alumno.montoUYU)}, ${textoVence(f.dias)}`}">
       ${avatar}
       <span class="cobro-row">
         <span class="al-nombre">${esc(nomCobro)}</span>
         <span class="cobro-meta">${f.pago ? `Pagado el ${fechaBreve(f.pago.fecha)} · ${esc(f.alumno.grupo)}` : `${esc(f.alumno.grupo)}`}</span>
+        ${f.pago ? '' : `<span class="cobro-vence${urgencia}"><i aria-hidden="true"></i>${textoVence(f.dias)}</span>`}
       </span>
       ${f.pago
         ? `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small class="pagado">Pagado</small></span>`
-        : `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small>Debe</small></span><span class="cobro-vence ${f.dias < 0 ? 'vencido' : f.dias <= 7 ? 'pronto' : ''}">${textoVence(f.dias)}</span>`}
+        : `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small>Debe</small></span>`}
       <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-der"/></svg>
     </button>
-  </li>`;
-  }).join(''),
-  ].join('');
+    ${f.pago ? '' : `<div class="cobro-acciones">
+      ${botonAvisar(nomCobro, f.alumno.id, link)}
+      <button type="button" class="cobro-accion cobro-registrar" data-registrar="${esc(clave)}" aria-label="Registrar pago de ${esc(nomCobro)}">${svgAccion('efectivo')}Registrar pago</button>
+    </div>`}
+  </li>` };
+  });
+  const items = [...itemsIndividuales, ...itemsMensuales];
+  listaCobros.innerHTML = ordenCobros === 'vencimiento'
+    ? gruposDeCobro(items.map((i) => i.urgencia)).map((g) => `<li class="cobros-grupo cobros-grupo-${g.clave}"><h3>${g.titulo}</h3></li>${g.indices.map((i) => items[i].html).join('')}`).join('')
+    : items.map((i) => i.html).join('');
+  // Acciones de la fila: los mismos caminos que la ficha (abrirPago /
+  // abrirPagoIndividual) y el aviso de WhatsApp de la campana.
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-registrar]').forEach((b) => {
+    const fila = filasVisibles.find((f) => `${f.alumno.id}|${f.periodo}` === b.dataset.registrar);
+    if (!fila) return;
+    b.addEventListener('click', () => {
+      const ficha = fichasPorId.get(fila.alumno.id);
+      abrirPago(ficha?.nombre ?? fila.alumno.nombre, fila.periodo, fila.alumno.montoUYU, b.closest('li')?.querySelector<HTMLElement>('[data-fila]') ?? b, undefined, fila);
+    });
+  });
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-registrar-clase]').forEach((b) => {
+    const cobro = filasIndividuales.find((f) => `${f.alumno.id}|${f.clase.id}` === b.dataset.registrarClase);
+    if (cobro) b.addEventListener('click', () => abrirPagoIndividual(cobro, b));
+  });
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-sin-tel]').forEach((b) => b.addEventListener('click', () => {
+    const ficha = fichasPorId.get(b.dataset.sinTel ?? '') ?? null;
+    avisar('Falta su WhatsApp: cargalo en «Teléfono / WhatsApp» de la ficha', 3200);
+    abrirFichaConCobro(ficha, b);
+  }));
   listaCobros.querySelectorAll<HTMLButtonElement>('[data-clase-cobro]').forEach((b) => {
     const [id, claseId] = (b.dataset.claseCobro ?? '').split('|');
     const cobro = filasIndividuales.find((f) => f.alumno.id === id && f.clase.id === claseId);
@@ -2622,6 +2670,9 @@ function pintarCobros() {
   const debo = r.filas.filter((f) => !f.pago && f.dias <= 7).length + filasIndividuales.filter((f) => !f.pago).length;
   const chipDeben = $('#filtros-cobros [data-estado="deben"] .n');
   if (chipDeben) chipDeben.textContent = debo ? String(debo) : '';
+  const pieDeben = $('#v-cobros .cobros-hero-deben');
+  // Mismo número que el chip «Deben» (vencidas + por vencer en 7 días + clases sueltas).
+  if (pieDeben) pieDeben.innerHTML = debo ? `<b>${debo}</b> ${debo === 1 ? 'debe' : 'deben'}` : 'Nadie debe';
   pintarAgendaCobros();
 }
 

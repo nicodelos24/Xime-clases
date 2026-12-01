@@ -216,21 +216,20 @@
           </button>
         </div>
       </div>
+      <!-- v6: lo cobrado del mes es el número protagonista. Las clases
+           kpi-cobrado / kpi-vencen se conservan: pintarCobros escribe ahí. -->
+      <section class="cobros-hero" aria-labelledby="cobros-hero-rotulo">
+        <span class="cobros-hero-ico" aria-hidden="true"><svg class="ico" width="22" height="22"><use href="#i-cobros"/></svg></span>
+        <p class="cobros-hero-rotulo" id="cobros-hero-rotulo">Cobrado este mes</p>
+        <div class="kpi-cobrado"><p class="cobros-cifra kpi-valor">—</p></div>
+        <p class="cobros-hero-pie">
+          <span class="kpi-vencen"><b class="kpi-valor">—</b> vencen hoy</span>
+          <span class="cobros-hero-deben"></span>
+        </p>
+      </section>
       <div class="cobros-modos" role="group" aria-label="Vista de cobros">
         <button class="cobros-modo activo" data-modo="lista" type="button" aria-pressed="true">Lista</button>
         <button class="cobros-modo" data-modo="calendario" type="button" aria-pressed="false">Calendario</button>
-      </div>
-      <div class="kpis kpis-cobros">
-        <article class="kpi kpi-cobrado">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
-          <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Cobrado</p>
-        </article>
-        <article class="kpi kpi-vencen">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
-          <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Vencen hoy</p>
-        </article>
       </div>
       <div id="v-cobros-calendario" hidden>
         <div class="agenda-titulo cobros-titulo-semana">

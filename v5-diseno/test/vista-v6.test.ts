@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes } from '../src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -48,4 +48,26 @@ test('estado del día en el mes: misma regla v5 (cancelada > todas dadas > por d
   assert.deepEqual(estadoDiaMes([clase('A', 900, 'dada'), clase('B', 1050, 'programada')]), { estado: 'pordar', clase: '', texto: 'con clases por dar' });
   assert.deepEqual(estadoDiaMes([clase('A', 900, 'dada'), clase('B', 1050, 'dada')]), { estado: 'dadas', clase: ' todas-dadas', texto: 'todas las clases dadas' });
   assert.deepEqual(estadoDiaMes([clase('A', 900, 'dada'), clase('B', 1050, 'cancelada')]), { estado: 'cancelada', clase: ' tiene-cancelada', texto: 'con una clase cancelada' });
+});
+
+/* ------------------------------------------------ Cobros: grupos por urgencia */
+test('cobros por urgencia: vencidas, sueltas sin pagar, esta semana, más adelante, pagadas (sin grupos vacíos)', () => {
+  const filas = [
+    { dias: 12, pagado: false, individual: false },  // 0 más adelante
+    { dias: -3, pagado: false, individual: false },  // 1 vencida
+    { dias: 0, pagado: false, individual: false },   // 2 esta semana (hoy)
+    { dias: -1, pagado: true, individual: false },   // 3 pagada
+    { dias: -1, pagado: false, individual: true },   // 4 clase suelta sin pagar
+    { dias: 7, pagado: false, individual: false },   // 5 esta semana (borde)
+    { dias: -9, pagado: false, individual: false },  // 6 vencida
+  ];
+  assert.deepEqual(gruposDeCobro(filas), [
+    { clave: 'vencidas', titulo: 'Vencidas', indices: [1, 6] },
+    { clave: 'sueltas', titulo: 'Clases sueltas sin pagar', indices: [4] },
+    { clave: 'semana', titulo: 'Vencen esta semana', indices: [2, 5] },
+    { clave: 'adelante', titulo: 'Más adelante', indices: [0] },
+    { clave: 'pagadas', titulo: 'Pagadas', indices: [3] },
+  ]);
+  assert.deepEqual(gruposDeCobro([]), []);
+  assert.deepEqual(gruposDeCobro([{ dias: 3, pagado: false, individual: false }]).map((g) => g.clave), ['semana']);
 });
