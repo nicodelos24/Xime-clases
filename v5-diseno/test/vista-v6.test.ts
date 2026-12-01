@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro } from '../src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -70,4 +70,43 @@ test('cobros por urgencia: vencidas, sueltas sin pagar, esta semana, más adelan
   ]);
   assert.deepEqual(gruposDeCobro([]), []);
   assert.deepEqual(gruposDeCobro([{ dias: 3, pagado: false, individual: false }]).map((g) => g.clave), ['semana']);
+});
+
+/* --------------------------------------------- hallazgo 5: estados vacíos */
+test('vacío de Alumnos: «Todavía no hay alumnos» solo cuando no hay ninguno, con «Nuevo alumno»', () => {
+  assert.deepEqual(vacioAlumnos({ total: 0, busqueda: 'x', filtros: 2 }), {
+    icono: 'persona', titulo: 'Todavía no hay alumnos', texto: 'Cargá el primero para ver su ficha y sus cobros.',
+    accion: 'nuevo-alumno', etiqueta: 'Nuevo alumno',
+  });
+});
+
+test('vacío de Alumnos: búsqueda sin resultados ≠ filtros sin resultados, cada uno con su forma de limpiar', () => {
+  assert.deepEqual(vacioAlumnos({ total: 13, busqueda: '  zz ', filtros: 0 }), {
+    icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: 'Ningún alumno coincide con «zz».',
+    accion: 'limpiar-busqueda', etiqueta: 'Limpiar búsqueda',
+  });
+  assert.deepEqual(vacioAlumnos({ total: 13, busqueda: '', filtros: 2 }), {
+    icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.',
+    accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros',
+  });
+  assert.deepEqual(vacioAlumnos({ total: 13, busqueda: 'zz', filtros: 1 }), {
+    icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: 'Ningún alumno coincide con «zz» y los filtros elegidos.',
+    accion: 'limpiar-todo', etiqueta: 'Limpiar búsqueda y filtros',
+  });
+});
+
+test('vacío de Cobros e Historial: mismo componente, mensaje que dice qué hacer', () => {
+  assert.deepEqual(vacioCobros({ total: 0, filtroActivo: false }), {
+    icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.',
+    accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos',
+  });
+  assert.deepEqual(vacioCobros({ total: 4, filtroActivo: true }), {
+    icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.',
+    accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos',
+  });
+  assert.equal(vacioCobros({ total: 4, filtroActivo: false }), null);
+  assert.deepEqual(VACIO_HISTORIAL, {
+    icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.',
+    accion: null, etiqueta: null,
+  });
 });

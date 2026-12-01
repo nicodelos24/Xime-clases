@@ -242,3 +242,40 @@ t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «
   await p.getByRole('dialog', { name: 'Registrar pago' }).waitFor();
   await p.context().close();
 });
+
+/* --------------------------------------------- hallazgo 5: estados vacíos */
+t('Alumnos: búsqueda sin resultados ofrece «Limpiar búsqueda» y vuelve a la lista', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-alumnos');
+  const filas = p.locator('#lista-alumnos .fila-alumno');
+  const antes = await filas.count();
+  await p.fill('#buscar-alumno', 'zzzz');
+  const vacio = p.locator('#lista-alumnos .vacio');
+  assert.match(await vacio.innerText(), /Sin resultados para tu búsqueda[\s\S]*«zzzz»/);
+  await vacio.getByRole('button', { name: 'Limpiar búsqueda' }).click();
+  assert.equal(await filas.count(), antes);
+  assert.equal(await p.inputValue('#buscar-alumno'), '');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'buscar-alumno', 'el foco vuelve al buscador');
+  await p.context().close();
+});
+
+t('Alumnos: sin alumnos dice «Todavía no hay alumnos» y su acción abre el alta', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-alumnos');
+  const vacio = p.locator('#lista-alumnos .vacio');
+  assert.match(await vacio.innerText(), /Todavía no hay alumnos/);
+  await vacio.getByRole('button', { name: 'Nuevo alumno' }).click();
+  await p.getByRole('dialog', { name: 'Nuevo alumno' }).waitFor();
+  await p.context().close();
+});
+
+t('Historial vacío y Cobros sin alumnos usan el mismo componente de vacío', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-cobros');
+  assert.match(await p.locator('#lista-cobros .vacio').innerText(), /Todavía no hay cobros/);
+  await p.click('#abrir-historial');
+  const dlg = p.getByRole('dialog', { name: 'Historial de pagos' });
+  await dlg.waitFor();
+  assert.match(await dlg.locator('.vacio').innerText(), /Todavía no registraste pagos/);
+  await p.context().close();
+});

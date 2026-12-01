@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -72,6 +72,18 @@ function avisar(txt: string, ms = 2200) {
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[c] as string);
+}
+
+/** Componente único de estado vacío (hallazgo 5): ícono, qué pasa, qué hacer
+ *  y, si hay, UNA acción (`data-vacio-accion`, la resuelve quien lo pinta). */
+function vacioHtml(v: Vacio, envoltorio: 'div' | 'li' = 'div'): string {
+  const cuerpo = `<div class="vacio" role="status">
+    <span class="vacio-ico" aria-hidden="true"><svg class="ico" width="26" height="26"><use href="#i-${esc(v.icono)}"/></svg></span>
+    <p class="vacio-titulo">${esc(v.titulo)}</p>
+    <p class="vacio-texto">${esc(v.texto)}</p>
+    ${v.accion && v.etiqueta ? `<button type="button" class="vacio-accion" data-vacio-accion="${v.accion}">${esc(v.etiqueta)}</button>` : ''}
+  </div>`;
+  return envoltorio === 'li' ? `<li class="vacio-item">${cuerpo}</li>` : cuerpo;
 }
 
 /**
@@ -1981,7 +1993,7 @@ function pintarAlumnos(): void {
           ${avatarAlumno(a.nombre, a.id, a.foto, 38, a.apellido)}<div><p class="al-nombre">${esc(nombreCompleto(a))}</p>${alumnoSub(a)}</div><span class="punto ${punto}"></span>
         </button></li>`;
       }).join('')
-    : `<p class="pv-vacio">${todas.length === 0 ? 'Todavía no hay alumnos. Tocá «Nuevo alumno» para cargar el primero.' : 'Ningún alumno con estos filtros'}</p>`;
+    : vacioHtml(vacioAlumnos({ total: todas.length, busqueda: busquedaAlumno, filtros: filtrosAlumnos.size }), 'li');
   lista.querySelectorAll<HTMLButtonElement>('[data-ficha]').forEach((b) => {
     b.addEventListener('click', () => abrirFichaConCobro(repo.listarAlumnos().find((f) => f.id === b.dataset.ficha) ?? null, b));
   });
@@ -2010,6 +2022,23 @@ $('#filtros-alumnos')?.addEventListener('click', (e) => {
 $('#buscar-alumno')?.addEventListener('input', (e) => {
   busquedaAlumno = (e.target as HTMLInputElement).value;
   pintarAlumnos();
+});
+
+/* Acciones del vacío de Alumnos (hallazgo 5): limpiar lo que dejó la lista
+   vacía y devolver el foco a donde se sigue, o abrir el alta. */
+$('#lista-alumnos')?.addEventListener('click', (e) => {
+  const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
+  if (!accion) return;
+  const input = $('#buscar-alumno') as HTMLInputElement | null;
+  if (accion === 'nuevo-alumno') { ($('#nuevo-alumno') as HTMLElement | null)?.click(); return; }
+  if (accion === 'limpiar-busqueda' || accion === 'limpiar-todo') {
+    busquedaAlumno = '';
+    if (input) input.value = '';
+  }
+  if (accion === 'limpiar-filtros' || accion === 'limpiar-todo') filtrosAlumnos.clear();
+  pintarAlumnos();
+  if (accion === 'limpiar-filtros') ($('#filtros-alumnos [data-todos]') as HTMLElement | null)?.focus();
+  else input?.focus();
 });
 
 /* ------------------------------------------- alta / edición de ficha (C) */
@@ -2647,11 +2676,8 @@ function pintarCobros() {
   const visibles = filasVisibles.length + individualesVisibles.length;
   const total = r.filas.length + filasIndividuales.length;
   const filtroActivo = estadoCobros !== 'todos';
-  if (visibles === 0 && total > 0 && filtroActivo) {
-    listaCobros.innerHTML = `<li><p class="pv-vacio">Ningún cobro con este filtro</p></li>`;
-  } else if (total === 0) {
-    listaCobros.innerHTML = `<li><p class="pv-vacio">Todavía no hay alumnos que cobrar</p></li>`;
-  }
+  const vacioLista = visibles === 0 ? vacioCobros({ total, filtroActivo }) : null;
+  if (vacioLista) listaCobros.innerHTML = vacioHtml(vacioLista, 'li');
   // Chips: marca el estado y el orden elegidos; «Todos» activo solo si no hay
   // filtro. El texto del chip muestra cuántas filas hay con el filtro.
   $$('#filtros-cobros [data-estado]').forEach((b) => {
@@ -2731,6 +2757,18 @@ $('#filtros-cobros')?.addEventListener('click', (e) => {
   pintarCobros();
 });
 
+/* Acciones del vacío de Cobros (hallazgo 5). */
+listaCobros.addEventListener('click', (e) => {
+  const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
+  if (accion === 'limpiar-filtro-cobros') {
+    estadoCobros = 'todos';
+    pintarCobros();
+    ($('#filtros-cobros [data-todos]') as HTMLElement | null)?.focus();
+  } else if (accion === 'ir-alumnos') {
+    irA('v-alumnos');
+  }
+});
+
 function nombrePago(pago: Pago) {
   // Coherencia por ID: si se editó la ficha, Cobros muestra el nombre vigente.
   return repo.listarAlumnos().find((a) => a.id === pago.alumnoId)?.nombre
@@ -2745,7 +2783,7 @@ botonHistorial.addEventListener('click', () => {
       ${p.anulado ? `<p class="al-sub">Anulado el ${esc(fechaCorta(p.anulado.fecha))} por ${esc(p.anulado.quien)} · ${esc(p.anulado.motivo)}</p>` : ''}</div>
     <div class="cobros-panel-dato"><strong>${uyu(p.montoUYU)}</strong>
       ${p.anulado ? '<span class="al-sub">Anulado</span>' : `<button type="button" class="cobros-link" data-pago="${i}" aria-label="Ver pago de ${esc(nombrePago(p))}, ${esc(p.periodo)}">Ver pago</button>`}</div>
-  </li>`).join('')}</ul>` : '<p class="cobros-panel-nota">Todavía no registraste pagos.</p>', botonHistorial);
+  </li>`).join('')}</ul>` : vacioHtml(VACIO_HISTORIAL), botonHistorial);
   dialogo.querySelectorAll<HTMLButtonElement>('[data-pago]').forEach((b) => {
     const pago = pagos[Number(b.dataset.pago)];
     b.addEventListener('click', () => {

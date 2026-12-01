@@ -450,6 +450,55 @@ html[data-tema] .cobro-item .cobro-vence.vencido { background: var(--c-vencida-f
 }
 
 /* =====================================================================
+   Estado vacío: UN componente para listas, Cobros e Historial (hallazgo 5)
+   ===================================================================== */
+.vacio-item { list-style: none; }
+#lista-cobros > li.vacio-item, #lista-alumnos > li.vacio-item { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+#lista-cobros > li.vacio-item:hover, #lista-alumnos > li.vacio-item:hover { transform: none; }
+.vacio {
+  display: grid; justify-items: center; gap: 6px; text-align: center;
+  padding: var(--e-6) var(--e-5); border-radius: var(--r-l);
+  background: var(--c-superficie); border: 1px dashed var(--c-borde); color: var(--c-texto);
+  animation: v6-entrar var(--m-medio) var(--curva-salida) both;
+}
+.vacio-ico {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: var(--e-1); border-radius: 50%;
+  background: var(--c-marca-suave); color: var(--c-marca-fuerte);
+}
+.vacio-titulo { font: var(--w-extra) var(--t-titulo-s)/1.2 var(--ff-display); letter-spacing: -.01em; }
+.vacio-texto { color: var(--c-texto-2); font-size: var(--t-cuerpo-s); line-height: var(--lh-cuerpo); max-width: 30ch; }
+.vacio-accion {
+  margin-top: var(--e-2); min-height: 44px; padding: 0 var(--e-5); border: 0; border-radius: var(--r-pildora);
+  background: var(--c-marca-suave); color: var(--c-marca-fuerte); font: var(--w-negrita) var(--t-cuerpo-s)/1 var(--ff-texto); cursor: pointer;
+  transition: background var(--m-rapido) var(--curva-estandar), transform var(--m-rapido) var(--curva-estandar);
+}
+.vacio-accion:hover { background: var(--c-marca-suave-hover); transform: translateY(var(--m-elevar)); }
+.vacio-accion:active { transform: scale(var(--m-escala-toque)); }
+.cobros-panel .vacio { margin-top: var(--e-4); }
+
+/* =====================================================================
+   Alumnos: buscador y filas
+   ===================================================================== */
+html[data-tema] .buscador {
+  min-height: 52px; border: 1.5px solid var(--c-borde-control); background: var(--c-superficie); color: var(--c-texto-2);
+  box-shadow: var(--sh-reposo); border-radius: var(--r-pildora);
+}
+html[data-tema] .buscador:focus-within { border-color: var(--c-foco); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-foco) 22%, transparent); }
+.buscador input { font-size: var(--t-cuerpo); color: var(--c-texto); }
+.buscador input::placeholder { color: var(--c-texto-3); }
+html[data-tema] .lista-alumnos li.fila-alumno {
+  border: 0; border-radius: var(--r-l); background: var(--c-superficie); box-shadow: var(--sh-reposo);
+  transition: transform var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
+}
+html[data-tema] .lista-alumnos li.fila-alumno:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); }
+.alumno-fila-btn { min-height: 64px; padding: var(--e-3) var(--e-4); }
+.alumno-fila-btn .avatar { border-radius: 14px; }
+html[data-tema] .alumno-fila-btn .al-sub,
+html[data-tema] .alumno-fila-btn .al-fecha { color: var(--c-texto-2); }
+html[data-tema] .et-mensual { background: var(--c-mensual-fondo); color: var(--c-mensual-texto); }
+html[data-tema] .et-individual { background: var(--c-porclase-fondo); color: var(--c-porclase-texto); }
+
+/* =====================================================================
    Barra de pestañas: vidrio flotante
    ===================================================================== */
 html[data-tema] .tabbar {

@@ -84,3 +84,43 @@ export function gruposDeCobro(filas: readonly FilaUrgencia[]): GrupoCobro[] {
   filas.forEach((f, i) => grupos.find((g) => g.clave === tramo(f))!.indices.push(i));
   return grupos.filter((g) => g.indices.length > 0);
 }
+
+/* --------------------------------------------- hallazgo 5: estados vacíos */
+/** Un único componente de vacío: ícono, qué pasa, qué hacer y (si hay) la acción. */
+export type Vacio = {
+  icono: string;
+  titulo: string;
+  texto: string;
+  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'limpiar-filtro-cobros' | null;
+  etiqueta: string | null;
+};
+
+/** Alumnos: distingue «no hay ninguno» de «tu búsqueda/filtro no encontró». */
+export function vacioAlumnos(e: { total: number; busqueda: string; filtros: number }): Vacio {
+  if (e.total === 0) {
+    return { icono: 'persona', titulo: 'Todavía no hay alumnos', texto: 'Cargá el primero para ver su ficha y sus cobros.', accion: 'nuevo-alumno', etiqueta: 'Nuevo alumno' };
+  }
+  const q = e.busqueda.trim();
+  if (q && e.filtros > 0) {
+    return { icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: `Ningún alumno coincide con «${q}» y los filtros elegidos.`, accion: 'limpiar-todo', etiqueta: 'Limpiar búsqueda y filtros' };
+  }
+  if (q) {
+    return { icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: `Ningún alumno coincide con «${q}».`, accion: 'limpiar-busqueda', etiqueta: 'Limpiar búsqueda' };
+  }
+  return { icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.', accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros' };
+}
+
+/** Cobros: sin nada que cobrar, o con un filtro que dejó la lista vacía. */
+export function vacioCobros(e: { total: number; filtroActivo: boolean }): Vacio | null {
+  if (e.total === 0) {
+    return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
+  }
+  if (e.filtroActivo) {
+    return { icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.', accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos' };
+  }
+  return null;
+}
+
+export const VACIO_HISTORIAL: Vacio = {
+  icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
+};
