@@ -124,3 +124,21 @@ export function vacioCobros(e: { total: number; filtroActivo: boolean }): Vacio 
 export const VACIO_HISTORIAL: Vacio = {
   icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
 };
+
+/* ------------------------------ Cobros: pie del hero y chip «Deben» */
+export type PendientesDeCobro = { chip: string; pie: { numero: number | null; texto: string } };
+
+/**
+ * Cuenta FILAS de cobro pendientes, no personas: un alumno con la mensualidad
+ * y una clase suelta sin pagar suma 2. Mismo corte que el chip «Deben»
+ * (vencidas + por vencer en 7 días + clases sueltas sin pagar). No cuenta
+ * alumnos únicos: eso ya sería cálculo de dominio.
+ */
+export function pendientesDeCobro<M extends { dias: number; pago?: unknown }, I extends { pago?: unknown }>(
+  mensuales: readonly M[],
+  individuales: readonly I[],
+): PendientesDeCobro {
+  const n = mensuales.filter((f) => !f.pago && f.dias <= 7).length + individuales.filter((f) => !f.pago).length;
+  if (n === 0) return { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } };
+  return { chip: String(n), pie: { numero: n, texto: n === 1 ? 'cobro pendiente' : 'cobros pendientes' } };
+}

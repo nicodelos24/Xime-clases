@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL } from '../src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -109,4 +109,23 @@ test('vacío de Cobros e Historial: mismo componente, mensaje que dice qué hace
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.',
     accion: null, etiqueta: null,
   });
+});
+
+/* ------------------------- Vuelta 2: pie del hero de Cobros cuenta COBROS */
+test('pie de Cobros: un alumno con dos cobros pendientes dice «2 cobros pendientes» (no «2 deben») y el chip marca 2 filas', () => {
+  // Carla: su mensualidad vencida y una clase suelta sin pagar = 2 filas.
+  const mensuales = [
+    { alumno: { id: 'carla' }, dias: -3, pago: null },
+    { alumno: { id: 'carla' }, dias: 40, pago: null },             // fuera de la ventana de 7 días
+    { alumno: { id: 'bruno' }, dias: -1, pago: { id: 'p1' } },     // pagada
+  ];
+  const individuales = [{ alumno: { id: 'carla' }, pago: null }];
+  const r = pendientesDeCobro(mensuales, individuales);
+  assert.equal(r.chip, '2', 'el chip «Deben» es la cantidad de filas');
+  assert.deepEqual(r.pie, { numero: 2, texto: 'cobros pendientes' });
+});
+
+test('pie de Cobros: singular y sin pendientes', () => {
+  assert.deepEqual(pendientesDeCobro([{ alumno: { id: 'a' }, dias: 0, pago: null }], []), { chip: '1', pie: { numero: 1, texto: 'cobro pendiente' } });
+  assert.deepEqual(pendientesDeCobro([], [{ alumno: { id: 'a' }, pago: { id: 'p' } }]), { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } });
 });

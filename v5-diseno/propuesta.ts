@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, type Vacio } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -2694,12 +2694,13 @@ function pintarCobros() {
   const bTodos = $('#filtros-cobros [data-todos]');
   bTodos?.classList.toggle('activo', !filtroActivo);
   bTodos?.setAttribute('aria-pressed', String(!filtroActivo));
-  const debo = r.filas.filter((f) => !f.pago && f.dias <= 7).length + filasIndividuales.filter((f) => !f.pago).length;
+  const pendientes = pendientesDeCobro(r.filas, filasIndividuales);
   const chipDeben = $('#filtros-cobros [data-estado="deben"] .n');
-  if (chipDeben) chipDeben.textContent = debo ? String(debo) : '';
+  if (chipDeben) chipDeben.textContent = pendientes.chip;
   const pieDeben = $('#v-cobros .cobros-hero-deben');
-  // Mismo número que el chip «Deben» (vencidas + por vencer en 7 días + clases sueltas).
-  if (pieDeben) pieDeben.innerHTML = debo ? `<b>${debo}</b> ${debo === 1 ? 'debe' : 'deben'}` : 'Nadie debe';
+  // Cuenta filas de cobro (vencidas + por vencer en 7 días + clases sueltas),
+  // no personas: el pie dice «N cobros pendientes», igual que el chip.
+  if (pieDeben) pieDeben.innerHTML = pendientes.pie.numero === null ? pendientes.pie.texto : `<b>${pendientes.pie.numero}</b> ${pendientes.pie.texto}`;
   pintarAgendaCobros();
 }
 

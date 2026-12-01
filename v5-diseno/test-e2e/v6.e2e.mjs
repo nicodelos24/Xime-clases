@@ -247,6 +247,19 @@ t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «
   await p.context().close();
 });
 
+/* --------------- Vuelta 2: el pie del hero de Cobros cuenta cobros, no personas */
+t('Cobros: el pie del hero cuenta COBROS pendientes y el chip «Deben», la misma cantidad de filas', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  // Demo del martes 1: 3 mensualidades en la semana + 2 clases sueltas sin pagar.
+  const pendientes = await p.locator('#lista-cobros li.cobro-item.pendiente').count();
+  assert.equal(pendientes, 5);
+  assert.equal((await p.locator('#v-cobros .cobros-hero-deben').innerText()).trim(), '5 cobros pendientes');
+  assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /deben/i);
+  assert.equal((await p.locator('#filtros-cobros [data-estado="deben"] .n').innerText()).trim(), '5');
+  await p.context().close();
+});
+
 /* ---------------- Vuelta 2: el aviso de una deuda vencida no dice «por vencer» */
 t('Cobros: «Avisar» en una mensualidad VENCIDA dice «está vencida»; la que vence hoy, «está por vencer»', async () => {
   const p = await pagina();
