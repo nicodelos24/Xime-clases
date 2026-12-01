@@ -245,6 +245,106 @@ html[data-tema] .kpi-vencen .kpi-ico { background: var(--c-porvencer-fondo); col
 .kpi-ico { width: 30px; height: 30px; border-radius: 10px; }
 
 /* =====================================================================
+   Agenda: semana (tira + línea) y mes (cuadrícula)
+   ===================================================================== */
+.agenda-titulo h2, .mes-titulo-nav h2 { font: var(--w-extra) var(--t-titulo-s)/1.2 var(--ff-display); letter-spacing: -.01em; }
+html[data-tema] .link-suave,
+html[data-tema] #abrir-historial,
+html[data-tema] #nuevo-alumno {
+  min-height: 44px; padding: 0 var(--e-4); border: 0; border-radius: var(--r-pildora);
+  background: var(--c-marca-suave); color: var(--c-marca-fuerte); box-shadow: none;
+  font: var(--w-negrita) var(--t-pie)/1 var(--ff-texto);
+  transition: background var(--m-rapido) var(--curva-estandar), transform var(--m-rapido) var(--curva-estandar);
+}
+html[data-tema] .link-suave:hover,
+html[data-tema] #abrir-historial:hover,
+html[data-tema] #nuevo-alumno:hover { background: var(--c-marca-suave-hover); color: var(--c-marca-fuerte); transform: translateY(var(--m-elevar)); }
+html[data-tema] .flecha {
+  width: 44px; height: 44px; border: 0; background: var(--c-superficie); color: var(--c-texto); box-shadow: var(--sh-reposo);
+}
+html[data-tema] .flecha:hover { background: var(--c-marca-suave); }
+
+/* Tira de días: el día elegido usa el acento con su tinta AA en ambos temas. */
+html[data-tema] .tira-dia {
+  min-height: 56px; border: 0; border-radius: var(--r-s); background: var(--c-superficie); color: var(--c-texto);
+  box-shadow: var(--sh-reposo);
+  transition: transform var(--m-rapido) var(--curva-estandar), background var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
+}
+html[data-tema] .tira-dia span { color: var(--c-texto-2); font: var(--w-semi) 11px/1 var(--ff-texto); letter-spacing: .04em; }
+.tira-dia span i { font-style: normal; }
+/* Mes: la navegación ocupa su renglón y «Ver semana» baja si no entra
+   (con el objetivo táctil de 44px los tres no caben en 360-390px). */
+#v-mes > .agenda-titulo { flex-wrap: wrap; gap: var(--e-2) var(--e-3); }
+#v-mes .mes-titulo-nav { flex: 1 1 15rem; justify-content: space-between; margin-right: 0; }
+.tira-dia b { font: var(--w-extra) var(--t-cuerpo)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
+html[data-tema] .tira-dia:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); }
+html[data-tema] .tira-dia.activo,
+html[data-tema] .tira-dia.activo:hover {
+  background: var(--tq-600); color: var(--c-sobre-acento); box-shadow: var(--sh-accion);
+  animation: v6-pop var(--m-medio) var(--curva-resorte);
+}
+html[data-tema] .tira-dia.activo span { color: inherit; }
+.tira-dia.tiene b::after { background: var(--c-marca); }
+.tira-dia.activo b::after { background: currentColor; }
+
+/* Tarjetas de clase (semana y día del mes) */
+html[data-tema] .clase {
+  border: 0; border-radius: var(--r-l); padding: var(--e-3) var(--e-4); box-shadow: var(--sh-reposo);
+  background: var(--c-superficie);
+  transition: transform var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
+}
+html[data-tema] .clase:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); }
+/* El estado vive en una franja lateral + chip con texto (no solo color). */
+html[data-tema] .clase.por-dar { background: var(--c-superficie); box-shadow: inset 4px 0 0 var(--c-marca), var(--sh-reposo); }
+html[data-tema] .clase.hecha { background: var(--c-superficie); box-shadow: inset 4px 0 0 var(--c-dada-punto), var(--sh-reposo); }
+html[data-tema] .clase.cancelada { background: var(--c-superficie-hundida); box-shadow: none; opacity: 1; }
+html[data-tema] .clase .clase-nombre { color: var(--c-texto); font: var(--w-semi) var(--t-cuerpo-s)/1.25 var(--ff-texto); }
+html[data-tema] .clase .clase-sub,
+html[data-tema] .clase .clase-hora span { color: var(--c-texto-2); }
+.clase-hora b { font: var(--w-extra) var(--t-cuerpo)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
+html[data-tema] .linea-fecha { color: var(--c-marca-fuerte); font: var(--w-negrita) var(--t-micro)/1.2 var(--ff-texto); letter-spacing: var(--tr-rotulo); }
+.linea-dia::before { background: linear-gradient(var(--c-marca-suave-hover), transparent); }
+.linea-dia::after { background: var(--c-marca); box-shadow: 0 0 0 3px var(--c-marca-suave); }
+html[data-tema] .linea-vacia, html[data-tema] .dia-vacio, html[data-tema] .cobro-dia-vacio {
+  border: 1px dashed var(--c-borde); background: var(--c-superficie); color: var(--c-texto-2); box-shadow: none; border-radius: var(--r-l);
+}
+
+/* Mes: celda con estado por FORMA (hallazgo del informe: no solo color).
+   por dar = aro · todas dadas = punto lleno · cancelada = raya. */
+.mes { gap: 4px; }
+html[data-tema] .mes-dow { color: var(--c-texto-2); font: var(--w-semi) 11px/1 var(--ff-texto); letter-spacing: .06em; padding: 4px 0 6px; }
+html[data-tema] .mes-dia {
+  min-height: 44px; border: 2px solid transparent; color: var(--c-texto);
+  font: var(--w-semi) var(--t-cuerpo-s)/1 var(--ff-texto); font-variant-numeric: tabular-nums;
+  transition: background var(--m-rapido) var(--curva-estandar), transform var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
+}
+html[data-tema] .mes-dia:not(.vacio):not(.activo):hover { background: var(--c-marca-suave); transform: translateY(var(--m-elevar)); }
+html[data-tema] .mes-dia.tiene::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+  width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box;
+  background: transparent; border: 1.75px solid var(--c-marca);
+}
+html[data-tema] .mes-dia.tiene.todas-dadas::after { border: 0; background: var(--c-dada-texto); }
+html[data-tema] .mes-dia.tiene.tiene-cancelada::after { width: 10px; height: 3px; border-radius: 2px; border: 0; background: var(--c-vencida-texto); }
+/* Hoy: acento con la tinta AA del tema (claro: blanco 5.2:1; oscuro: #08454A 5.74:1). */
+html[data-tema] .mes-dia.activo,
+html[data-tema] .mes-dia.activo:hover {
+  background: var(--tq-600); color: var(--c-sobre-acento); font-weight: var(--w-extra);
+  box-shadow: var(--sh-accion);
+}
+html[data-tema] .mes-dia.activo.tiene::after { border-color: currentColor; }
+html[data-tema] .mes-dia.activo.todas-dadas::after,
+html[data-tema] .mes-dia.activo.tiene-cancelada::after { background: currentColor; }
+html[data-tema] .mes-dia.seleccionado:not(.activo) { border-color: var(--c-marca); background: var(--c-marca-suave); color: var(--c-texto); font-weight: var(--w-extra); }
+html[data-tema] .mes-dia.seleccionado.activo { box-shadow: 0 0 0 2px var(--c-fondo), 0 0 0 4.5px var(--c-marca), var(--sh-accion); }
+html[data-tema] .mes-leyenda { gap: var(--e-2) var(--e-4); margin-top: var(--e-3); }
+html[data-tema] .mes-leyenda span { color: var(--c-texto-2); font: var(--w-semi) var(--t-micro)/1 var(--ff-texto); }
+html[data-tema] .mes-leyenda i { width: 8px; height: 8px; box-sizing: border-box; }
+html[data-tema] .mes-leyenda .ley-prog { background: transparent; border: 1.75px solid var(--c-marca); }
+html[data-tema] .mes-leyenda .ley-dada { background: var(--c-dada-texto); }
+html[data-tema] .mes-leyenda .ley-canc { width: 11px; height: 3px; border-radius: 2px; background: var(--c-vencida-texto); }
+
+/* =====================================================================
    Barra de pestañas: vidrio flotante
    ===================================================================== */
 html[data-tema] .tabbar {

@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -665,29 +665,28 @@ function pintarMes() {
 
   const cont = $('#v-mes .mes');
   if (!cont) return;
-  const celdas: string[] = [];
+  // Días de la semana rotulados (antes el innerHTML de abajo los borraba).
+  const celdas: string[] = ['LU', 'MA', 'MI', 'JU', 'VI', 'SÁ', 'DO'].map((d) => `<p class="mes-dow" aria-hidden="true">${d}</p>`);
   for (const f of diasMes) {
-    if (!f) { celdas.push('<button class="mes-dia vacio" type="button" disabled></button>'); continue; }
+    if (!f) { celdas.push('<button class="mes-dia vacio" type="button" disabled aria-hidden="true"></button>'); continue; }
     const delDia = clases.filter((c) => c.fecha === f);
-    let claseEstado = '';
-    if (delDia.length > 0) {
-      if (delDia.some((c) => c.estado === 'cancelada')) claseEstado = ' tiene-cancelada';
-      else if (delDia.every((c) => c.estado === 'dada')) claseEstado = ' todas-dadas';
-    }
+    // Estado en el nombre y en la FORMA del marcador, no solo en el color.
+    const estadoDia = estadoDiaMes(delDia);
+    const claseEstado = estadoDia?.clase ?? '';
     const tiene = delDia.length > 0 ? ' tiene' : '';
     const activo = f === hoy ? ' activo' : '';
     const seleccionado = f === diaMesSeleccionado ? ' seleccionado' : '';
-    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}" aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${tiene ? ', con clases' : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}</button>`);
+    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}</button>`);
   }
   cont.innerHTML = celdas.join('');
-  // Punto 4: referencias coloridas sobrias, acordes a los tokens v5.
+  // Punto 4: referencias de estado, con la misma forma que el marcador.
   let leyenda = $('#v-mes .mes-leyenda');
   if (!leyenda) {
     leyenda = document.createElement('div');
     leyenda.className = 'mes-leyenda';
     cont.parentElement?.appendChild(leyenda);
   }
-  leyenda.innerHTML = '<span><i class="ley-dada"></i>Dada</span><span><i class="ley-prog"></i>Por dar</span><span><i class="ley-canc"></i>Cancelada</span>';
+  leyenda.innerHTML = '<span><i class="ley-prog" aria-hidden="true"></i>Por dar</span><span><i class="ley-dada" aria-hidden="true"></i>Dada</span><span><i class="ley-canc" aria-hidden="true"></i>Cancelada</span>';
 
   cont.querySelectorAll<HTMLButtonElement>('.mes-dia:not(.vacio)').forEach((b) => {
     const f = b.dataset.fecha as string;

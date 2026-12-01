@@ -40,3 +40,19 @@ export function heroDeHoy(r: ResumenHoy): HeroHoy {
   }
   return { tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso };
 }
+
+/* ------------------------------------------- Agenda mensual: estado del día */
+export type EstadoDiaMes = { estado: 'pordar' | 'dadas' | 'cancelada'; clase: string; texto: string };
+
+/**
+ * Estado de un día del calendario (misma regla que v5: si hay alguna
+ * cancelada manda «cancelada»; si todas están dadas, «dadas»; si no, «por
+ * dar»). Devuelve también el texto para el nombre accesible de la fecha, así
+ * el estado no depende solo del color del marcador (hallazgo 5 del informe).
+ */
+export function estadoDiaMes(delDia: readonly Clase[]): EstadoDiaMes | null {
+  if (delDia.length === 0) return null;
+  if (delDia.some((c) => c.estado === 'cancelada')) return { estado: 'cancelada', clase: ' tiene-cancelada', texto: 'con una clase cancelada' };
+  if (delDia.every((c) => c.estado === 'dada')) return { estado: 'dadas', clase: ' todas-dadas', texto: 'todas las clases dadas' };
+  return { estado: 'pordar', clase: '', texto: 'con clases por dar' };
+}

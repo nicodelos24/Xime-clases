@@ -3,7 +3,7 @@
 // Uso: npm run test:e2e   (Chromium real, reloj fijo 01-dic-2026 12:00 UY).
 import { test, before, after } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { arrancar, cerrar, pagina, abrir, BASE, disponible, motivoSalto } from './apoyo.mjs';
+import { arrancar, cerrar, pagina, abrir, contraste, BASE, disponible, motivoSalto } from './apoyo.mjs';
 
 const t = (nombre, fn) => test(nombre, { skip: motivoSalto }, fn);
 before(async () => { if (disponible) await arrancar(); });
@@ -139,5 +139,67 @@ t('Hoy: «Ver en Cobros» es un enlace real, llega con Tab y lleva al cobro indi
   await p.waitForFunction(() => document.querySelector('#v-cobros')?.classList.contains('activa'));
   const foco = await p.evaluate(() => document.activeElement?.closest('li')?.innerText ?? document.activeElement?.outerHTML);
   assert.match(foco, /Lucía C\./, 'el foco queda en el cobro que vence hoy');
+  await p.context().close();
+});
+
+/* --------------------- hallazgo 1 + estado del día: Agenda mensual */
+for (const tema of ['oscuro', 'claro']) {
+  t(`Agenda (${tema}): el número del día de hoy tiene ≥ 4.5:1 en reposo, hover, foco y seleccionado`, async () => {
+    const p = await pagina({ tema, reducir: true });
+    await abrir(p, '#v-mes');
+    const hoy = p.locator('#v-mes .mes-dia.activo');
+    const medir = async (etiqueta) => {
+      await p.waitForTimeout(150);
+      const [c, f] = await hoy.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
+      const r = contraste(c, f);
+      assert.ok(r >= 4.5, `${etiqueta}: ${c} sobre ${f} = ${r.toFixed(2)}`);
+    };
+    await medir('reposo');
+    await hoy.hover();
+    await medir('hover');
+    await p.mouse.move(0, 0);
+    await hoy.focus();
+    await medir('foco');
+    await hoy.click();
+    await p.mouse.move(0, 0);
+    assert.match(await hoy.getAttribute('class'), /seleccionado/);
+    await medir('seleccionado');
+    await p.context().close();
+  });
+}
+
+t('Agenda: cada día con clases dice su estado en el nombre y lo marca con FORMA distinta, no solo color', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p, '#v-mes');
+  // Desde el mismo mes: hoy todo dado; el viernes 4, una clase cancelada
+  // (chip: Por dar → Dada → Cancelada).
+  const ciclar = async (fecha, veces) => {
+    await p.click(`#v-mes .mes-dia[data-fecha="${fecha}"]`);
+    const ids = await p.evaluate((f) => window.ximeV5.clases.filter((c) => c.fecha === f).map((c) => c.id), fecha);
+    for (const id of veces === 2 ? ids.slice(0, 1) : ids) {
+      for (let i = 0; i < veces; i++) await p.evaluate((x) => document.querySelector(`#v-mes [data-ciclo="${x}"]`).click(), id);
+    }
+  };
+  await ciclar('2026-12-01', 1);
+  await ciclar('2026-12-04', 2);
+  await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  const dias = await p.$$eval('#v-mes .mes-dia.tiene', (els) => els.map((el) => {
+    const a = getComputedStyle(el, '::after');
+    return {
+      nombre: el.getAttribute('aria-label'),
+      forma: `${a.width}×${a.height} r=${a.borderTopLeftRadius} b=${a.borderTopWidth}`,
+    };
+  }));
+  const porEstado = (re) => dias.filter((d) => re.test(d.nombre));
+  const pordar = porEstado(/con clases por dar$/);
+  const dadas = porEstado(/todas las clases dadas$/);
+  const canc = porEstado(/con una clase cancelada$/);
+  assert.ok(pordar.length && dadas.length && canc.length, `los tres estados presentes: ${JSON.stringify(dias.map((d) => d.nombre))}`);
+  assert.equal(pordar.length + dadas.length + canc.length, dias.length, 'todo día con clases nombra su estado');
+  const formas = new Set([pordar[0].forma, dadas[0].forma, canc[0].forma]);
+  assert.equal(formas.size, 3, `tres formas distintas: ${[...formas].join(' | ')}`);
+  // La leyenda repite las mismas formas y los días de la semana están rotulados.
+  assert.equal(await p.locator('#v-mes .mes-dow').count(), 7);
+  assert.match(await p.locator('#v-mes .mes-leyenda').innerText(), /Por dar[\s\S]*Dada[\s\S]*Cancelada/);
   await p.context().close();
 });
