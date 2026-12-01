@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { arrancar, cerrar, pagina, abrir, contraste, BASE, disponible, motivoSalto } from './apoyo.mjs';
+import { auditarContraste } from './contraste.mjs';
 
 const t = (nombre, fn) => test(nombre, { skip: motivoSalto }, fn);
 before(async () => { if (disponible) await arrancar(); });
@@ -242,6 +243,33 @@ t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «
   await p.getByRole('dialog', { name: 'Registrar pago' }).waitFor();
   await p.context().close();
 });
+
+/* ------------------------------ auditoría AA de todo texto visible */
+for (const tema of ['claro', 'oscuro']) {
+  t(`Contraste AA (${tema}): todo texto visible de las 5 vistas y el calendario de Cobros`, async () => {
+    const p = await pagina({ tema, reducir: true });
+    await abrir(p);
+    const fallos = [];
+    for (const vista of ['v-hoy', 'v-semana', 'v-mes', 'v-alumnos', 'v-cobros', 'cobros-calendario']) {
+      if (vista === 'cobros-calendario') await p.click('#v-cobros .cobros-modo[data-modo="calendario"]');
+      else await p.evaluate((v) => window.ximeV5.irA(v), vista);
+      await p.waitForTimeout(120);
+      fallos.push(...(await p.evaluate(auditarContraste, '.cel')).map((f) => `${vista}: ${f}`));
+    }
+    // Diálogos que se abren desde Cobros: ficha del alumno y registrar pago.
+    await p.click('#v-cobros .cobros-modo[data-modo="lista"]');
+    await p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Lucía C.' }).first().locator('.cobro-fila').click();
+    await p.waitForSelector('dialog[open]');
+    fallos.push(...(await p.evaluate(auditarContraste, 'dialog[open]')).map((f) => `ficha: ${f}`));
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Lucía C.' }).first().getByRole('button', { name: /^Registrar pago/ }).click();
+    await p.waitForSelector('dialog[open]');
+    fallos.push(...(await p.evaluate(auditarContraste, 'dialog[open]')).map((f) => `pago: ${f}`));
+    assert.deepEqual(fallos, []);
+    await p.context().close();
+  });
+}
 
 /* --------------------------------------------- hallazgo 5: estados vacíos */
 t('Alumnos: búsqueda sin resultados ofrece «Limpiar búsqueda» y vuelve a la lista', async () => {

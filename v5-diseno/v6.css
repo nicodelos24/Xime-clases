@@ -497,6 +497,11 @@ html[data-tema] .alumno-fila-btn .al-sub,
 html[data-tema] .alumno-fila-btn .al-fecha { color: var(--c-texto-2); }
 html[data-tema] .et-mensual { background: var(--c-mensual-fondo); color: var(--c-mensual-texto); }
 html[data-tema] .et-individual { background: var(--c-porclase-fondo); color: var(--c-porclase-texto); }
+/* Avatar sin paleta en oscuro: v5 pintaba texto y fondo con --tq-200 (1:1,
+   medido por la auditoría e2e). Mismo selector que propuesta.css, después. */
+html[data-tema="oscuro"] .avatar:not(.avatar-2):not(.avatar-3):not(.avatar-4):not(.avatar-5):not(.avatar-6) {
+  background: var(--c-marca-suave); color: var(--c-marca-fuerte);
+}
 
 /* =====================================================================
    Barra de pestañas: vidrio flotante
