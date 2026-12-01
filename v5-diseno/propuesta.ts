@@ -38,6 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
+import { heroDeHoy } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -128,6 +129,48 @@ let anilloArranque = true;
  *  cambio de estado (p. ej. 0/1 → 1/1) anime desde ahí. */
 let anilloOffsetPrevio = 2 * Math.PI * 38;
 
+/* Hero v6: la próxima clase en grande, una sola acción. El id pintado se
+   recuerda para animar la entrada solo cuando cambia la clase. */
+let heroIdPintado: string | null = null;
+function pintarHeroV6(r: ReturnType<typeof resumenHoy>): void {
+  const hero = $('#v-hoy .hero') as HTMLElement | null;
+  if (!hero) return;
+  const h = heroDeHoy(r);
+  const orden = hero.querySelector('.hero-orden');
+  const titulo = hero.querySelector('.hero-titulo');
+  const meta = hero.querySelector('.hero-meta');
+  const progreso = hero.querySelector('.hero-progreso');
+  const acciones = hero.querySelector('.hero-acciones');
+  const cuerpo = hero.querySelector('.hero-cuerpo') as HTMLElement | null;
+  if (!titulo || !acciones || !cuerpo) return;
+  hero.dataset.estado = h.tipo;
+  const clave = h.tipo === 'proxima' ? h.clase.id : h.tipo;
+  if (orden) orden.textContent = h.tipo === 'proxima' ? h.orden : h.tipo === 'completo' ? 'Hoy' : '';
+  titulo.textContent = h.tipo === 'proxima' ? h.clase.nombre : h.titulo;
+  if (meta) meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
+  if (progreso) progreso.textContent = h.progreso;
+  acciones.innerHTML = h.tipo === 'proxima'
+    ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
+        <svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-dada"/></svg>Marcar como dada</button>`
+    : '';
+  if (heroIdPintado !== null && heroIdPintado !== clave) {
+    cuerpo.classList.remove('cambia');
+    void cuerpo.offsetWidth;
+    cuerpo.classList.add('cambia');
+    hero.classList.toggle('festeja', h.tipo === 'completo');
+  }
+  heroIdPintado = clave;
+}
+$('#v-hoy .hero')?.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-marcar-proxima]');
+  const id = b?.dataset.marcarProxima;
+  if (!id) return;
+  // Mismo camino que el chip «Por dar»: repo.marcarDada + toast con Deshacer.
+  if (clases.find((c) => c.id === id)?.estado === 'programada') ciclarEstadoDeChip(id);
+  // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo una.
+  ($('#v-hoy .hero [data-marcar-proxima]') as HTMLElement | null)?.focus({ preventScroll: true });
+});
+
 /** Brillo sutil que recorre el trazo recién llenado (nunca infantil). */
 function brilloAnillo(anillo: SVGElement, offset: number): void {
   const brillo = document.querySelector('.anillo-brillo') as SVGElement | null;
@@ -150,6 +193,7 @@ function pintarHoy() {
   const fraseEl = $('.hero-frase');
   if (fechaEl) fechaEl.textContent = etiquetaDia(hoy).replace(/^./, (m) => m.toUpperCase());
   if (fraseEl) fraseEl.textContent = r.frase;
+  pintarHeroV6(r);
 
   const [dadas, total] = r.anillo;
   const circ = 2 * Math.PI * 38; // 238.76
@@ -2469,8 +2513,18 @@ function pintarCobros() {
   $('#v-hoy .aviso')!.classList.toggle('vacio', n === 0);
   $('#v-hoy .aviso strong')!.textContent = n === 1 ? '1 mensualidad vence hoy' : `${n} mensualidades vencen hoy`;
   $('#v-hoy .aviso-sub')!.textContent = n
-    ? `${new Intl.ListFormat('es-UY').format(r.vencenHoy.map((f) => f.alumno.nombre))} · Ver en Cobros`
+    ? new Intl.ListFormat('es-UY').format(r.vencenHoy.map((f) => f.alumno.nombre))
     : 'No hay vencimientos para hoy';
+  // Hallazgo 3: «Ver en Cobros» es un enlace real que lleva al cobro indicado
+  // (el primero que vence hoy); sin vencimientos no se promete nada.
+  const enlaceCobro = $('#v-hoy .aviso-link') as HTMLAnchorElement | null;
+  if (enlaceCobro) {
+    enlaceCobro.hidden = n === 0;
+    enlaceCobro.dataset.fila = n ? `${r.vencenHoy[0].alumno.id}|${r.vencenHoy[0].periodo}` : '';
+    enlaceCobro.setAttribute('aria-label', n === 1
+      ? `Ver en Cobros el vencimiento de ${r.vencenHoy[0].alumno.nombre}`
+      : 'Ver en Cobros los vencimientos de hoy');
+  }
   const avisos = r.avisos.length;
   campana.setAttribute('aria-label', avisos === 1 ? '1 aviso de cobro' : `${avisos} avisos de cobro`);
   campana.querySelector<HTMLElement>('.campana-punto')!.hidden = avisos === 0;
@@ -2589,6 +2643,20 @@ function aplicarModoCobros(modo: 'lista' | 'calendario'): void {
 $$('#v-cobros .cobros-modo').forEach((b) => b.addEventListener('click', () => {
   aplicarModoCobros((b as HTMLElement).dataset.modo as 'lista' | 'calendario');
 }));
+
+/* Hallazgo 3: «Ver en Cobros» del aviso de Hoy navega y deja el foco en la
+   fila del cobro que vence hoy (o en el título si un filtro la oculta). */
+$('#v-hoy .aviso-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const clave = (e.currentTarget as HTMLElement).dataset.fila ?? '';
+  irA('v-cobros');
+  if (($('#v-cobros-lista') as HTMLElement | null)?.hidden) aplicarModoCobros('lista');
+  const fila = clave ? listaCobros.querySelector<HTMLElement>(`[data-fila="${CSS.escape(clave)}"]`) : null;
+  const titulo = $('#v-cobros .agenda-titulo h2') as HTMLElement | null;
+  if (!fila && titulo) titulo.setAttribute('tabindex', '-1');
+  (fila ?? titulo)?.focus({ preventScroll: true });
+  (fila ?? titulo)?.scrollIntoView({ block: 'center' });
+});
 $('#cobros-semana-anterior')?.addEventListener('click', () => {
   const lunes = lunesCobros ?? lunesDe(hoyLocal(reloj.ahora()));
   lunesCobros = sumarDias(lunes, -7);

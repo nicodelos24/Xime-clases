@@ -90,3 +90,54 @@ t('movimiento normal: el anillo sí anima su llenado', async () => {
   assert.ok((await p.evaluate(() => window.__animaciones)).includes('anillo-valor'));
   await p.context().close();
 });
+
+/* ------------------------------------------- Hoy: próxima clase en grande */
+t('Hoy: el hero muestra la próxima clase con UNA sola acción «Marcar como dada»', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  assert.equal(await hero.getByRole('button').count(), 1, 'una sola acción en el hero');
+  assert.equal(await hero.getByRole('heading', { name: 'Grupo Martes A' }).count(), 1);
+  assert.match(await hero.innerText(), /Próxima · 15:00/);
+  assert.match(await hero.innerText(), /15:00 – 16:00 · 12 alumnos/);
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  const estado = await p.evaluate(() => window.ximeV5.clases.find((c) => c.id === 'c-mar-a').estado);
+  assert.equal(estado, 'dada');
+  // El hero pasa a la siguiente clase del día.
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  assert.match(await hero.innerText(), /1 de 2 dadas/);
+  await p.context().close();
+});
+
+t('Hoy: con todo dado, el hero dice «Día completo» y no ofrece acción', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
+  assert.equal(await hero.getByRole('button').count(), 0);
+  await p.context().close();
+});
+
+/* ------------------------------------------ hallazgo 3: «Ver en Cobros» */
+t('Hoy: «Ver en Cobros» es un enlace real, llega con Tab y lleva al cobro indicado', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const enlace = p.locator('#v-hoy .aviso').getByRole('link', { name: /Ver en Cobros/ });
+  assert.equal(await enlace.count(), 1);
+  assert.equal(await enlace.getAttribute('href'), '#v-cobros');
+  // Llega con el teclado: recorrer Tab hasta encontrarlo (máx. 40 pasos).
+  let llego = false;
+  for (let i = 0; i < 40 && !llego; i++) {
+    await p.keyboard.press('Tab');
+    llego = await enlace.evaluate((a) => a === document.activeElement);
+  }
+  assert.ok(llego, 'Tab llega al enlace');
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelector('#v-cobros')?.classList.contains('activa'));
+  const foco = await p.evaluate(() => document.activeElement?.closest('li')?.innerText ?? document.activeElement?.outerHTML);
+  assert.match(foco, /Lucía C\./, 'el foco queda en el cobro que vence hoy');
+  await p.context().close();
+});
