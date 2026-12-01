@@ -31,3 +31,8 @@ html[data-arranque="error"] .vista { display: none !important; }
 html[data-arranque="cargando"] .kpi-valor,
 html[data-arranque="cargando"] .aviso { visibility: hidden; }
 html[data-arranque="cargando"] .hero-frase { color: var(--c-hero-texto-2); }
+
+/* ---------- Iconos v6: el trazo y el tinte salen de tokens ---------- */
+.ico { stroke-width: var(--ico-trazo); }
+/* El WhatsApp v6 es de trazo (propio), no el glifo relleno de la marca. */
+.ficha-wa-ico { fill: none; stroke: currentColor; }
