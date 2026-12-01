@@ -65,10 +65,13 @@ t('movimiento reducido: el anillo no llama a animate() ni destella y pinta el va
   const id = await p.evaluate(() => window.ximeV5.clases.find((c) => c.fecha === '2026-12-01' && c.estado === 'programada').id);
   await p.evaluate((i) => document.querySelector(`[data-ciclo="${i}"]`).click(), id);
   assert.deepEqual(await p.evaluate(() => window.__animaciones), [], 'cambio de estado sin animate()');
-  // Dos cuadros: la transición global de 0,01 ms del modo reducido termina.
-  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // La transición global de 0,01 ms del modo reducido termina enseguida; con
+  // la máquina cargada pueden hacer falta más de dos cuadros: se espera a que
+  // el anillo quede en su valor (tope 2 s), sin cambiar la expectativa.
+  const mitad = 2 * Math.PI * 38 / 2;
+  await p.waitForFunction((m) => Math.abs(Number(getComputedStyle(document.querySelector('.anillo-valor')).strokeDashoffset.replace('px', '')) - m) < 0.5, mitad, { timeout: 2000 }).catch(() => {});
   const offset = await p.evaluate(() => Number(getComputedStyle(document.querySelector('.anillo-valor')).strokeDashoffset.replace('px', '')));
-  assert.ok(Math.abs(offset - 2 * Math.PI * 38 / 2) < 0.5, `1 de 2 dadas: mitad del anillo (es ${offset})`);
+  assert.ok(Math.abs(offset - mitad) < 0.5, `1 de 2 dadas: mitad del anillo (es ${offset})`);
   // Ninguna animación CSS larga ni con demora sigue viva.
   const largas = await p.evaluate(() => document.getAnimations()
     .map((a) => a.effect.getTiming())
