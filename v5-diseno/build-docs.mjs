@@ -34,7 +34,7 @@ function transpilar(origen, nombre) {
     .replace(/(from\s+['"])(\.{1,2}\/[^'"?]+?\.js)(\?v=\d{12})?(['"])/g, `$1$2?v=${SELLO}$4`);
 }
 
-const copiar = ['index.html', 'propuesta.css', 'tokens.css', 'icons.js'];
+const copiar = ['index.html', 'propuesta.css', 'v6.css', 'tokens.css', 'icons.js'];
 for (const f of copiar) {
   let txt = await readFile(join(RAIZ, f), 'utf8');
   if (f === 'index.html') txt = txt.replace('propuesta.ts', 'propuesta.js').replace(/\?v=\d{12}/g, `?v=${SELLO}`);

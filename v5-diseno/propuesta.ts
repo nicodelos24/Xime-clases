@@ -3509,3 +3509,9 @@ v5.ximeV5 = {
   textoCancelacion,
   linkTexto,
 };
+
+// Arranque honesto (hallazgo 4): recién acá la pantalla muestra datos reales.
+// Si el aviso de error ya se había mostrado (red lenta), se retira.
+document.documentElement.dataset.arranque = 'lista';
+document.getElementById('arranque-error')?.setAttribute('hidden', '');
+$('#v-hoy .hero')?.removeAttribute('aria-busy');

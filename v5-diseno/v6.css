@@ -1,0 +1,33 @@
+/* =====================================================================
+   Xime Clases · capa v6 (01-dic) sobre la app v5.
+   Se carga DESPUÉS de propuesta.css: aquí vive el sistema visual v6
+   (roles --c-*, sombras --sh-*, movimiento --m-*) aplicado a las piezas
+   reales. La lógica no cambia; si una regla de acá se quita, la app vuelve
+   al aspecto v5 sin romperse.
+   ===================================================================== */
+
+/* ---------- Arranque: cargando / error (hallazgo 4) ---------- */
+.arranque-error {
+  display: grid; justify-items: center; gap: var(--e-2); text-align: center;
+  margin: var(--e-2) var(--e-4) 0; padding: var(--e-6) var(--e-5);
+  background: var(--c-superficie); border-radius: var(--r-l);
+  box-shadow: var(--sh-reposo); color: var(--c-texto);
+}
+.arranque-error[hidden] { display: none; }
+.arranque-error.sin-js { display: none; }
+.arranque-error-ico {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--c-peligro-suave); color: var(--c-peligro-texto); margin-bottom: var(--e-1);
+}
+.arranque-error-titulo { font: var(--w-extra) var(--t-titulo-s)/1.2 var(--ff-display); letter-spacing: -.01em; }
+.arranque-error-texto { color: var(--c-texto-2); font-size: var(--t-cuerpo-s); line-height: var(--lh-cuerpo); max-width: 32ch; }
+.arranque-error .btn-primario { margin-top: var(--e-2); min-height: var(--toque-min); padding-inline: var(--e-6); }
+
+/* Mientras no hay datos reales: nada operable a la vista salvo el tema. */
+html:not([data-arranque="lista"]) .tabbar,
+html:not([data-arranque="lista"]) .campana,
+html:not([data-arranque="lista"]) #ajustes-btn { visibility: hidden; }
+html[data-arranque="error"] .vista { display: none !important; }
+html[data-arranque="cargando"] .kpi-valor,
+html[data-arranque="cargando"] .aviso { visibility: hidden; }
+html[data-arranque="cargando"] .hero-frase { color: var(--c-hero-texto-2); }

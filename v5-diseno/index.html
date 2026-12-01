@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-arranque="cargando">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,9 +13,31 @@
   .vista { display: none; }
   .vista.activa { display: block; }
 </style>
-<noscript><style>#v-mes, #v-semana, #v-alumnos, #v-cobros { display: none !important; }</style></noscript>
+<noscript><style>.vista, .tabbar, .barra-acciones { display: none !important; } .sin-js { display: grid !important; }</style></noscript>
+<!-- Arranque honesto (hallazgo 4, 01-dic): hasta que propuesta.ts termine,
+     la pantalla no muestra datos de ejemplo. Si el módulo no llega o falla al
+     evaluarse, se pasa a «No pudimos cargar tus clases» + «Reintentar». -->
+<script>
+  (function () {
+    var root = document.documentElement;
+    function fallar() {
+      if (root.getAttribute('data-arranque') !== 'cargando') return;
+      root.setAttribute('data-arranque', 'error');
+      var caja = document.getElementById('arranque-error');
+      if (caja) caja.hidden = false;
+    }
+    window.__ximeFalloArranque = fallar;
+    window.addEventListener('error', fallar);
+    setTimeout(fallar, 15000);
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-reintentar]') : null;
+      if (b) location.reload();
+    });
+  })();
+</script>
 <link rel="stylesheet" href="tokens.css?v=202611262100">
 <link rel="stylesheet" href="propuesta.css?v=202611262100">
+<link rel="stylesheet" href="v6.css?v=202611262100">
 </head>
 <body>
 <p class="marca">XIME CLASES · V5</p>
@@ -42,33 +64,29 @@
   </header>
 
   <main class="vistas">
+    <div class="arranque-error" id="arranque-error" role="alert" hidden>
+      <span class="arranque-error-ico" aria-hidden="true"><svg class="ico" width="28" height="28"><use href="#i-sin-conexion"/></svg></span>
+      <p class="arranque-error-titulo">No pudimos cargar tus clases</p>
+      <p class="arranque-error-texto">Revisá la conexión y probá de nuevo. Lo que ya guardaste sigue en este dispositivo.</p>
+      <button class="btn-primario" type="button" data-reintentar>Reintentar</button>
+    </div>
+    <noscript><div class="arranque-error sin-js"><p class="arranque-error-titulo">Esta app necesita JavaScript</p><p class="arranque-error-texto">Activalo en el navegador y volvé a abrir la página.</p></div></noscript>
 
     <!-- ================= HOY ================= -->
     <section id="v-hoy" class="vista activa">
-      <article class="hero">
+      <article class="hero" aria-busy="true">
         <div class="hero-topo" aria-hidden="true"></div>
-        <p class="hero-fecha">Martes 17 de noviembre</p>
-        <p class="hero-frase">2 clases grupales por dar</p>
+        <p class="hero-fecha"></p>
+        <p class="hero-frase">Cargando tus clases…</p>
         <div class="hero-anillo">
           <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
             <circle class="anillo-fondo" cx="46" cy="46" r="38"/>
             <circle class="anillo-valor" cx="46" cy="46" r="38"/>
             <circle class="anillo-brillo" cx="46" cy="46" r="38"/>
           </svg>
-          <div class="anillo-texto"><strong>1</strong><span>/ 2</span></div>
+          <div class="anillo-texto"></div>
         </div>
-        <div class="hero-grupos">
-          <div class="grupo">
-            <span class="grupo-hora">15:00</span>
-            <span class="grupo-nombre">Grupo Martes A</span>
-            <span class="chip chip-dada"><svg class="ico" width="13" height="13"><use href="#i-check"/></svg>Dada</span>
-          </div>
-          <div class="grupo grupo-prox">
-            <span class="grupo-hora">17:30</span>
-            <span class="grupo-nombre">Grupo Martes B</span>
-            <span class="chip chip-por">Por dar</span>
-          </div>
-        </div>
+        <div class="hero-grupos"></div>
       </article>
 
       <div class="kpis">
@@ -111,48 +129,9 @@
         <a href="#v-mes" class="link-suave" aria-label="Ver calendario mensual"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-mensual"></use></svg><span class="link-txt">Ver mes</span></a>
       </div>
 
-      <div class="tira">
-        <button class="tira-dia" type="button"><span>LU</span><b>16</b></button>
-        <button class="tira-dia activo" type="button"><span>MA</span><b>17</b></button>
-        <button class="tira-dia" type="button"><span>MI</span><b>18</b></button>
-        <button class="tira-dia" type="button"><span>JU</span><b>19</b></button>
-        <button class="tira-dia tiene" type="button"><span>VI</span><b>20</b></button>
-        <button class="tira-dia" type="button"><span>SÁ</span><b>21</b></button>
-        <button class="tira-dia" type="button"><span>DO</span><b>22</b></button>
-      </div>
+      <div class="tira"></div>
 
-      <ol class="linea">
-        <li class="linea-dia">
-          <p class="linea-fecha">Martes 17 · hoy</p>
-          <article class="clase">
-            <div class="clase-hora"><b>15:00</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Martes A</p>
-              <p class="clase-sub">12 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-          <article class="clase">
-            <div class="clase-hora"><b>17:30</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Martes B</p>
-              <p class="clase-sub">9 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-        </li>
-        <li class="linea-dia">
-          <p class="linea-fecha">Viernes 20</p>
-          <article class="clase">
-            <div class="clase-hora"><b>15:00</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Viernes</p>
-              <p class="clase-sub">11 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-        </li>
-      </ol>
+      <ol class="linea"></ol>
 
       <button class="fab" id="abrir-agenda" type="button"><svg class="ico" width="18" height="18"><use href="#i-mas2"/></svg>Agendar</button>
     </section>
@@ -162,45 +141,12 @@
       <div class="agenda-titulo">
         <div class="mes-titulo-nav">
           <button class="flecha" type="button" aria-label="Mes anterior"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-izq"/></svg></button>
-          <h2>Noviembre 2026</h2>
+          <h2>Calendario</h2>
           <button class="flecha" type="button" aria-label="Mes siguiente"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-der"/></svg></button>
         </div>
         <a href="#v-semana" class="link-suave" aria-label="Ver vista semanal"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-agenda"></use></svg><span class="link-txt">Ver semana</span></a>
       </div>
-      <div class="mes">
-        <p class="mes-dow">LU</p><p class="mes-dow">MA</p><p class="mes-dow">MI</p><p class="mes-dow">JU</p><p class="mes-dow">VI</p><p class="mes-dow">SÁ</p><p class="mes-dow">DO</p>
-        <button class="mes-dia vacio" type="button" disabled></button>
-        <button class="mes-dia" type="button">1</button>
-        <button class="mes-dia" type="button">2</button>
-        <button class="mes-dia" type="button">3</button>
-        <button class="mes-dia" type="button">4</button>
-        <button class="mes-dia" type="button">5</button>
-        <button class="mes-dia" type="button">6</button>
-        <button class="mes-dia" type="button">7</button>
-        <button class="mes-dia" type="button">8</button>
-        <button class="mes-dia" type="button">9</button>
-        <button class="mes-dia" type="button">10</button>
-        <button class="mes-dia" type="button">11</button>
-        <button class="mes-dia" type="button">12</button>
-        <button class="mes-dia" type="button">13</button>
-        <button class="mes-dia" type="button">14</button>
-        <button class="mes-dia" type="button">15</button>
-        <button class="mes-dia" type="button">16</button>
-        <button class="mes-dia activo" type="button">17</button>
-        <button class="mes-dia" type="button">18</button>
-        <button class="mes-dia" type="button">19</button>
-        <button class="mes-dia tiene" type="button">20</button>
-        <button class="mes-dia" type="button">21</button>
-        <button class="mes-dia" type="button">22</button>
-        <button class="mes-dia" type="button">23</button>
-        <button class="mes-dia" type="button">24</button>
-        <button class="mes-dia" type="button">25</button>
-        <button class="mes-dia" type="button">26</button>
-        <button class="mes-dia" type="button">27</button>
-        <button class="mes-dia" type="button">28</button>
-        <button class="mes-dia" type="button">29</button>
-        <button class="mes-dia" type="button">30</button>
-      </div>
+      <div class="mes"></div>
     </section>
 
     <!-- ================= ALUMNOS ================= -->
@@ -331,6 +277,6 @@
   })();
 </script>
 <script src="icons.js?v=202611262100"></script>
-<script type="module" src="propuesta.ts?v=202611262100"></script>
+<script type="module" src="propuesta.ts?v=202611262100" onerror="__ximeFalloArranque()"></script>
 </body>
 </html>
