@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-arranque="cargando">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,12 +13,34 @@
   .vista { display: none; }
   .vista.activa { display: block; }
 </style>
-<noscript><style>#v-mes, #v-semana, #v-alumnos, #v-cobros { display: none !important; }</style></noscript>
-<link rel="stylesheet" href="tokens.css?v=202611280246">
-<link rel="stylesheet" href="propuesta.css?v=202611280246">
+<noscript><style>.vista, .tabbar, .barra-acciones { display: none !important; } .sin-js { display: grid !important; }</style></noscript>
+<!-- Arranque honesto (hallazgo 4, 01-dic): hasta que propuesta.js termine,
+     la pantalla no muestra datos de ejemplo. Si el módulo no llega o falla al
+     evaluarse, se pasa a «No pudimos cargar tus clases» + «Reintentar». -->
+<script>
+  (function () {
+    var root = document.documentElement;
+    function fallar() {
+      if (root.getAttribute('data-arranque') !== 'cargando') return;
+      root.setAttribute('data-arranque', 'error');
+      var caja = document.getElementById('arranque-error');
+      if (caja) caja.hidden = false;
+    }
+    window.__ximeFalloArranque = fallar;
+    window.addEventListener('error', fallar);
+    setTimeout(fallar, 15000);
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-reintentar]') : null;
+      if (b) location.reload();
+    });
+  })();
+</script>
+<link rel="stylesheet" href="tokens.css?v=202612011500">
+<link rel="stylesheet" href="propuesta.css?v=202612011500">
+<link rel="stylesheet" href="v6.css?v=202612011500">
 </head>
 <body>
-<p class="marca">XIME CLASES · V5</p>
+<p class="marca">XIME CLASES</p>
 
 <div class="cel">
   <header class="barra">
@@ -42,66 +64,85 @@
   </header>
 
   <main class="vistas">
+    <div class="arranque-error" id="arranque-error" role="alert" hidden>
+      <span class="arranque-error-ico" aria-hidden="true"><svg class="ico" width="28" height="28"><use href="#i-sin-conexion"/></svg></span>
+      <p class="arranque-error-titulo">No pudimos cargar tus clases</p>
+      <p class="arranque-error-texto">Revisá la conexión y probá de nuevo. Lo que ya guardaste sigue en este dispositivo.</p>
+      <button class="btn-primario" type="button" data-reintentar>Reintentar</button>
+    </div>
+    <noscript><div class="arranque-error sin-js"><p class="arranque-error-titulo">Esta app necesita JavaScript</p><p class="arranque-error-texto">Activalo en el navegador y volvé a abrir la página.</p></div></noscript>
 
     <!-- ================= HOY ================= -->
     <section id="v-hoy" class="vista activa">
-      <article class="hero">
+      <!-- Hero v6 (01-dic): la PRÓXIMA clase en grande con una sola acción.
+           El progreso del día queda como dato chico (anillo) arriba a la derecha. -->
+      <article class="hero" aria-busy="true" aria-labelledby="hero-titulo">
         <div class="hero-topo" aria-hidden="true"></div>
-        <p class="hero-fecha">Martes 17 de noviembre</p>
-        <p class="hero-frase">2 clases grupales por dar</p>
-        <div class="hero-anillo">
-          <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
-            <circle class="anillo-fondo" cx="46" cy="46" r="38"/>
-            <circle class="anillo-valor" cx="46" cy="46" r="38"/>
-            <circle class="anillo-brillo" cx="46" cy="46" r="38"/>
-          </svg>
-          <div class="anillo-texto"><strong>1</strong><span>/ 2</span></div>
-        </div>
-        <div class="hero-grupos">
-          <div class="grupo">
-            <span class="grupo-hora">15:00</span>
-            <span class="grupo-nombre">Grupo Martes A</span>
-            <span class="chip chip-dada"><svg class="ico" width="13" height="13"><use href="#i-check"/></svg>Dada</span>
+        <span class="hero-burbuja hero-burbuja-1" aria-hidden="true"></span>
+        <span class="hero-burbuja hero-burbuja-2" aria-hidden="true"></span>
+        <div class="hero-arriba">
+          <div>
+            <p class="hero-fecha"></p>
+            <p class="hero-orden"></p>
           </div>
-          <div class="grupo grupo-prox">
-            <span class="grupo-hora">17:30</span>
-            <span class="grupo-nombre">Grupo Martes B</span>
-            <span class="chip chip-por">Por dar</span>
+          <div class="hero-anillo">
+            <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+              <circle class="anillo-fondo" cx="46" cy="46" r="38"/>
+              <circle class="anillo-valor" cx="46" cy="46" r="38"/>
+              <circle class="anillo-brillo" cx="46" cy="46" r="38"/>
+            </svg>
+            <div class="anillo-texto"></div>
           </div>
         </div>
+        <div class="hero-cuerpo">
+          <h2 class="hero-titulo" id="hero-titulo">Cargando tus clases…</h2>
+          <p class="hero-meta"></p>
+          <p class="hero-progreso"></p>
+        </div>
+        <div class="hero-acciones"></div>
+      </article>
+
+      <section class="hoy-clases" aria-labelledby="hoy-clases-titulo">
+        <div class="seccion-cabeza">
+          <h2 class="seccion-titulo" id="hoy-clases-titulo">Clases de hoy</h2>
+          <p class="hero-frase"></p>
+        </div>
+        <div class="hero-grupos"></div>
+      </section>
+
+      <article class="aviso" aria-labelledby="aviso-titulo">
+        <span class="aviso-ico" aria-hidden="true">
+          <svg class="ico aviso-ico-alerta" width="18" height="18"><use href="#i-alerta"/></svg>
+          <svg class="ico aviso-ico-ok" width="18" height="18"><use href="#i-check"/></svg>
+        </span>
+        <div class="aviso-texto">
+          <p id="aviso-titulo"><strong>Vencimientos de hoy</strong></p>
+          <p class="aviso-sub"></p>
+        </div>
+        <!-- Hallazgo 3: enlace real (antes texto suelto en un <article>). -->
+        <a class="aviso-link" href="#v-cobros" hidden>Ver en Cobros<svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-der"/></svg></a>
       </article>
 
       <div class="kpis">
         <article class="kpi kpi-cobrado">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
           <p class="kpi-valor">—</p>
           <p class="kpi-titulo">Cobrado hoy</p>
-          <span class="kpi-punto"><i></i></span>
+          <span class="kpi-punto" aria-hidden="true"><i></i></span>
         </article>
         <article class="kpi kpi-por">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-reloj"/></svg></span>
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-reloj"/></svg></span>
           <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Por cobrar</p>
-          <span class="kpi-punto"><i></i></span>
+          <p class="kpi-titulo">Mensualidades pendientes</p>
+          <span class="kpi-punto" aria-hidden="true"><i></i></span>
         </article>
         <article class="kpi kpi-vencen">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
           <p class="kpi-valor">—</p>
           <p class="kpi-titulo">Vencen hoy</p>
-          <span class="kpi-punto"><i></i></span>
+          <span class="kpi-punto" aria-hidden="true"><i></i></span>
         </article>
       </div>
-
-      <article class="aviso">
-        <span class="aviso-ico">
-          <svg class="ico aviso-ico-alerta" width="17" height="17"><use href="#i-alerta"/></svg>
-          <svg class="ico aviso-ico-ok" width="17" height="17"><use href="#i-check"/></svg>
-        </span>
-        <div>
-          <p><strong>Vencimientos de hoy</strong></p>
-          <p class="aviso-sub"></p>
-        </div>
-      </article>
     </section>
 
     <!-- ================= SEMANA ================= -->
@@ -111,48 +152,9 @@
         <a href="#v-mes" class="link-suave" aria-label="Ver calendario mensual"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-mensual"></use></svg><span class="link-txt">Ver mes</span></a>
       </div>
 
-      <div class="tira">
-        <button class="tira-dia" type="button"><span>LU</span><b>16</b></button>
-        <button class="tira-dia activo" type="button"><span>MA</span><b>17</b></button>
-        <button class="tira-dia" type="button"><span>MI</span><b>18</b></button>
-        <button class="tira-dia" type="button"><span>JU</span><b>19</b></button>
-        <button class="tira-dia tiene" type="button"><span>VI</span><b>20</b></button>
-        <button class="tira-dia" type="button"><span>SÁ</span><b>21</b></button>
-        <button class="tira-dia" type="button"><span>DO</span><b>22</b></button>
-      </div>
+      <div class="tira"></div>
 
-      <ol class="linea">
-        <li class="linea-dia">
-          <p class="linea-fecha">Martes 17 · hoy</p>
-          <article class="clase">
-            <div class="clase-hora"><b>15:00</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Martes A</p>
-              <p class="clase-sub">12 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-          <article class="clase">
-            <div class="clase-hora"><b>17:30</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Martes B</p>
-              <p class="clase-sub">9 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-        </li>
-        <li class="linea-dia">
-          <p class="linea-fecha">Viernes 20</p>
-          <article class="clase">
-            <div class="clase-hora"><b>15:00</b><span>60 min</span></div>
-            <div class="clase-datos">
-              <p class="clase-nombre">Grupo Viernes</p>
-              <p class="clase-sub">11 alumnos inscriptos</p>
-            </div>
-            <button class="marcar" type="button" aria-pressed="false">Marcar dada</button>
-          </article>
-        </li>
-      </ol>
+      <ol class="linea"></ol>
 
       <button class="fab" id="abrir-agenda" type="button"><svg class="ico" width="18" height="18"><use href="#i-mas2"/></svg>Agendar</button>
     </section>
@@ -162,45 +164,12 @@
       <div class="agenda-titulo">
         <div class="mes-titulo-nav">
           <button class="flecha" type="button" aria-label="Mes anterior"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-izq"/></svg></button>
-          <h2>Noviembre 2026</h2>
+          <h2>Calendario</h2>
           <button class="flecha" type="button" aria-label="Mes siguiente"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-der"/></svg></button>
         </div>
         <a href="#v-semana" class="link-suave" aria-label="Ver vista semanal"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-agenda"></use></svg><span class="link-txt">Ver semana</span></a>
       </div>
-      <div class="mes">
-        <p class="mes-dow">LU</p><p class="mes-dow">MA</p><p class="mes-dow">MI</p><p class="mes-dow">JU</p><p class="mes-dow">VI</p><p class="mes-dow">SÁ</p><p class="mes-dow">DO</p>
-        <button class="mes-dia vacio" type="button" disabled></button>
-        <button class="mes-dia" type="button">1</button>
-        <button class="mes-dia" type="button">2</button>
-        <button class="mes-dia" type="button">3</button>
-        <button class="mes-dia" type="button">4</button>
-        <button class="mes-dia" type="button">5</button>
-        <button class="mes-dia" type="button">6</button>
-        <button class="mes-dia" type="button">7</button>
-        <button class="mes-dia" type="button">8</button>
-        <button class="mes-dia" type="button">9</button>
-        <button class="mes-dia" type="button">10</button>
-        <button class="mes-dia" type="button">11</button>
-        <button class="mes-dia" type="button">12</button>
-        <button class="mes-dia" type="button">13</button>
-        <button class="mes-dia" type="button">14</button>
-        <button class="mes-dia" type="button">15</button>
-        <button class="mes-dia" type="button">16</button>
-        <button class="mes-dia activo" type="button">17</button>
-        <button class="mes-dia" type="button">18</button>
-        <button class="mes-dia" type="button">19</button>
-        <button class="mes-dia tiene" type="button">20</button>
-        <button class="mes-dia" type="button">21</button>
-        <button class="mes-dia" type="button">22</button>
-        <button class="mes-dia" type="button">23</button>
-        <button class="mes-dia" type="button">24</button>
-        <button class="mes-dia" type="button">25</button>
-        <button class="mes-dia" type="button">26</button>
-        <button class="mes-dia" type="button">27</button>
-        <button class="mes-dia" type="button">28</button>
-        <button class="mes-dia" type="button">29</button>
-        <button class="mes-dia" type="button">30</button>
-      </div>
+      <div class="mes"></div>
     </section>
 
     <!-- ================= ALUMNOS ================= -->
@@ -247,21 +216,20 @@
           </button>
         </div>
       </div>
+      <!-- v6: lo cobrado del mes es el número protagonista. Las clases
+           kpi-cobrado / kpi-vencen se conservan: pintarCobros escribe ahí. -->
+      <section class="cobros-hero" aria-labelledby="cobros-hero-rotulo">
+        <span class="cobros-hero-ico" aria-hidden="true"><svg class="ico" width="22" height="22"><use href="#i-cobros"/></svg></span>
+        <p class="cobros-hero-rotulo" id="cobros-hero-rotulo">Cobrado este mes</p>
+        <div class="kpi-cobrado"><p class="cobros-cifra kpi-valor">—</p></div>
+        <p class="cobros-hero-pie">
+          <span class="kpi-vencen"><b class="kpi-valor">—</b> vencen hoy</span>
+          <span class="cobros-hero-deben"></span>
+        </p>
+      </section>
       <div class="cobros-modos" role="group" aria-label="Vista de cobros">
         <button class="cobros-modo activo" data-modo="lista" type="button" aria-pressed="true">Lista</button>
         <button class="cobros-modo" data-modo="calendario" type="button" aria-pressed="false">Calendario</button>
-      </div>
-      <div class="kpis kpis-cobros">
-        <article class="kpi kpi-cobrado">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
-          <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Cobrado</p>
-        </article>
-        <article class="kpi kpi-vencen">
-          <span class="kpi-ico"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
-          <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Vencen hoy</p>
-        </article>
       </div>
       <div id="v-cobros-calendario" hidden>
         <div class="agenda-titulo cobros-titulo-semana">
@@ -330,7 +298,7 @@
     });
   })();
 </script>
-<script src="icons.js?v=202611280246"></script>
-<script type="module" src="propuesta.js?v=202611280246"></script>
+<script src="icons.js?v=202612011500"></script>
+<script type="module" src="propuesta.js?v=202612011500" onerror="__ximeFalloArranque()"></script>
 </body>
 </html>
