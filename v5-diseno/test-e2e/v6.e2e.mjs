@@ -1,0 +1,416 @@
+// Rediseño v6 sobre la app real: pruebas de navegador de los hallazgos del
+// revisor de pantallas (informe 01-dic) y de los comportamientos nuevos.
+// Uso: npm run test:e2e   (Chromium real, reloj fijo 01-dic-2026 12:00 UY).
+import { test, before, after } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { arrancar, cerrar, pagina, abrir, contraste, BASE, disponible, motivoSalto } from './apoyo.mjs';
+import { auditarContraste } from './contraste.mjs';
+
+const t = (nombre, fn) => test(nombre, { skip: motivoSalto }, fn);
+before(async () => { if (disponible) await arrancar(); });
+after(async () => { if (disponible) await cerrar(); });
+
+/* ----------------------------------------------- hallazgo 4: arranque */
+t('arranque: mientras carga el JS no se muestran clases ni fechas inventadas', async () => {
+  const p = await pagina();
+  await p.route('**/propuesta.ts*', () => { /* nunca responde: carga eterna */ });
+  // Los módulos son diferidos: DOMContentLoaded espera al módulo colgado,
+  // así que se mira la página apenas el HTML está parseado.
+  await p.goto(BASE, { waitUntil: 'commit' });
+  await p.waitForSelector('.tabbar', { state: 'attached' });
+  const texto = await p.locator('body').innerText();
+  assert.doesNotMatch(texto, /Grupo Martes|Grupo Viernes|17 de noviembre|Noviembre 2026/, 'sin datos de ejemplo');
+  assert.match(texto, /Cargando tus clases/);
+  assert.equal(await p.getAttribute('html', 'data-arranque'), 'cargando');
+  await p.context().close();
+});
+
+t('arranque: si el módulo no carga aparece «No pudimos cargar tus clases» y «Reintentar» recarga', async () => {
+  const p = await pagina();
+  await p.route('**/propuesta.ts*', (r) => r.abort());
+  await p.goto(BASE, { waitUntil: 'load' });
+  const alerta = p.getByRole('alert').filter({ hasText: 'No pudimos cargar tus clases' });
+  await alerta.waitFor({ state: 'visible', timeout: 4000 });
+  const reintentar = p.getByRole('button', { name: 'Reintentar' });
+  assert.equal(await reintentar.isVisible(), true);
+  await p.unroute('**/propuesta.ts*');
+  await reintentar.click();
+  await p.waitForFunction(() => document.documentElement.dataset.arranque === 'lista', null, { timeout: 8000 });
+  assert.equal(await alerta.isVisible(), false);
+  await p.context().close();
+});
+
+t('arranque: con el módulo cargado la app queda «lista» y sin error', async () => {
+  const p = await pagina();
+  await abrir(p);
+  assert.equal(await p.getByRole('alert').filter({ hasText: 'No pudimos cargar' }).isVisible(), false);
+  assert.deepEqual(p.errores, []);
+  await p.context().close();
+});
+
+/* ------------------------------- hallazgo 2: movimiento reducido en JS */
+t('movimiento reducido: el anillo no llama a animate() ni destella y pinta el valor final', async () => {
+  const p = await pagina({ reducir: true });
+  await p.addInitScript(() => {
+    const original = Element.prototype.animate;
+    window.__animaciones = [];
+    Element.prototype.animate = function (...args) {
+      window.__animaciones.push(this.getAttribute('class'));
+      return original.apply(this, args);
+    };
+  });
+  await abrir(p);
+  assert.deepEqual(await p.evaluate(() => window.__animaciones), [], 'arranque sin animate()');
+  // Cambiar el progreso del día (marcar la próxima clase) tampoco anima.
+  const id = await p.evaluate(() => window.ximeV5.clases.find((c) => c.fecha === '2026-12-01' && c.estado === 'programada').id);
+  await p.evaluate((i) => document.querySelector(`[data-ciclo="${i}"]`).click(), id);
+  assert.deepEqual(await p.evaluate(() => window.__animaciones), [], 'cambio de estado sin animate()');
+  // La transición global de 0,01 ms del modo reducido termina enseguida; con
+  // la máquina cargada pueden hacer falta más de dos cuadros: se espera a que
+  // el anillo quede en su valor (tope 2 s), sin cambiar la expectativa.
+  const mitad = 2 * Math.PI * 38 / 2;
+  await p.waitForFunction((m) => Math.abs(Number(getComputedStyle(document.querySelector('.anillo-valor')).strokeDashoffset.replace('px', '')) - m) < 0.5, mitad, { timeout: 2000 }).catch(() => {});
+  const offset = await p.evaluate(() => Number(getComputedStyle(document.querySelector('.anillo-valor')).strokeDashoffset.replace('px', '')));
+  assert.ok(Math.abs(offset - mitad) < 0.5, `1 de 2 dadas: mitad del anillo (es ${offset})`);
+  // Ninguna animación CSS larga ni con demora sigue viva.
+  const largas = await p.evaluate(() => document.getAnimations()
+    .map((a) => a.effect.getTiming())
+    .filter((tm) => Number(tm.duration) > 100 || Number(tm.delay) > 0).length);
+  assert.equal(largas, 0);
+  await p.context().close();
+});
+
+t('movimiento normal: el anillo sí anima su llenado', async () => {
+  const p = await pagina();
+  await p.addInitScript(() => {
+    const original = Element.prototype.animate;
+    window.__animaciones = [];
+    Element.prototype.animate = function (...args) {
+      window.__animaciones.push(this.getAttribute('class'));
+      return original.apply(this, args);
+    };
+  });
+  await abrir(p);
+  assert.ok((await p.evaluate(() => window.__animaciones)).includes('anillo-valor'));
+  await p.context().close();
+});
+
+/* ------------------------------------------- Hoy: próxima clase en grande */
+t('Hoy: el hero muestra la próxima clase con UNA sola acción «Marcar como dada»', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  assert.equal(await hero.getByRole('button').count(), 1, 'una sola acción en el hero');
+  assert.equal(await hero.getByRole('heading', { name: 'Grupo Martes A' }).count(), 1);
+  assert.match(await hero.innerText(), /Próxima · 15:00/);
+  assert.match(await hero.innerText(), /15:00 – 16:00 · 12 alumnos/);
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  const estado = await p.evaluate(() => window.ximeV5.clases.find((c) => c.id === 'c-mar-a').estado);
+  assert.equal(estado, 'dada');
+  // El hero pasa a la siguiente clase del día.
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  assert.match(await hero.innerText(), /1 de 2 dadas/);
+  await p.context().close();
+});
+
+t('Hoy: con todo dado, el hero dice «Día completo» y no ofrece acción', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
+  assert.equal(await hero.getByRole('button').count(), 0);
+  await p.context().close();
+});
+
+/* --------------- Vuelta 2: el foco no se pierde al marcar desde el hero */
+/** Deja en el almacenamiento solo las clases indicadas y recarga la app. */
+async function soloClases(p, ids) {
+  await p.evaluate((ids) => {
+    const e = JSON.parse(localStorage.getItem('xime.v5.estado'));
+    e.clases = e.clases.filter((c) => ids.includes(c.id));
+    localStorage.setItem('xime.v5.estado', JSON.stringify(e));
+  }, ids);
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForFunction(() => document.documentElement.dataset.arranque === 'lista', null, { timeout: 8000 });
+}
+const focoActual = (p) => p.evaluate(() => {
+  const a = document.activeElement;
+  return {
+    etiqueta: a?.tagName.toLowerCase(), texto: a?.textContent?.trim() ?? '',
+    enHero: Boolean(a?.closest('#v-hoy .hero')), visible: Boolean(a?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })),
+    contorno: a ? getComputedStyle(a).outlineStyle : '',
+  };
+});
+
+t('Hoy: con UNA sola clase, Enter en «Marcar como dada» deja el foco visible en el hero («Día completo»), no en el body', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  await soloClases(p, ['c-mar-a']);
+  const hero = p.locator('#v-hoy .hero');
+  const boton = hero.getByRole('button', { name: 'Marcar como dada' });
+  await boton.focus();
+  await p.keyboard.press('Enter');
+  await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
+  const f = await focoActual(p);
+  assert.notEqual(f.etiqueta, 'body', 'el foco no cae al body');
+  assert.ok(f.enHero, `el foco queda dentro del hero actualizado (${f.etiqueta})`);
+  assert.equal(f.texto, 'Día completo');
+  // El contenido nuevo entra con un fundido (80 ms en modo reducido) que
+  // arranca en opacidad 0: bajo carga, el primer cuadro todavía no se ve.
+  // Se espera a que termine la entrada del hero y recién ahí se mide; la
+  // expectativa (foco visible y con contorno) no cambia.
+  await p.evaluate(() => Promise.all(document.querySelector('#v-hoy .hero-cuerpo').getAnimations().map((a) => a.finished)));
+  const g = await focoActual(p);
+  assert.equal(g.texto, 'Día completo', 'el foco sigue en el título tras la entrada');
+  assert.ok(g.visible, 'el elemento enfocado es visible');
+  assert.notEqual(g.contorno, 'none', 'con teclado el foco se ve');
+  await p.context().close();
+});
+
+t('Hoy: con dos clases, Enter marca la primera y el foco pasa al botón de la siguiente', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  await hero.getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.keyboard.press('Enter');
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  const f = await focoActual(p);
+  assert.ok(f.enHero && f.etiqueta === 'button' && /Marcar como dada/.test(f.texto), JSON.stringify(f));
+  await p.context().close();
+});
+
+t('Hoy: un repintado sin cambio de clase no reemplaza el botón del hero (el foco se queda)', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  await p.locator('#v-hoy .hero').getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.evaluate(() => { document.activeElement.__marca = 'mismo'; window.ximeV5.refrescar(); });
+  assert.equal(await p.evaluate(() => document.activeElement?.__marca ?? document.activeElement?.tagName), 'mismo');
+  await p.context().close();
+});
+
+/* ------------------------------------------ hallazgo 3: «Ver en Cobros» */
+t('Hoy: «Ver en Cobros» es un enlace real, llega con Tab y lleva al cobro indicado', async () => {
+  const p = await pagina();
+  await abrir(p);
+  const enlace = p.locator('#v-hoy .aviso').getByRole('link', { name: /Ver en Cobros/ });
+  assert.equal(await enlace.count(), 1);
+  assert.equal(await enlace.getAttribute('href'), '#v-cobros');
+  // Llega con el teclado: recorrer Tab hasta encontrarlo (máx. 40 pasos).
+  let llego = false;
+  for (let i = 0; i < 40 && !llego; i++) {
+    await p.keyboard.press('Tab');
+    llego = await enlace.evaluate((a) => a === document.activeElement);
+  }
+  assert.ok(llego, 'Tab llega al enlace');
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelector('#v-cobros')?.classList.contains('activa'));
+  const foco = await p.evaluate(() => document.activeElement?.closest('li')?.innerText ?? document.activeElement?.outerHTML);
+  assert.match(foco, /Lucía C\./, 'el foco queda en el cobro que vence hoy');
+  await p.context().close();
+});
+
+/* --------------------- hallazgo 1 + estado del día: Agenda mensual */
+for (const tema of ['oscuro', 'claro']) {
+  t(`Agenda (${tema}): el número del día de hoy tiene ≥ 4.5:1 en reposo, hover, foco y seleccionado`, async () => {
+    const p = await pagina({ tema, reducir: true });
+    await abrir(p, '#v-mes');
+    const hoy = p.locator('#v-mes .mes-dia.activo');
+    const medir = async (etiqueta) => {
+      await p.waitForTimeout(150);
+      const [c, f] = await hoy.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
+      const r = contraste(c, f);
+      assert.ok(r >= 4.5, `${etiqueta}: ${c} sobre ${f} = ${r.toFixed(2)}`);
+    };
+    await medir('reposo');
+    await hoy.hover();
+    await medir('hover');
+    await p.mouse.move(0, 0);
+    await hoy.focus();
+    await medir('foco');
+    await hoy.click();
+    await p.mouse.move(0, 0);
+    assert.match(await hoy.getAttribute('class'), /seleccionado/);
+    await medir('seleccionado');
+    await p.context().close();
+  });
+}
+
+t('Agenda: cada día con clases dice su estado en el nombre y lo marca con FORMA distinta, no solo color', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p, '#v-mes');
+  // Desde el mismo mes: hoy todo dado; el viernes 4, una clase cancelada
+  // (chip: Por dar → Dada → Cancelada).
+  const ciclar = async (fecha, veces) => {
+    await p.click(`#v-mes .mes-dia[data-fecha="${fecha}"]`);
+    const ids = await p.evaluate((f) => window.ximeV5.clases.filter((c) => c.fecha === f).map((c) => c.id), fecha);
+    for (const id of veces === 2 ? ids.slice(0, 1) : ids) {
+      for (let i = 0; i < veces; i++) await p.evaluate((x) => document.querySelector(`#v-mes [data-ciclo="${x}"]`).click(), id);
+    }
+  };
+  await ciclar('2026-12-01', 1);
+  await ciclar('2026-12-04', 2);
+  await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  const dias = await p.$$eval('#v-mes .mes-dia.tiene', (els) => els.map((el) => {
+    const a = getComputedStyle(el, '::after');
+    return {
+      nombre: el.getAttribute('aria-label'),
+      forma: `${a.width}×${a.height} r=${a.borderTopLeftRadius} b=${a.borderTopWidth}`,
+    };
+  }));
+  const porEstado = (re) => dias.filter((d) => re.test(d.nombre));
+  const pordar = porEstado(/con clases por dar$/);
+  const dadas = porEstado(/todas las clases dadas$/);
+  const canc = porEstado(/con una clase cancelada$/);
+  assert.ok(pordar.length && dadas.length && canc.length, `los tres estados presentes: ${JSON.stringify(dias.map((d) => d.nombre))}`);
+  assert.equal(pordar.length + dadas.length + canc.length, dias.length, 'todo día con clases nombra su estado');
+  const formas = new Set([pordar[0].forma, dadas[0].forma, canc[0].forma]);
+  assert.equal(formas.size, 3, `tres formas distintas: ${[...formas].join(' | ')}`);
+  // La leyenda repite las mismas formas y los días de la semana están rotulados.
+  assert.equal(await p.locator('#v-mes .mes-dow').count(), 7);
+  assert.match(await p.locator('#v-mes .mes-leyenda').innerText(), /Por dar[\s\S]*Dada[\s\S]*Cancelada/);
+  await p.context().close();
+});
+
+/* ------------------------------------------------- Cobros: número + urgencia */
+t('Cobros: lo cobrado del mes es el número protagonista', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  const cifra = p.locator('#v-cobros .cobros-cifra');
+  assert.equal(await cifra.isVisible(), true);
+  assert.match(await cifra.innerText(), /^\$\s?[\d.]+$/);
+  const px = await cifra.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(px >= 32, `cifra protagonista (${px}px)`);
+  assert.match(await p.locator('#v-cobros .cobros-hero').innerText(), /Cobrado en diciembre/);
+  await p.context().close();
+});
+
+t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «Registrar pago» en su fila', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  const orden = ['Vencidas', 'Clases sueltas sin pagar', 'Vencen esta semana', 'Más adelante', 'Pagadas'];
+  const titulos = (await p.locator('#lista-cobros .cobros-grupo').allTextContents()).map((s) => s.trim());
+  assert.ok(titulos.includes('Vencen esta semana'), `grupos: ${titulos}`);
+  assert.deepEqual(titulos, orden.filter((x) => titulos.includes(x)), 'orden de urgencia');
+  const pendientes = p.locator('#lista-cobros li.cobro-item.pendiente');
+  const n = await pendientes.count();
+  assert.ok(n > 0);
+  for (let i = 0; i < n; i++) {
+    const fila = pendientes.nth(i);
+    assert.equal(await fila.getByRole('button', { name: /^Registrar pago/ }).count(), 1, `fila ${i}: Registrar pago`);
+    assert.equal(await fila.locator('.cobro-avisar').count(), 1, `fila ${i}: Avisar`);
+    assert.match(await fila.locator('.cobro-avisar').innerText(), /Avisar/);
+  }
+  // Lucía C. vence hoy y tiene WhatsApp: Avisar es un wa.me con el aviso escrito.
+  const lucia = pendientes.filter({ hasText: 'Lucía C.' }).first();
+  const href = await lucia.locator('a.cobro-avisar').getAttribute('href');
+  assert.match(href, /^https:\/\/wa\.me\/598\d+\?text=/);
+  // «Registrar pago» abre el mismo diálogo de pago de siempre.
+  await lucia.getByRole('button', { name: /^Registrar pago/ }).click();
+  await p.getByRole('dialog', { name: 'Registrar pago' }).waitFor();
+  await p.context().close();
+});
+
+/* --------------- Vuelta 2: el pie del hero de Cobros cuenta cobros, no personas */
+t('Cobros: el pie del hero cuenta COBROS pendientes y el chip «Deben», la misma cantidad de filas', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  // Demo del martes 1: 3 mensualidades en la semana + 2 clases sueltas sin pagar.
+  const pendientes = await p.locator('#lista-cobros li.cobro-item.pendiente').count();
+  assert.equal(pendientes, 5);
+  assert.equal((await p.locator('#v-cobros .cobros-hero-deben').innerText()).trim(), '5 cobros pendientes');
+  assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /deben/i);
+  assert.equal((await p.locator('#filtros-cobros [data-estado="deben"] .n').innerText()).trim(), '5');
+  await p.context().close();
+});
+
+/* ---------------- Vuelta 2: el aviso de una deuda vencida no dice «por vencer» */
+t('Cobros: «Avisar» en una mensualidad VENCIDA dice «está vencida»; la que vence hoy, «está por vencer»', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  // Con el estado de la demo ya guardado, el reloj pasa al jueves 3: la
+  // mensualidad de Lucía C. (vencía el martes 1) queda vencida hace 2 días.
+  await p.clock.setSystemTime(new Date('2026-12-03T12:00:00-03:00'));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForFunction(() => document.documentElement.dataset.arranque === 'lista', null, { timeout: 8000 });
+  const textoAviso = async (fila) => {
+    const href = await fila.locator('a.cobro-avisar').getAttribute('href');
+    assert.match(href, /^https:\/\/wa\.me\/598\d+\?text=/);
+    return decodeURIComponent(href.split('?text=')[1]);
+  };
+  const lucia = p.locator('#lista-cobros li.cobro-item.pendiente.vencido').filter({ hasText: 'Lucía C.' });
+  assert.equal(await lucia.count(), 1, 'Lucía C. figura como vencida');
+  const texto = await textoAviso(lucia);
+  assert.doesNotMatch(texto, /está por vencer/, texto);
+  assert.match(texto, /tu mensualidad está vencida[\s\S]*Lucía C\. · \$6\.500 · venció 01\/12\/2026$/, texto);
+  // Control: Sofía M. vence hoy (dias = 0), todavía no venció.
+  const sofia = p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Sofía M.' }).first();
+  assert.match(await textoAviso(sofia), /tu mensualidad está por vencer[\s\S]*Sofía M\. · \$6\.500 · vence 03\/12\/2026$/);
+  await p.context().close();
+});
+
+/* ------------------------------ auditoría AA de todo texto visible */
+for (const tema of ['claro', 'oscuro']) {
+  t(`Contraste AA (${tema}): todo texto visible de las 5 vistas y el calendario de Cobros`, async () => {
+    const p = await pagina({ tema, reducir: true });
+    await abrir(p);
+    const fallos = [];
+    for (const vista of ['v-hoy', 'v-semana', 'v-mes', 'v-alumnos', 'v-cobros', 'cobros-calendario']) {
+      if (vista === 'cobros-calendario') await p.click('#v-cobros .cobros-modo[data-modo="calendario"]');
+      else await p.evaluate((v) => window.ximeV5.irA(v), vista);
+      await p.waitForTimeout(120);
+      fallos.push(...(await p.evaluate(auditarContraste, '.cel')).map((f) => `${vista}: ${f}`));
+    }
+    // Diálogos que se abren desde Cobros: ficha del alumno y registrar pago.
+    await p.click('#v-cobros .cobros-modo[data-modo="lista"]');
+    await p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Lucía C.' }).first().locator('.cobro-fila').click();
+    await p.waitForSelector('dialog[open]');
+    fallos.push(...(await p.evaluate(auditarContraste, 'dialog[open]')).map((f) => `ficha: ${f}`));
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await p.locator('#lista-cobros li.cobro-item.pendiente').filter({ hasText: 'Lucía C.' }).first().getByRole('button', { name: /^Registrar pago/ }).click();
+    await p.waitForSelector('dialog[open]');
+    fallos.push(...(await p.evaluate(auditarContraste, 'dialog[open]')).map((f) => `pago: ${f}`));
+    assert.deepEqual(fallos, []);
+    await p.context().close();
+  });
+}
+
+/* --------------------------------------------- hallazgo 5: estados vacíos */
+t('Alumnos: búsqueda sin resultados ofrece «Limpiar búsqueda» y vuelve a la lista', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-alumnos');
+  const filas = p.locator('#lista-alumnos .fila-alumno');
+  const antes = await filas.count();
+  await p.fill('#buscar-alumno', 'zzzz');
+  const vacio = p.locator('#lista-alumnos .vacio');
+  assert.match(await vacio.innerText(), /Sin resultados para tu búsqueda[\s\S]*«zzzz»/);
+  await vacio.getByRole('button', { name: 'Limpiar búsqueda' }).click();
+  assert.equal(await filas.count(), antes);
+  assert.equal(await p.inputValue('#buscar-alumno'), '');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'buscar-alumno', 'el foco vuelve al buscador');
+  await p.context().close();
+});
+
+t('Alumnos: sin alumnos dice «Todavía no hay alumnos» y su acción abre el alta', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-alumnos');
+  const vacio = p.locator('#lista-alumnos .vacio');
+  assert.match(await vacio.innerText(), /Todavía no hay alumnos/);
+  await vacio.getByRole('button', { name: 'Nuevo alumno' }).click();
+  await p.getByRole('dialog', { name: 'Nuevo alumno' }).waitFor();
+  await p.context().close();
+});
+
+t('Historial vacío y Cobros sin alumnos usan el mismo componente de vacío', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-cobros');
+  assert.match(await p.locator('#lista-cobros .vacio').innerText(), /Todavía no hay cobros/);
+  await p.click('#abrir-historial');
+  const dlg = p.getByRole('dialog', { name: 'Historial de pagos' });
+  await dlg.waitFor();
+  assert.match(await dlg.locator('.vacio').innerText(), /Todavía no registraste pagos/);
+  await p.context().close();
+});

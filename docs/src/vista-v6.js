@@ -1,0 +1,113 @@
+/**
+ * Derivaciones de presentación del rediseño v6 (01-dic).
+ *
+ * Eligen qué mostrar a partir de datos que el dominio ya calculó (resumen
+ * del día, estados de clase, filas de cobro). No calculan importes, fechas
+ * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
+ * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
+ */
+import { finClase, horaClase } from './clases.js?v=202612011328';
+import { formatoHora } from './reloj.js?v=202612011328';
+const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
+/**
+ * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
+ * acción «Marcar como dada»). El progreso del día queda como dato chico.
+ */
+export function heroDeHoy(r) {
+    const [dadas, total] = r.anillo;
+    const progreso = total === 0 ? '' : `${dadas} de ${total} ${total === 1 ? 'dada' : 'dadas'}`;
+    const proxima = r.clases.find((c) => c.estado === 'programada');
+    if (proxima) {
+        return {
+            tipo: 'proxima',
+            clase: proxima,
+            orden: `Próxima · ${horaClase(proxima)}`,
+            meta: `${horaClase(proxima)} – ${formatoHora(finClase(proxima))} · ${plural(proxima.alumnos.length, 'alumno', 'alumnos')}`,
+            progreso,
+        };
+    }
+    if (total > 0) {
+        return { tipo: 'completo', titulo: 'Día completo', texto: `Diste ${dadas} de ${plural(total, 'clase', 'clases')} de hoy.`, progreso };
+    }
+    return { tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso };
+}
+/**
+ * Estado de un día del calendario (misma regla que v5: si hay alguna
+ * cancelada manda «cancelada»; si todas están dadas, «dadas»; si no, «por
+ * dar»). Devuelve también el texto para el nombre accesible de la fecha, así
+ * el estado no depende solo del color del marcador (hallazgo 5 del informe).
+ */
+export function estadoDiaMes(delDia) {
+    if (delDia.length === 0)
+        return null;
+    if (delDia.some((c) => c.estado === 'cancelada'))
+        return { estado: 'cancelada', clase: ' tiene-cancelada', texto: 'con una clase cancelada' };
+    if (delDia.every((c) => c.estado === 'dada'))
+        return { estado: 'dadas', clase: ' todas-dadas', texto: 'todas las clases dadas' };
+    return { estado: 'pordar', clase: '', texto: 'con clases por dar' };
+}
+/**
+ * Reparte las filas YA filtradas y ordenadas (ordenarCobros) en tramos de
+ * urgencia, sin reordenar dentro de cada tramo. `dias` es el que calculó
+ * resumenCobros (negativo = vencida). «Esta semana» = hoy a 7 días, el mismo
+ * corte que usa el aviso de vencimientos.
+ */
+export function gruposDeCobro(filas) {
+    const grupos = [
+        { clave: 'vencidas', titulo: 'Vencidas', indices: [] },
+        { clave: 'sueltas', titulo: 'Clases sueltas sin pagar', indices: [] },
+        { clave: 'semana', titulo: 'Vencen esta semana', indices: [] },
+        { clave: 'adelante', titulo: 'Más adelante', indices: [] },
+        { clave: 'pagadas', titulo: 'Pagadas', indices: [] },
+    ];
+    const tramo = (f) => {
+        if (f.pagado)
+            return 'pagadas';
+        if (f.individual)
+            return 'sueltas';
+        if (f.dias < 0)
+            return 'vencidas';
+        return f.dias <= 7 ? 'semana' : 'adelante';
+    };
+    filas.forEach((f, i) => grupos.find((g) => g.clave === tramo(f)).indices.push(i));
+    return grupos.filter((g) => g.indices.length > 0);
+}
+/** Alumnos: distingue «no hay ninguno» de «tu búsqueda/filtro no encontró». */
+export function vacioAlumnos(e) {
+    if (e.total === 0) {
+        return { icono: 'persona', titulo: 'Todavía no hay alumnos', texto: 'Cargá el primero para ver su ficha y sus cobros.', accion: 'nuevo-alumno', etiqueta: 'Nuevo alumno' };
+    }
+    const q = e.busqueda.trim();
+    if (q && e.filtros > 0) {
+        return { icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: `Ningún alumno coincide con «${q}» y los filtros elegidos.`, accion: 'limpiar-todo', etiqueta: 'Limpiar búsqueda y filtros' };
+    }
+    if (q) {
+        return { icono: 'buscar', titulo: 'Sin resultados para tu búsqueda', texto: `Ningún alumno coincide con «${q}».`, accion: 'limpiar-busqueda', etiqueta: 'Limpiar búsqueda' };
+    }
+    return { icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.', accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros' };
+}
+/** Cobros: sin nada que cobrar, o con un filtro que dejó la lista vacía. */
+export function vacioCobros(e) {
+    if (e.total === 0) {
+        return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
+    }
+    if (e.filtroActivo) {
+        return { icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.', accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos' };
+    }
+    return null;
+}
+export const VACIO_HISTORIAL = {
+    icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
+};
+/**
+ * Cuenta FILAS de cobro pendientes, no personas: un alumno con la mensualidad
+ * y una clase suelta sin pagar suma 2. Mismo corte que el chip «Deben»
+ * (vencidas + por vencer en 7 días + clases sueltas sin pagar). No cuenta
+ * alumnos únicos: eso ya sería cálculo de dominio.
+ */
+export function pendientesDeCobro(mensuales, individuales) {
+    const n = mensuales.filter((f) => !f.pago && f.dias <= 7).length + individuales.filter((f) => !f.pago).length;
+    if (n === 0)
+        return { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } };
+    return { chip: String(n), pie: { numero: n, texto: n === 1 ? 'cobro pendiente' : 'cobros pendientes' } };
+}

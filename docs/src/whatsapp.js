@@ -9,7 +9,7 @@
  *    texto en el grupo de la clase); "individual" = link por alumno elegido.
  *  - Números: solo se normalizan al formato del deep link; jamás se inventan.
  */
-import { etiquetaDia, horaClase } from './clases.js?v=202611280246';
+import { etiquetaDia, horaClase } from './clases.js?v=202612011328';
 /** Plantilla por defecto configurable por el dueño (plan §2.2). */
 export const PLANTILLA_CANCELACION = 'Hola, la clase de hoy se canceló. La reprogramamos.';
 /** Normaliza un teléfono uruguayo a "59899123456" (sin + ni espacios). */
@@ -52,16 +52,33 @@ export function destinos(c, modo, elegidos, texto) {
 export const PLANTILLA_VENCIMIENTO = 'Hola, tu mensualidad está por vencer. ¿Podés confirmar el pago?';
 /** Mensaje sugerido con el nombre, el importe real de la ficha y la fecha de vencimiento (día/mes). */
 export function textoAvisoVencimiento(a, plantilla = PLANTILLA_VENCIMIENTO) {
+    return textoAviso(a, plantilla || PLANTILLA_VENCIMIENTO, 'vence');
+}
+function textoAviso(a, plantilla, verbo) {
     const [y, m, d] = a.vencimiento.split('-').map(Number);
     const importe = typeof a.montoUYU === 'number' && Number.isSafeInteger(a.montoUYU) && a.montoUYU > 0
         ? ` · $${new Intl.NumberFormat('es-UY').format(a.montoUYU)}`
         : '';
-    return `${(plantilla || PLANTILLA_VENCIMIENTO).trim()}\n${a.nombre}${importe} · vence ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+    return `${plantilla.trim()}\n${a.nombre}${importe} · ${verbo} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
 }
 /** Deep link wa.me con el aviso de «por vencer» ya precargado. */
 export function linkAvisoVencimiento(a, plantilla) {
     const tel = normalizarTelefono(a.telefono);
     return `https://wa.me/${tel}?text=${encodeURIComponent(textoAvisoVencimiento(a, plantilla))}`;
+}
+/** Plantilla para una mensualidad que ya venció (no se le dice «por vencer»). */
+export const PLANTILLA_VENCIDA = 'Hola, tu mensualidad está vencida. ¿Podés confirmar el pago?';
+/**
+ * Aviso de una fila de Cobros: elige la plantilla según `dias` (el que
+ * calculó resumenCobros; negativo = ya vencida). Vence hoy o más adelante →
+ * el mismo aviso «por vencer» de la campana. Vencida → «está vencida» y
+ * «venció DD/MM/AAAA». Nombre, importe y fecha son los mismos datos.
+ */
+export function linkAvisoCobro(a, dias) {
+    if (dias >= 0)
+        return linkAvisoVencimiento(a);
+    const texto = textoAviso(a, PLANTILLA_VENCIDA, 'venció');
+    return `https://wa.me/${normalizarTelefono(a.telefono)}?text=${encodeURIComponent(texto)}`;
 }
 /** Resumen para el toast de la app. */
 export function resumenEnvio(c, modo, cantidad) {
