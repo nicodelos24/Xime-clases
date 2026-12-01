@@ -157,9 +157,16 @@ t('Hoy: con UNA sola clase, Enter en «Marcar como dada» deja el foco visible e
   const f = await focoActual(p);
   assert.notEqual(f.etiqueta, 'body', 'el foco no cae al body');
   assert.ok(f.enHero, `el foco queda dentro del hero actualizado (${f.etiqueta})`);
-  assert.ok(f.visible, 'el elemento enfocado es visible');
   assert.equal(f.texto, 'Día completo');
-  assert.notEqual(f.contorno, 'none', 'con teclado el foco se ve');
+  // El contenido nuevo entra con un fundido (80 ms en modo reducido) que
+  // arranca en opacidad 0: bajo carga, el primer cuadro todavía no se ve.
+  // Se espera a que termine la entrada del hero y recién ahí se mide; la
+  // expectativa (foco visible y con contorno) no cambia.
+  await p.evaluate(() => Promise.all(document.querySelector('#v-hoy .hero-cuerpo').getAnimations().map((a) => a.finished)));
+  const g = await focoActual(p);
+  assert.equal(g.texto, 'Día completo', 'el foco sigue en el título tras la entrada');
+  assert.ok(g.visible, 'el elemento enfocado es visible');
+  assert.notEqual(g.contorno, 'none', 'con teclado el foco se ve');
   await p.context().close();
 });
 
