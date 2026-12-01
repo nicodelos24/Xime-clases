@@ -6,8 +6,8 @@
  * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
-import { finClase, horaClase } from './clases.js?v=202612011500';
-import { formatoHora } from './reloj.js?v=202612011500';
+import { finClase, horaClase } from './clases.js?v=202612011328';
+import { formatoHora } from './reloj.js?v=202612011328';
 const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 /**
  * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
@@ -99,3 +99,15 @@ export function vacioCobros(e) {
 export const VACIO_HISTORIAL = {
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
 };
+/**
+ * Cuenta FILAS de cobro pendientes, no personas: un alumno con la mensualidad
+ * y una clase suelta sin pagar suma 2. Mismo corte que el chip «Deben»
+ * (vencidas + por vencer en 7 días + clases sueltas sin pagar). No cuenta
+ * alumnos únicos: eso ya sería cálculo de dominio.
+ */
+export function pendientesDeCobro(mensuales, individuales) {
+    const n = mensuales.filter((f) => !f.pago && f.dias <= 7).length + individuales.filter((f) => !f.pago).length;
+    if (n === 0)
+        return { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } };
+    return { chip: String(n), pie: { numero: n, texto: n === 1 ? 'cobro pendiente' : 'cobros pendientes' } };
+}

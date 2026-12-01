@@ -1,28 +1,28 @@
 // Clases v5 · navegación + funcionamiento (auto-marcado, Cancelar clase, WhatsApp)
 // La estética vive en tokens.css/propuesta.css; acá solo se cambian estados,
 // textos y el flujo de cancelación. Sin emoji: solo SVG de icons.js.
-import { horaClase, } from './src/clases.js?v=202612011500';
-import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage } from './src/repositorio.js?v=202612011500';
-import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612011500';
-import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612011500';
-import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612011500';
-import { precioPrecargado, precio } from './src/tarifas.js?v=202612011500';
-import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612011500';
-import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612011500';
-import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612011500';
-import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612011500';
-import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612011500';
-import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612011500';
-import { pistaDeTira } from './src/scroll-pista.js?v=202612011500';
-import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612011500';
-import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612011500';
-import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612011500';
-import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612011500';
-import { animar } from './src/movimiento.js?v=202612011500';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL } from './src/vista-v6.js?v=202612011500';
-import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612011500';
-import { bloqueContacto } from './src/contacto.js?v=202612011500';
-import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, } from './src/whatsapp.js?v=202612011500';
+import { horaClase, } from './src/clases.js?v=202612011328';
+import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage } from './src/repositorio.js?v=202612011328';
+import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612011328';
+import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612011328';
+import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612011328';
+import { precioPrecargado, precio } from './src/tarifas.js?v=202612011328';
+import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612011328';
+import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612011328';
+import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612011328';
+import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612011328';
+import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612011328';
+import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612011328';
+import { pistaDeTira } from './src/scroll-pista.js?v=202612011328';
+import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612011328';
+import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612011328';
+import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612011328';
+import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612011328';
+import { animar } from './src/movimiento.js?v=202612011328';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro } from './src/vista-v6.js?v=202612011328';
+import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612011328';
+import { bloqueContacto } from './src/contacto.js?v=202612011328';
+import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, linkAvisoCobro, } from './src/whatsapp.js?v=202612011328';
 /* ------------------------------------------------- estado persistente (local) */
 const reloj = relojDelDispositivo();
 /** Quién opera la app hoy: único dueño. En Fase 4 sale de la sesión. */
@@ -135,10 +135,16 @@ function pintarHeroV6(r) {
         meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
     if (progreso)
         progreso.textContent = h.progreso;
-    acciones.innerHTML = h.tipo === 'proxima'
-        ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
+    // El botón solo se reemplaza si cambia la clase a marcar: un repintado con
+    // la misma próxima clase no le quita el foco a quien lo está usando.
+    const accionActual = acciones.querySelector('[data-marcar-proxima]')?.dataset.marcarProxima ?? null;
+    const accionNueva = h.tipo === 'proxima' ? h.clase.id : null;
+    if (accionActual !== accionNueva) {
+        acciones.innerHTML = h.tipo === 'proxima'
+            ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
         <svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-dada"/></svg>Marcar como dada</button>`
-        : '';
+            : '';
+    }
     if (heroIdPintado !== null && heroIdPintado !== clave) {
         cuerpo.classList.remove('cambia');
         void cuerpo.offsetWidth;
@@ -155,8 +161,13 @@ $('#v-hoy .hero')?.addEventListener('click', (e) => {
     // Mismo camino que el chip «Por dar»: repo.marcarDada + toast con Deshacer.
     if (clases.find((c) => c.id === id)?.estado === 'programada')
         ciclarEstadoDeChip(id);
-    // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo una.
-    $('#v-hoy .hero [data-marcar-proxima]')?.focus({ preventScroll: true });
+    // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo
+    // una; si no queda acción («Día completo»), va al título del hero, que se
+    // lee en voz alta. Nunca se queda en el chip «Dada» de la lista: otro Enter
+    // ahí cancelaría la clase.
+    const siguiente = $('#v-hoy .hero [data-marcar-proxima]');
+    const destino = siguiente ?? $('#v-hoy .hero .hero-titulo');
+    destino?.focus({ preventScroll: true });
 });
 /** Brillo sutil que recorre el trazo recién llenado (nunca infantil). */
 function brilloAnillo(anillo, offset) {
@@ -2620,9 +2631,10 @@ function pintarCobros() {
         const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
         const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
         const clave = `${f.alumno.id}|${f.periodo}`;
-        // Mismo aviso que el de la campana: wa.me al número de la ficha.
+        // Mismo aviso que el de la campana (wa.me al número de la ficha), pero
+        // una deuda ya vencida dice «está vencida», nunca «por vencer».
         const tel = fichaFila?.contacto ?? '';
-        const link = tel ? linkAvisoVencimiento({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }) : null;
+        const link = tel ? linkAvisoCobro({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }, f.dias) : null;
         const urgencia = f.pago ? '' : f.dias < 0 ? ' vencido' : f.dias <= 7 ? ' pronto' : '';
         return { urgencia: { dias: f.dias, pagado: Boolean(f.pago), individual: false }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}${urgencia}">
     <button type="button" class="cobro-fila" data-fila="${esc(clave)}" aria-haspopup="dialog"
@@ -2713,14 +2725,15 @@ function pintarCobros() {
     const bTodos = $('#filtros-cobros [data-todos]');
     bTodos?.classList.toggle('activo', !filtroActivo);
     bTodos?.setAttribute('aria-pressed', String(!filtroActivo));
-    const debo = r.filas.filter((f) => !f.pago && f.dias <= 7).length + filasIndividuales.filter((f) => !f.pago).length;
+    const pendientes = pendientesDeCobro(r.filas, filasIndividuales);
     const chipDeben = $('#filtros-cobros [data-estado="deben"] .n');
     if (chipDeben)
-        chipDeben.textContent = debo ? String(debo) : '';
+        chipDeben.textContent = pendientes.chip;
     const pieDeben = $('#v-cobros .cobros-hero-deben');
-    // Mismo número que el chip «Deben» (vencidas + por vencer en 7 días + clases sueltas).
+    // Cuenta filas de cobro (vencidas + por vencer en 7 días + clases sueltas),
+    // no personas: el pie dice «N cobros pendientes», igual que el chip.
     if (pieDeben)
-        pieDeben.innerHTML = debo ? `<b>${debo}</b> ${debo === 1 ? 'debe' : 'deben'}` : 'Nadie debe';
+        pieDeben.innerHTML = pendientes.pie.numero === null ? pendientes.pie.texto : `<b>${pendientes.pie.numero}</b> ${pendientes.pie.texto}`;
     pintarAgendaCobros();
 }
 /* Modo Lista / Calendario dentro de Cobros (pedido de Nico 26/11). */

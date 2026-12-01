@@ -7,11 +7,11 @@
  * El estado que el dueño genera encima (cancelaciones, reprogramaciones) sí
  * vive en el repositorio y no se vuelve a sembrar.
  */
-import { crearClase } from './clases.js?v=202612011500';
-import { lunesDe, sumarDias } from './fechas.js?v=202612011500';
-import { hoyLocal } from './reloj.js?v=202612011500';
-import { colorPorId } from './alumnos.js?v=202612011500';
-import { precioDemo } from './tarifas.js?v=202612011500';
+import { crearClase } from './clases.js?v=202612011328';
+import { lunesDe, sumarDias } from './fechas.js?v=202612011328';
+import { hoyLocal } from './reloj.js?v=202612011328';
+import { colorPorId } from './alumnos.js?v=202612011328';
+import { precioDemo } from './tarifas.js?v=202612011328';
 function alumnos(nombres, prefijo) {
     return nombres.map(([nombre, telefono], i) => ({ id: `${prefijo}${i}`, nombre, telefono }));
 }
