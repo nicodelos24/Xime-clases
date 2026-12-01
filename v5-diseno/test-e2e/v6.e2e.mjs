@@ -125,6 +125,65 @@ t('Hoy: con todo dado, el hero dice «Día completo» y no ofrece acción', asyn
   await p.context().close();
 });
 
+/* --------------- Vuelta 2: el foco no se pierde al marcar desde el hero */
+/** Deja en el almacenamiento solo las clases indicadas y recarga la app. */
+async function soloClases(p, ids) {
+  await p.evaluate((ids) => {
+    const e = JSON.parse(localStorage.getItem('xime.v5.estado'));
+    e.clases = e.clases.filter((c) => ids.includes(c.id));
+    localStorage.setItem('xime.v5.estado', JSON.stringify(e));
+  }, ids);
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForFunction(() => document.documentElement.dataset.arranque === 'lista', null, { timeout: 8000 });
+}
+const focoActual = (p) => p.evaluate(() => {
+  const a = document.activeElement;
+  return {
+    etiqueta: a?.tagName.toLowerCase(), texto: a?.textContent?.trim() ?? '',
+    enHero: Boolean(a?.closest('#v-hoy .hero')), visible: Boolean(a?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })),
+    contorno: a ? getComputedStyle(a).outlineStyle : '',
+  };
+});
+
+t('Hoy: con UNA sola clase, Enter en «Marcar como dada» deja el foco visible en el hero («Día completo»), no en el body', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  await soloClases(p, ['c-mar-a']);
+  const hero = p.locator('#v-hoy .hero');
+  const boton = hero.getByRole('button', { name: 'Marcar como dada' });
+  await boton.focus();
+  await p.keyboard.press('Enter');
+  await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
+  const f = await focoActual(p);
+  assert.notEqual(f.etiqueta, 'body', 'el foco no cae al body');
+  assert.ok(f.enHero, `el foco queda dentro del hero actualizado (${f.etiqueta})`);
+  assert.ok(f.visible, 'el elemento enfocado es visible');
+  assert.equal(f.texto, 'Día completo');
+  assert.notEqual(f.contorno, 'none', 'con teclado el foco se ve');
+  await p.context().close();
+});
+
+t('Hoy: con dos clases, Enter marca la primera y el foco pasa al botón de la siguiente', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  const hero = p.locator('#v-hoy .hero');
+  await hero.getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.keyboard.press('Enter');
+  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  const f = await focoActual(p);
+  assert.ok(f.enHero && f.etiqueta === 'button' && /Marcar como dada/.test(f.texto), JSON.stringify(f));
+  await p.context().close();
+});
+
+t('Hoy: un repintado sin cambio de clase no reemplaza el botón del hero (el foco se queda)', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p);
+  await p.locator('#v-hoy .hero').getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.evaluate(() => { document.activeElement.__marca = 'mismo'; window.ximeV5.refrescar(); });
+  assert.equal(await p.evaluate(() => document.activeElement?.__marca ?? document.activeElement?.tagName), 'mismo');
+  await p.context().close();
+});
+
 /* ------------------------------------------ hallazgo 3: «Ver en Cobros» */
 t('Hoy: «Ver en Cobros» es un enlace real, llega con Tab y lleva al cobro indicado', async () => {
   const p = await pagina();

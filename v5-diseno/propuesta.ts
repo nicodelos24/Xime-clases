@@ -161,10 +161,16 @@ function pintarHeroV6(r: ReturnType<typeof resumenHoy>): void {
   titulo.textContent = h.tipo === 'proxima' ? h.clase.nombre : h.titulo;
   if (meta) meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
   if (progreso) progreso.textContent = h.progreso;
-  acciones.innerHTML = h.tipo === 'proxima'
-    ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
+  // El botón solo se reemplaza si cambia la clase a marcar: un repintado con
+  // la misma próxima clase no le quita el foco a quien lo está usando.
+  const accionActual = acciones.querySelector<HTMLElement>('[data-marcar-proxima]')?.dataset.marcarProxima ?? null;
+  const accionNueva = h.tipo === 'proxima' ? h.clase.id : null;
+  if (accionActual !== accionNueva) {
+    acciones.innerHTML = h.tipo === 'proxima'
+      ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
         <svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-dada"/></svg>Marcar como dada</button>`
-    : '';
+      : '';
+  }
   if (heroIdPintado !== null && heroIdPintado !== clave) {
     cuerpo.classList.remove('cambia');
     void cuerpo.offsetWidth;
@@ -179,8 +185,13 @@ $('#v-hoy .hero')?.addEventListener('click', (e) => {
   if (!id) return;
   // Mismo camino que el chip «Por dar»: repo.marcarDada + toast con Deshacer.
   if (clases.find((c) => c.id === id)?.estado === 'programada') ciclarEstadoDeChip(id);
-  // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo una.
-  ($('#v-hoy .hero [data-marcar-proxima]') as HTMLElement | null)?.focus({ preventScroll: true });
+  // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo
+  // una; si no queda acción («Día completo»), va al título del hero, que se
+  // lee en voz alta. Nunca se queda en el chip «Dada» de la lista: otro Enter
+  // ahí cancelaría la clase.
+  const siguiente = $('#v-hoy .hero [data-marcar-proxima]') as HTMLElement | null;
+  const destino = siguiente ?? ($('#v-hoy .hero .hero-titulo') as HTMLElement | null);
+  destino?.focus({ preventScroll: true });
 });
 
 /** Brillo sutil que recorre el trazo recién llenado (nunca infantil). */
