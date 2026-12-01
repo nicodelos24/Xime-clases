@@ -63,7 +63,10 @@ export async function pagina({ ancho = 390, alto = 844, tema = 'claro', reducir 
     if (e) localStorage.setItem('xime.v5.estado', e);
   }, [tema, estado ? JSON.stringify(estado) : null]);
   const p = await contexto.newPage();
-  await p.clock.setFixedTime(AHORA);
+  // El reloj avanza desde AHORA (setFixedTime congelaba también la línea de
+  // tiempo de las transiciones y nada terminaba de pintarse).
+  await p.clock.install({ time: AHORA });
+  await p.clock.resume();
   const errores = [];
   p.on('pageerror', (err) => errores.push(err.message));
   p.errores = errores;

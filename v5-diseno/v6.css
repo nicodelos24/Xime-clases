@@ -32,6 +32,13 @@ html[data-arranque="cargando"] .kpi-valor,
 html[data-arranque="cargando"] .aviso { visibility: hidden; }
 html[data-arranque="cargando"] .hero-frase { color: var(--c-hero-texto-2); }
 
+/* ---------- Movimiento reducido: sin demoras (hallazgo 2) ----------
+   propuesta.css ya acorta duraciones; faltaba anular las demoras de la
+   cascada (60/120/180 ms) para que nada aparezca "tarde". */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0ms !important; transition-delay: 0ms !important; }
+}
+
 /* ---------- Iconos v6: el trazo y el tinte salen de tokens ---------- */
 .ico { stroke-width: var(--ico-trazo); }
 /* El WhatsApp v6 es de trazo (propio), no el glifo relleno de la marca. */

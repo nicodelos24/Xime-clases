@@ -37,6 +37,7 @@ import {
   fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida,
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
+import { animar } from './src/movimiento.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -134,7 +135,9 @@ function brilloAnillo(anillo: SVGElement, offset: number): void {
   const circ = 2 * Math.PI * 38;
   brillo.style.strokeDasharray = String(circ);
   brillo.style.strokeDashoffset = String(offset);
-  brillo.animate(
+  // Hallazgo 2: con movimiento reducido no hay destello (queda opacidad 0).
+  animar(
+    brillo,
     [{ opacity: 0 }, { opacity: .85, offset: .45 }, { opacity: 0 }],
     { duration: 700, easing: 'cubic-bezier(.22,.9,.36,1.02)', fill: 'both' },
   );
@@ -159,10 +162,13 @@ function pintarHoy() {
     // "El anillo que se llena" (LEEME v5): primer pintado desde el vacío;
     // después, cada cambio de estado (p. ej. 0/1 → 1/1) anima el trazo con
     // WAAPI: `stroke-dashoffset` es una propiedad del SVG que el CSS no anima
-    // con fiabilidad entre versiones de Chrome.
+    // con fiabilidad entre versiones de Chrome. Con movimiento reducido
+    // (hallazgo 2) `animar` no llama a .animate(): queda el valor final
+    // inline de arriba, sin demora ni destello.
     if (anilloArranque) {
       anilloValor.style.animation = 'none';
-      anilloValor.animate(
+      animar(
+        anilloValor,
         [{ strokeDashoffset: String(circ) }, { strokeDashoffset: String(offset) }],
         // `fill: 'both'`: al terminar queda el estado real (igual que el estilo
         // inline) y la animación se puede inspeccionar después en QA.
@@ -171,7 +177,8 @@ function pintarHoy() {
       anilloArranque = false;
     } else if (offset !== anilloOffsetPrevio) {
       anilloValor.style.animation = 'none';
-      anilloValor.animate(
+      animar(
+        anilloValor,
         [{ strokeDashoffset: String(anilloOffsetPrevio) }, { strokeDashoffset: String(offset) }],
         { duration: 700, easing: 'cubic-bezier(.22,.9,.36,1.02)', fill: 'both' },
       );

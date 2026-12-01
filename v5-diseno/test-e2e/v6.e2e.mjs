@@ -46,3 +46,47 @@ t('arranque: con el módulo cargado la app queda «lista» y sin error', async (
   assert.deepEqual(p.errores, []);
   await p.context().close();
 });
+
+/* ------------------------------- hallazgo 2: movimiento reducido en JS */
+t('movimiento reducido: el anillo no llama a animate() ni destella y pinta el valor final', async () => {
+  const p = await pagina({ reducir: true });
+  await p.addInitScript(() => {
+    const original = Element.prototype.animate;
+    window.__animaciones = [];
+    Element.prototype.animate = function (...args) {
+      window.__animaciones.push(this.getAttribute('class'));
+      return original.apply(this, args);
+    };
+  });
+  await abrir(p);
+  assert.deepEqual(await p.evaluate(() => window.__animaciones), [], 'arranque sin animate()');
+  // Cambiar el progreso del día (marcar la próxima clase) tampoco anima.
+  const id = await p.evaluate(() => window.ximeV5.clases.find((c) => c.fecha === '2026-12-01' && c.estado === 'programada').id);
+  await p.evaluate((i) => document.querySelector(`[data-ciclo="${i}"]`).click(), id);
+  assert.deepEqual(await p.evaluate(() => window.__animaciones), [], 'cambio de estado sin animate()');
+  // Dos cuadros: la transición global de 0,01 ms del modo reducido termina.
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const offset = await p.evaluate(() => Number(getComputedStyle(document.querySelector('.anillo-valor')).strokeDashoffset.replace('px', '')));
+  assert.ok(Math.abs(offset - 2 * Math.PI * 38 / 2) < 0.5, `1 de 2 dadas: mitad del anillo (es ${offset})`);
+  // Ninguna animación CSS larga ni con demora sigue viva.
+  const largas = await p.evaluate(() => document.getAnimations()
+    .map((a) => a.effect.getTiming())
+    .filter((tm) => Number(tm.duration) > 100 || Number(tm.delay) > 0).length);
+  assert.equal(largas, 0);
+  await p.context().close();
+});
+
+t('movimiento normal: el anillo sí anima su llenado', async () => {
+  const p = await pagina();
+  await p.addInitScript(() => {
+    const original = Element.prototype.animate;
+    window.__animaciones = [];
+    Element.prototype.animate = function (...args) {
+      window.__animaciones.push(this.getAttribute('class'));
+      return original.apply(this, args);
+    };
+  });
+  await abrir(p);
+  assert.ok((await p.evaluate(() => window.__animaciones)).includes('anillo-valor'));
+  await p.context().close();
+});
