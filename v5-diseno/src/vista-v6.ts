@@ -142,3 +142,26 @@ export function pendientesDeCobro<M extends { dias: number; pago?: unknown }, I 
   if (n === 0) return { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } };
   return { chip: String(n), pie: { numero: n, texto: n === 1 ? 'cobro pendiente' : 'cobros pendientes' } };
 }
+
+/* ------------------------- Agenda mes/semana: íconos SVG propios de estado */
+/** Ícono del sprite (icons.js) que dibuja cada estado del día: reloj, tilde, cruz. */
+export const ICONO_ESTADO_DIA: Readonly<Record<EstadoDiaMes['estado'], string>> = {
+  pordar: 'por-dar', dadas: 'dada', cancelada: 'cancelar',
+};
+
+/**
+ * Marca de estado dentro de la celda del día. Es decorativa (aria-hidden): el
+ * estado ya va en el nombre accesible del botón. La forma del dibujo —reloj,
+ * tilde o cruz— distingue el estado sin depender del color.
+ */
+export function marcaEstadoDia(estado: EstadoDiaMes['estado']): string {
+  return `<svg class="marca-estado marca-${estado}" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-${ICONO_ESTADO_DIA[estado]}"/></svg>`;
+}
+
+/** Leyenda compartida por mes y semana: mismo ícono que la celda + su nombre. */
+export function leyendaEstados(): string {
+  const items: Array<[EstadoDiaMes['estado'], string]> = [['pordar', 'Por dar'], ['dadas', 'Dada'], ['cancelada', 'Cancelada']];
+  return `<ul class="leyenda-estados" aria-label="Referencias de estado de las clases">${items
+    .map(([e, txt]) => `<li class="ley-${e}"><svg class="ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-${ICONO_ESTADO_DIA[e]}"/></svg>${txt}</li>`)
+    .join('')}</ul>`;
+}
