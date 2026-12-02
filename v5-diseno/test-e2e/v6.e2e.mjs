@@ -253,11 +253,13 @@ t('Agenda: cada día con clases dice su estado en el nombre y lo marca con FORMA
   await ciclar('2026-12-01', 1);
   await ciclar('2026-12-04', 2);
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  // La forma es el dibujo SVG del estado (reloj, tilde, cruz), visible.
   const dias = await p.$$eval('#v-mes .mes-dia.tiene', (els) => els.map((el) => {
-    const a = getComputedStyle(el, '::after');
+    const svg = el.querySelector('svg.marca-estado');
+    const caja = svg?.getBoundingClientRect();
     return {
       nombre: el.getAttribute('aria-label'),
-      forma: `${a.width}×${a.height} r=${a.borderTopLeftRadius} b=${a.borderTopWidth}`,
+      forma: svg && caja.width > 0 && getComputedStyle(svg).visibility !== 'hidden' ? svg.querySelector('use').getAttribute('href') : 'sin ícono visible',
     };
   }));
   const porEstado = (re) => dias.filter((d) => re.test(d.nombre));
@@ -273,6 +275,63 @@ t('Agenda: cada día con clases dice su estado en el nombre y lo marca con FORMA
   assert.match(await p.locator('#v-mes .mes-leyenda').innerText(), /Por dar[\s\S]*Dada[\s\S]*Cancelada/);
   await p.context().close();
 });
+
+/* ------------------ Agenda mes/semana: íconos SVG de estado y sin recorte */
+t('Agenda mes: cada día con clases lleva el ícono SVG de su estado y la leyenda usa los mismos íconos', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p, '#v-mes');
+  const dias = await p.$$eval('#v-mes .mes-dia.tiene', (els) => els.map((el) => ({
+    nombre: el.getAttribute('aria-label'),
+    icono: el.querySelector('svg.marca-estado use')?.getAttribute('href') ?? null,
+    oculto: el.querySelector('svg.marca-estado')?.getAttribute('aria-hidden') ?? null,
+  })));
+  assert.ok(dias.length > 0);
+  for (const d of dias) {
+    const esperado = /por dar$/.test(d.nombre) ? '#i-por-dar' : /dadas$/.test(d.nombre) ? '#i-dada' : '#i-cancelar';
+    assert.equal(d.icono, esperado, `ícono de ${d.nombre}`);
+    assert.equal(d.oculto, 'true', 'el ícono es decorativo: el estado ya está en el nombre');
+  }
+  const ley = p.getByRole('list', { name: 'Referencias de estado de las clases' });
+  assert.equal(await ley.locator('li').count(), 3);
+  assert.deepEqual(await ley.locator('li use').evaluateAll((u) => u.map((x) => x.getAttribute('href'))), ['#i-por-dar', '#i-dada', '#i-cancelar']);
+  assert.match(await ley.innerText(), /Por dar[\s\S]*Dada[\s\S]*Cancelada/);
+  await p.context().close();
+});
+
+t('Agenda semana: cada día con clases nombra su estado, lleva su ícono y hay leyenda', async () => {
+  const p = await pagina({ reducir: true });
+  await abrir(p, '#v-semana');
+  const dias = await p.$$eval('#v-semana .tira-dia.tiene', (els) => els.map((el) => ({
+    nombre: el.getAttribute('aria-label') ?? '',
+    icono: el.querySelector('svg.marca-estado use')?.getAttribute('href') ?? null,
+  })));
+  assert.ok(dias.length > 0);
+  for (const d of dias) {
+    assert.match(d.nombre, /(con clases por dar|todas las clases dadas|con una clase cancelada)$/, d.nombre);
+    assert.ok(d.icono, `ícono en ${d.nombre}`);
+  }
+  assert.equal(await p.locator('#v-semana').getByRole('list', { name: 'Referencias de estado de las clases' }).locator('li').count(), 3);
+  await p.context().close();
+});
+
+for (const ancho of [320, 390]) {
+  t(`Agenda a ${ancho}px: mes y semana entran enteros (domingo visible, sin scroll horizontal)`, async () => {
+    const p = await pagina({ ancho, reducir: true });
+    for (const vista of ['#v-mes', '#v-semana']) {
+      await abrir(p, vista);
+      const m = await p.evaluate((v) => {
+        const sel = v === '#v-mes' ? '#v-mes .mes > *' : '#v-semana .tira > *';
+        const der = Math.max(...[...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect().right));
+        const ley = document.querySelector(`${v} .leyenda-estados`)?.getBoundingClientRect().right ?? 0;
+        return { der, ley, vista: document.querySelector(v).getBoundingClientRect().right, sw: document.documentElement.scrollWidth, vw: innerWidth };
+      }, vista);
+      assert.ok(m.sw <= m.vw, `${vista}: sin scroll horizontal (${m.sw} > ${m.vw})`);
+      assert.ok(m.der <= m.vista, `${vista}: el domingo termina dentro de la vista (${m.der} > ${m.vista})`);
+      assert.ok(m.ley <= m.vista, `${vista}: la leyenda entra (${m.ley} > ${m.vista})`);
+    }
+    await p.context().close();
+  });
+}
 
 /* ------------------------------------------------- Cobros: número + urgencia */
 t('Cobros: lo cobrado del mes es el número protagonista', async () => {

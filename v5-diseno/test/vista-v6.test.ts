@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro } from '../src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -128,4 +128,25 @@ test('pie de Cobros: un alumno con dos cobros pendientes dice «2 cobros pendien
 test('pie de Cobros: singular y sin pendientes', () => {
   assert.deepEqual(pendientesDeCobro([{ alumno: { id: 'a' }, dias: 0, pago: null }], []), { chip: '1', pie: { numero: 1, texto: 'cobro pendiente' } });
   assert.deepEqual(pendientesDeCobro([], [{ alumno: { id: 'a' }, pago: { id: 'p' } }]), { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } });
+});
+
+/* ------------------------------- Agenda mes/semana: íconos SVG de estado */
+test('estado del día: cada estado tiene su propio ícono SVG del sprite (no solo color)', () => {
+  assert.deepEqual(ICONO_ESTADO_DIA, { pordar: 'por-dar', dadas: 'dada', cancelada: 'cancelar' });
+  assert.equal(new Set(Object.values(ICONO_ESTADO_DIA)).size, 3, 'tres dibujos distintos');
+});
+
+test('marca de estado del día: SVG decorativo con el ícono del estado', () => {
+  const html = marcaEstadoDia('cancelada');
+  assert.match(html, /^<svg class="marca-estado marca-cancelada"[^>]*aria-hidden="true"[^>]*><use href="#i-cancelar"\/><\/svg>$/);
+  assert.match(marcaEstadoDia('pordar'), /#i-por-dar/);
+  assert.match(marcaEstadoDia('dadas'), /#i-dada/);
+});
+
+test('leyenda de estados: lista rotulada con ícono SVG + texto en el orden Por dar, Dada, Cancelada', () => {
+  const html = leyendaEstados();
+  assert.match(html, /^<ul class="leyenda-estados" aria-label="Referencias de estado de las clases">/);
+  const items = [...html.matchAll(/<li[^>]*><svg[^>]*aria-hidden="true"[^>]*><use href="#i-([a-z-]+)"\/><\/svg>([^<]+)<\/li>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(items, [['por-dar', 'Por dar'], ['dada', 'Dada'], ['cancelar', 'Cancelada']]);
+  assert.doesNotMatch(html, /<i /, 'sin las marcas geométricas viejas');
 });

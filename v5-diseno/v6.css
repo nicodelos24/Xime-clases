@@ -549,3 +549,44 @@ html[data-tema] .fab {
   box-shadow: var(--sh-accion), var(--sh-brillo-interno); font: var(--w-negrita) var(--t-cuerpo)/1 var(--ff-texto);
 }
 html[data-tema] .fab:hover { background: var(--g-marca); transform: translateY(var(--m-elevar)); }
+
+/* =====================================================================
+   Agenda mes/semana: estado con ícono SVG propio (02-dic)
+   Reloj = por dar, tilde = dadas, cruz = cancelada: la FORMA dice el estado
+   y el nombre accesible del botón lo repite; el color solo acompaña. La
+   leyenda usa los mismos íconos, una vez en el mes y una en la semana.
+   ===================================================================== */
+html[data-tema] .mes-dia.tiene::after,
+html[data-tema] .tira-dia.tiene b::after { content: none; }
+.marca-estado { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); width: 11px; height: 11px; pointer-events: none; --ico-trazo: 2.25; --ico-tinte-op: .22; }
+.tira-dia .marca-estado { position: static; transform: none; margin-top: 2px; }
+html[data-tema] .mes-dia { padding-bottom: 9px; }
+.marca-pordar, .leyenda-estados .ley-pordar .ico { color: var(--c-marca); }
+.marca-dadas, .leyenda-estados .ley-dadas .ico { color: var(--c-dada-texto); }
+.marca-cancelada, .leyenda-estados .ley-cancelada .ico { color: var(--c-vencida-texto); }
+html[data-tema] .mes-dia.activo .marca-estado,
+html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
+.leyenda-estados {
+  list-style: none; margin: 0; padding: 0 2px;
+  display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4);
+}
+.leyenda-estados li {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--c-texto-2); font: var(--w-semi) var(--t-micro)/1 var(--ff-texto);
+}
+.leyenda-estados .ico { flex: none; --ico-trazo: 2; }
+#v-semana .leyenda-estados { margin-top: var(--e-3); }
+
+/* El domingo se cortaba: `1fr` no baja de su contenido mínimo y la columna
+   quedaba en 52px (7×52 + gaps = 388 > 338 disponibles a 390). Con
+   minmax(0,1fr) las 7 columnas reparten el ancho real: a 390 cada día mide
+   ~45px (sobre el mínimo táctil de 44). */
+.mes, .tira { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* A ≤360px no entran 7×44: el día baja a ~37px (decisión de Nico, 02-dic) y
+   se achica el hueco entre columnas. El ícono pasa a 10px. */
+@media (max-width: 360px) {
+  .mes { gap: 2px; }
+  html[data-tema] .mes-dia { min-height: 0; padding-bottom: 8px; }
+  .marca-estado { width: 10px; height: 10px; bottom: 2px; }
+  .leyenda-estados { gap: var(--e-1) var(--e-3); }
+}

@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, type Vacio } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, marcaEstadoDia, leyendaEstados, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -299,6 +299,23 @@ function pintarHoy() {
 }
 
 /* -------------------------------------------------- vista Clases (semana) */
+/**
+ * Botón de un día de la tira semanal. Igual que en el mes: el estado va en el
+ * nombre accesible y en el ícono SVG (reloj, tilde, cruz), no solo en color.
+ */
+function botonTiraDia(fecha: string, delDia: readonly Clase[], activo: boolean): string {
+  const estado = estadoDiaMes(delDia);
+  const nombre = `${etiquetaDiaCompleta(fecha)}${estado ? `, ${estado.texto}` : ', sin clases'}`;
+  return `<button class="tira-dia${delDia.length ? ' tiene' : ''}${estado?.clase ?? ''}${activo ? ' activo' : ''}" type="button" data-fecha="${fecha}"${estado ? ` data-estado="${estado.estado}"` : ''} aria-label="${esc(nombre)}">
+          <span><i>${diaCorto(fecha)}</i><em>${mesCorto(fecha)}</em></span><b>${parseFecha(fecha).d}</b>${estado ? marcaEstadoDia(estado.estado) : ''}</button>`;
+}
+
+/** La leyenda de estados va una sola vez, debajo de la tira de la semana. */
+function asegurarLeyendaSemana(tira: Element): void {
+  if (tira.nextElementSibling?.classList.contains('leyenda-estados')) return;
+  tira.insertAdjacentHTML('afterend', leyendaEstados());
+}
+
 function pintarSemana() {
   const hoy = hoyLocal(reloj.ahora());
   const anclado = diaSemanaAnclado && diaSemanaAnclado >= lunesDe(hoy) ? diaSemanaAnclado : hoy;
@@ -309,13 +326,10 @@ function pintarSemana() {
   if (tira) {
     tira.innerHTML = dias
       .map((d) => {
-        const dia = parseFecha(d.fecha);
-        const activo = d.fecha === anclado ? ' activo' : '';
-        const tiene = d.clases.length > 0 ? ' tiene' : '';
-        return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-          <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+        return botonTiraDia(d.fecha, d.clases, d.fecha === anclado);
       })
       .join('');
+    asegurarLeyendaSemana(tira);
     tira.querySelectorAll('.tira-dia').forEach((b) => {
       b.addEventListener('click', () => {
         $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -395,13 +409,10 @@ function pintarSemanaDe(f: string): void {
   if (!tira) return;
   tira.innerHTML = dias
     .map((d) => {
-      const dia = parseFecha(d.fecha);
-      const activo = d.fecha === f ? ' activo' : '';
-      const tiene = d.clases.length > 0 ? ' tiene' : '';
-      return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-        <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+      return botonTiraDia(d.fecha, d.clases, d.fecha === f);
     })
     .join('');
+  asegurarLeyendaSemana(tira);
   tira.querySelectorAll<HTMLButtonElement>('.tira-dia').forEach((b) => {
     b.addEventListener('click', () => {
       $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -699,17 +710,18 @@ function pintarMes() {
     const tiene = delDia.length > 0 ? ' tiene' : '';
     const activo = f === hoy ? ' activo' : '';
     const seleccionado = f === diaMesSeleccionado ? ' seleccionado' : '';
-    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}</button>`);
+    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}${estadoDia ? marcaEstadoDia(estadoDia.estado) : ''}</button>`);
   }
   cont.innerHTML = celdas.join('');
   // Punto 4: referencias de estado, con la misma forma que el marcador.
+  // Mismos íconos SVG que la celda y que la tira de la semana.
   let leyenda = $('#v-mes .mes-leyenda');
   if (!leyenda) {
     leyenda = document.createElement('div');
     leyenda.className = 'mes-leyenda';
     cont.parentElement?.appendChild(leyenda);
   }
-  leyenda.innerHTML = '<span><i class="ley-prog" aria-hidden="true"></i>Por dar</span><span><i class="ley-dada" aria-hidden="true"></i>Dada</span><span><i class="ley-canc" aria-hidden="true"></i>Cancelada</span>';
+  leyenda.innerHTML = leyendaEstados();
 
   cont.querySelectorAll<HTMLButtonElement>('.mes-dia:not(.vacio)').forEach((b) => {
     const f = b.dataset.fecha as string;
