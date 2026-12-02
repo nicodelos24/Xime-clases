@@ -6,8 +6,8 @@
  * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
-import { finClase, horaClase } from './clases.js?v=202612011328';
-import { formatoHora } from './reloj.js?v=202612011328';
+import { finClase, horaClase } from './clases.js?v=202612020150';
+import { formatoHora } from './reloj.js?v=202612020150';
 const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 /**
  * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
@@ -110,4 +110,24 @@ export function pendientesDeCobro(mensuales, individuales) {
     if (n === 0)
         return { chip: '', pie: { numero: null, texto: 'Sin cobros pendientes' } };
     return { chip: String(n), pie: { numero: n, texto: n === 1 ? 'cobro pendiente' : 'cobros pendientes' } };
+}
+/* ------------------------- Agenda mes/semana: íconos SVG propios de estado */
+/** Ícono del sprite (icons.js) que dibuja cada estado del día: reloj, tilde, cruz. */
+export const ICONO_ESTADO_DIA = {
+    pordar: 'por-dar', dadas: 'dada', cancelada: 'cancelar',
+};
+/**
+ * Marca de estado dentro de la celda del día. Es decorativa (aria-hidden): el
+ * estado ya va en el nombre accesible del botón. La forma del dibujo —reloj,
+ * tilde o cruz— distingue el estado sin depender del color.
+ */
+export function marcaEstadoDia(estado) {
+    return `<svg class="marca-estado marca-${estado}" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-${ICONO_ESTADO_DIA[estado]}"/></svg>`;
+}
+/** Leyenda compartida por mes y semana: mismo ícono que la celda + su nombre. */
+export function leyendaEstados() {
+    const items = [['pordar', 'Por dar'], ['dadas', 'Dada'], ['cancelada', 'Cancelada']];
+    return `<ul class="leyenda-estados" aria-label="Referencias de estado de las clases">${items
+        .map(([e, txt]) => `<li class="ley-${e}"><svg class="ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-${ICONO_ESTADO_DIA[e]}"/></svg>${txt}</li>`)
+        .join('')}</ul>`;
 }

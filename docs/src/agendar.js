@@ -15,9 +15,9 @@
  *    días. Al avanzar el reloj se generan las nuevas, sin corte fijo invisible
  *    y sin borrar las ya generadas (incluido el historial).
  */
-import { crearClase } from './clases.js?v=202612011328';
-import { diaSemanaIndex, diasDeFecha, esFechaValida, sumarDias } from './fechas.js?v=202612011328';
-import { hoyLocal, parsearMinutos } from './reloj.js?v=202612011328';
+import { crearClase } from './clases.js?v=202612020150';
+import { diaSemanaIndex, diasDeFecha, esFechaValida, sumarDias } from './fechas.js?v=202612020150';
+import { hoyLocal, parsearMinutos } from './reloj.js?v=202612020150';
 /** Cuántos días por delante se materializan las ocurrencias de una rutina. */
 export const HORIZONTE_DIAS = 60;
 const ID_RUTINA = /^rut-[A-Za-z0-9-]+$/;

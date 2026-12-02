@@ -1,28 +1,28 @@
 // Clases v5 · navegación + funcionamiento (auto-marcado, Cancelar clase, WhatsApp)
 // La estética vive en tokens.css/propuesta.css; acá solo se cambian estados,
 // textos y el flujo de cancelación. Sin emoji: solo SVG de icons.js.
-import { horaClase, } from './src/clases.js?v=202612011328';
-import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage } from './src/repositorio.js?v=202612011328';
-import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612011328';
-import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612011328';
-import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612011328';
-import { precioPrecargado, precio } from './src/tarifas.js?v=202612011328';
-import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612011328';
-import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612011328';
-import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612011328';
-import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612011328';
-import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612011328';
-import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612011328';
-import { pistaDeTira } from './src/scroll-pista.js?v=202612011328';
-import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612011328';
-import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612011328';
-import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612011328';
-import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612011328';
-import { animar } from './src/movimiento.js?v=202612011328';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro } from './src/vista-v6.js?v=202612011328';
-import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612011328';
-import { bloqueContacto } from './src/contacto.js?v=202612011328';
-import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, linkAvisoCobro, } from './src/whatsapp.js?v=202612011328';
+import { horaClase, } from './src/clases.js?v=202612020150';
+import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage } from './src/repositorio.js?v=202612020150';
+import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612020150';
+import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612020150';
+import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612020150';
+import { precioPrecargado, precio } from './src/tarifas.js?v=202612020150';
+import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612020150';
+import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612020150';
+import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612020150';
+import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612020150';
+import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612020150';
+import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612020150';
+import { pistaDeTira } from './src/scroll-pista.js?v=202612020150';
+import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612020150';
+import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612020150';
+import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612020150';
+import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612020150';
+import { animar } from './src/movimiento.js?v=202612020150';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, marcaEstadoDia, leyendaEstados } from './src/vista-v6.js?v=202612020150';
+import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612020150';
+import { bloqueContacto } from './src/contacto.js?v=202612020150';
+import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, linkAvisoCobro, } from './src/whatsapp.js?v=202612020150';
 /* ------------------------------------------------- estado persistente (local) */
 const reloj = relojDelDispositivo();
 /** Quién opera la app hoy: único dueño. En Fase 4 sale de la sesión. */
@@ -261,6 +261,22 @@ function pintarHoy() {
     }
 }
 /* -------------------------------------------------- vista Clases (semana) */
+/**
+ * Botón de un día de la tira semanal. Igual que en el mes: el estado va en el
+ * nombre accesible y en el ícono SVG (reloj, tilde, cruz), no solo en color.
+ */
+function botonTiraDia(fecha, delDia, activo) {
+    const estado = estadoDiaMes(delDia);
+    const nombre = `${etiquetaDiaCompleta(fecha)}${estado ? `, ${estado.texto}` : ', sin clases'}`;
+    return `<button class="tira-dia${delDia.length ? ' tiene' : ''}${estado?.clase ?? ''}${activo ? ' activo' : ''}" type="button" data-fecha="${fecha}"${estado ? ` data-estado="${estado.estado}"` : ''} aria-label="${esc(nombre)}">
+          <span><i>${diaCorto(fecha)}</i><em>${mesCorto(fecha)}</em></span><b>${parseFecha(fecha).d}</b>${estado ? marcaEstadoDia(estado.estado) : ''}</button>`;
+}
+/** La leyenda de estados va una sola vez, debajo de la tira de la semana. */
+function asegurarLeyendaSemana(tira) {
+    if (tira.nextElementSibling?.classList.contains('leyenda-estados'))
+        return;
+    tira.insertAdjacentHTML('afterend', leyendaEstados());
+}
 function pintarSemana() {
     const hoy = hoyLocal(reloj.ahora());
     const anclado = diaSemanaAnclado && diaSemanaAnclado >= lunesDe(hoy) ? diaSemanaAnclado : hoy;
@@ -270,13 +286,10 @@ function pintarSemana() {
     if (tira) {
         tira.innerHTML = dias
             .map((d) => {
-            const dia = parseFecha(d.fecha);
-            const activo = d.fecha === anclado ? ' activo' : '';
-            const tiene = d.clases.length > 0 ? ' tiene' : '';
-            return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-          <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+            return botonTiraDia(d.fecha, d.clases, d.fecha === anclado);
         })
             .join('');
+        asegurarLeyendaSemana(tira);
         tira.querySelectorAll('.tira-dia').forEach((b) => {
             b.addEventListener('click', () => {
                 $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -357,13 +370,10 @@ function pintarSemanaDe(f) {
         return;
     tira.innerHTML = dias
         .map((d) => {
-        const dia = parseFecha(d.fecha);
-        const activo = d.fecha === f ? ' activo' : '';
-        const tiene = d.clases.length > 0 ? ' tiene' : '';
-        return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-        <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+        return botonTiraDia(d.fecha, d.clases, d.fecha === f);
     })
         .join('');
+    asegurarLeyendaSemana(tira);
     tira.querySelectorAll('.tira-dia').forEach((b) => {
         b.addEventListener('click', () => {
             $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -670,17 +680,18 @@ function pintarMes() {
         const tiene = delDia.length > 0 ? ' tiene' : '';
         const activo = f === hoy ? ' activo' : '';
         const seleccionado = f === diaMesSeleccionado ? ' seleccionado' : '';
-        celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}</button>`);
+        celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}${estadoDia ? marcaEstadoDia(estadoDia.estado) : ''}</button>`);
     }
     cont.innerHTML = celdas.join('');
     // Punto 4: referencias de estado, con la misma forma que el marcador.
+    // Mismos íconos SVG que la celda y que la tira de la semana.
     let leyenda = $('#v-mes .mes-leyenda');
     if (!leyenda) {
         leyenda = document.createElement('div');
         leyenda.className = 'mes-leyenda';
         cont.parentElement?.appendChild(leyenda);
     }
-    leyenda.innerHTML = '<span><i class="ley-prog" aria-hidden="true"></i>Por dar</span><span><i class="ley-dada" aria-hidden="true"></i>Dada</span><span><i class="ley-canc" aria-hidden="true"></i>Cancelada</span>';
+    leyenda.innerHTML = leyendaEstados();
     cont.querySelectorAll('.mes-dia:not(.vacio)').forEach((b) => {
         const f = b.dataset.fecha;
         b.addEventListener('click', (e) => {
