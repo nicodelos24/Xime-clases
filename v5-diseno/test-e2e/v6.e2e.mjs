@@ -437,6 +437,55 @@ for (const tema of ['claro', 'oscuro']) {
   });
 }
 
+/* --------------- avatar base y día activo: AA por token, en vivo */
+/* La auditoría global (arriba) recorre textos contra su fondo compuesto y ya
+   pasa; este caso fija los DOS controles señalados por la revisión del 00:31
+   (avatar sin paleta y día activo del calendario) contra los tokens que deben
+   usar, para que un cambio de tokens no los rompa sin que se note. */
+t('Contraste AA (oscuro): avatar base usa --c-marca-suave/--c-marca-fuerte y el día activo --c-sobre-acento sobre --tq-600, medido en vivo', async () => {
+  const p = await pagina({ tema: 'oscuro', reducir: true });
+  await abrir(p, '#v-alumnos');
+  const lum = ({ r, g, b }) => [r, g, b].map((v) => v / 255)
+    .map((s) => (s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4))
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const parse = (c) => {
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r, g, b, a };
+  };
+  const ratio = (tinta, fondo) => {
+    const [x, y] = [lum(parse(tinta)), lum(parse(fondo))].sort((a, b) => b - a);
+    return (x + 0.05) / (y + 0.05);
+  };
+  // Avatar base (sin paleta): `a5` cae en la clase base. Con el parche v6
+  // queda fondo --c-marca-suave y texto --c-marca-fuerte; si una regla lo
+  // vuelve a pintar con --tq-200 (fondo y tinta v5) cae a 1:1.
+  const avatar = await p.$eval('#lista-alumnos .alumno-fila-btn[data-ficha="a5"] .avatar', (el) => {
+    const s = getComputedStyle(el);
+    return { color: s.color, bg: s.backgroundColor, clase: el.className };
+  });
+  const rAvatar = ratio(avatar.color, avatar.bg);
+  assert.ok(rAvatar >= 4.5, `avatar base (oscuro) ≥4.5:1 (es ${rAvatar.toFixed(2)} con ${avatar.color} sobre ${avatar.bg})`);
+  // Día activo en mes y tira semanal: texto --c-sobre-acento sobre --tq-600.
+  await p.evaluate(() => window.ximeV5.irA('v-mes'));
+  await p.waitForTimeout(120);
+  const mes = await p.$eval('#v-mes .mes-dia.activo', (el) => {
+    const s = getComputedStyle(el);
+    return { color: s.color, bg: s.backgroundColor };
+  });
+  const rMes = ratio(mes.color, mes.bg);
+  assert.ok(rMes >= 4.5, `día activo del mes (oscuro) ≥4.5:1 (es ${rMes.toFixed(2)} con ${mes.color} sobre ${mes.bg})`);
+  await p.evaluate(() => window.ximeV5.irA('v-semana'));
+  await p.waitForTimeout(120);
+  const tira = await p.$eval('#v-semana .tira-dia.activo', (el) => {
+    const s = getComputedStyle(el);
+    return { color: s.color, bg: s.backgroundColor };
+  });
+  const rTira = ratio(tira.color, tira.bg);
+  assert.ok(rTira >= 4.5, `día activo de la tira (oscuro) ≥4.5:1 (es ${rTira.toFixed(2)} con ${tira.color} sobre ${tira.bg})`);
+  await p.context().close();
+});
+
 /* --------------------------------------------- hallazgo 5: estados vacíos */
 t('Alumnos: búsqueda sin resultados ofrece «Limpiar búsqueda» y vuelve a la lista', async () => {
   const p = await pagina();
