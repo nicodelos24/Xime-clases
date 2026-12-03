@@ -6,8 +6,8 @@
  * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
-import { finClase, horaClase } from './clases.js?v=202612031825';
-import { formatoHora } from './reloj.js?v=202612031825';
+import { finClase, horaClase } from './clases.js?v=202612032027';
+import { formatoHora } from './reloj.js?v=202612032027';
 const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 /**
  * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única

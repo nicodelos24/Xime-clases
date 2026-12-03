@@ -1,5 +1,5 @@
-import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612031825';
-import { precio } from './tarifas.js?v=202612031825';
+import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612032027';
+import { precio } from './tarifas.js?v=202612032027';
 function textoNoVacio(valor) {
     return typeof valor === 'string' && valor.trim().length > 0;
 }

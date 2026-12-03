@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "kaia_chrome_xime": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "cd /home/nico/.cache/kaia-mcp-work-Xime-clases && exec node /home/nico/.local/lib/kaia-browser-mcp/node_modules/@playwright/mcp/cli.js --browser chrome --config /home/nico/Work/kaia-mcp-backups/playwright-mcp-config-xime.json --output-dir /home/nico/.cache/kaia-mcp-output-Xime-clases"
+      ],
+      "env": {
+        "DISPLAY": ":0",
+        "XDG_RUNTIME_DIR": "/run/user/1000"
+      }
+    }
+  }
+}

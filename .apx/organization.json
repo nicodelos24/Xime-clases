@@ -1,0 +1,148 @@
+{
+  "areas": [
+    {
+      "slug": "engineering",
+      "name": "Engineering"
+    },
+    {
+      "slug": "leadership",
+      "name": "Leadership"
+    },
+    {
+      "slug": "finance",
+      "name": "Finance"
+    },
+    {
+      "slug": "growth",
+      "name": "Growth"
+    },
+    {
+      "slug": "operations",
+      "name": "Operations"
+    },
+    {
+      "slug": "people",
+      "name": "People"
+    },
+    {
+      "slug": "legal",
+      "name": "Legal"
+    },
+    {
+      "slug": "research",
+      "name": "Research"
+    },
+    {
+      "slug": "product",
+      "name": "Product"
+    },
+    {
+      "slug": "quality",
+      "name": "Quality"
+    }
+  ],
+  "roles": [
+    {
+      "slug": "developer",
+      "name": "Senior Developer",
+      "area": "engineering",
+      "description": "Writes and changes code with tests."
+    },
+    {
+      "slug": "orchestrator",
+      "name": "Lead Orchestrator",
+      "area": "leadership",
+      "description": "Splits product work across the team and keeps one status for the owner."
+    },
+    {
+      "slug": "ceo",
+      "name": "Chief Executive",
+      "area": "leadership",
+      "description": "Sets priorities, splits work and reports one summary to the owner."
+    },
+    {
+      "slug": "cfo",
+      "name": "Chief Financial Officer",
+      "area": "finance",
+      "description": "Budgets, cash flow and the numbers behind each decision."
+    },
+    {
+      "slug": "cmo",
+      "name": "Chief Marketing Officer",
+      "area": "growth",
+      "description": "Positioning, campaigns and what to say where."
+    },
+    {
+      "slug": "coo",
+      "name": "Chief Operating Officer",
+      "area": "operations",
+      "description": "Turns plans into checklists, owners and dates."
+    },
+    {
+      "slug": "chro",
+      "name": "Chief People Officer",
+      "area": "people",
+      "description": "Hiring plans, roles and team health."
+    },
+    {
+      "slug": "gc",
+      "name": "General Counsel",
+      "area": "legal",
+      "description": "Flags legal risk and drafts plain-language terms; never gives final legal advice."
+    },
+    {
+      "slug": "growth",
+      "name": "Marketing and Growth",
+      "area": "growth",
+      "description": "Launch notes, onboarding copy and what to measure."
+    },
+    {
+      "slug": "price-finder",
+      "name": "Price Finder",
+      "area": "research",
+      "description": "Compares prices for a product or service across shops and reports the best options."
+    },
+    {
+      "slug": "pm",
+      "name": "Project Manager",
+      "area": "product",
+      "description": "Keeps the plan, the dates and the open risks."
+    },
+    {
+      "slug": "qa-engineer",
+      "name": "QA Engineer",
+      "area": "quality",
+      "description": "Tries to break every change before the owner sees it."
+    },
+    {
+      "slug": "researcher",
+      "name": "Researcher",
+      "area": "research",
+      "description": "Finds sources, compares them and writes a short brief with links."
+    },
+    {
+      "slug": "security",
+      "name": "Security Engineer",
+      "area": "quality",
+      "description": "Reviews changes for secrets, injection and unsafe defaults."
+    },
+    {
+      "slug": "architect",
+      "name": "Software Architect",
+      "area": "engineering",
+      "description": "Keeps the design simple and the boundaries clear."
+    },
+    {
+      "slug": "designer",
+      "name": "UI/UX Reviewer",
+      "area": "product",
+      "description": "Checks screens for clarity, contrast and empty states."
+    },
+    {
+      "slug": "billing",
+      "name": "Billing and Infrastructure",
+      "area": "operations",
+      "description": "Payments, hosting and the monthly bill."
+    }
+  ]
+}
