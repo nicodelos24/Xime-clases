@@ -14,31 +14,55 @@ const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3
 
 /* ------------------------------------------------------------ Hoy: hero */
 test('hero de Hoy: la próxima es la primera «por dar» por hora, con su franja y alumnos', () => {
-  const r = resumenHoy([clase('B', 1050, 'programada', 9), clase('A', 900, 'dada', 12), clase('C', 1200, 'programada')], '2026-12-01');
+  const r = resumenHoy([clase('B', 1050, 'programada', 9), clase('A', 900, 'dada', 12), clase('C', 1200, 'programada')], '2026-12-01', 780);
   const h = heroDeHoy(r);
   assert.equal(h.tipo, 'proxima');
   if (h.tipo !== 'proxima') return;
   assert.equal(h.clase.id, 'B');
   assert.equal(h.orden, 'Próxima · 17:30');
-  assert.equal(h.meta, '17:30 – 18:30 · 9 alumnos');
+  assert.equal(h.meta, '17:30 – 18:30 · 9 alumnos · en 4 h 30 min');
   assert.equal(h.progreso, '1 de 3 dadas');
 });
 
+test('hero de Hoy: la referencia temporal cambia con el reloj («ahora» cuando la clase está en curso)', () => {
+  const r = resumenHoy([clase('A', 900, 'programada', 2)], '2026-12-01', 930);
+  const h = heroDeHoy(r);
+  assert.equal(h.tipo === 'proxima' && h.meta, '15:00 – 16:00 · 2 alumnos · ahora');
+  const antes = heroDeHoy(resumenHoy([clase('A', 900, 'programada', 2)], '2026-12-01', 870));
+  assert.equal(antes.tipo === 'proxima' && antes.meta, '15:00 – 16:00 · 2 alumnos · en 30 min');
+});
+
+test('hero de Hoy: la próxima ya pasó, la próxima es la siguiente hora', () => {
+  // A las 16:30 la de 15:00 terminó: la próxima es la de 17:30 (aunque ya
+  // pasó su hora de inicio, sigue "por dar"), no «Día completo».
+  const h = heroDeHoy(resumenHoy([clase('A', 900, 'programada'), clase('B', 1050, 'programada', 2)], '2026-12-01', 990), 990);
+  assert.equal(h.tipo, 'proxima');
+  if (h.tipo !== 'proxima') return;
+  assert.equal(h.clase.id, 'B');
+  assert.equal(h.meta, '17:30 – 18:30 · 2 alumnos · en 1 h');
+});
+
+test('hero de Hoy: la última "por dar" ya terminó, no queda ninguna por dar', () => {
+  // 18:10: la de 17:30 (1 h de duración) terminó y no hay más "por dar".
+  const h = heroDeHoy(resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'programada', 2)], '2026-12-01'), 1090);
+  assert.equal(h.tipo, 'completo');
+});
+
 test('hero de Hoy: con todo dado es «Día completo», sin acción', () => {
-  const h = heroDeHoy(resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'cancelada')], '2026-12-01'));
+  const h = heroDeHoy(resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'cancelada')], '2026-12-01', 900));
   assert.deepEqual(h, { tipo: 'completo', titulo: 'Día completo', texto: 'Diste 1 de 1 clase de hoy.', progreso: '1 de 1 dada' });
 });
 
 test('hero de Hoy: sin clases (o todas canceladas) es «Sin clases hoy»', () => {
-  assert.deepEqual(heroDeHoy(resumenHoy([], '2026-12-01')), {
+  assert.deepEqual(heroDeHoy(resumenHoy([], '2026-12-01', 900)), {
     tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso: '',
   });
-  assert.equal(heroDeHoy(resumenHoy([clase('A', 900, 'cancelada')], '2026-12-01')).tipo, 'libre');
+  assert.equal(heroDeHoy(resumenHoy([clase('A', 900, 'cancelada')], '2026-12-01', 900)).tipo, 'libre');
 });
 
 test('hero de Hoy: «1 alumno» en singular', () => {
-  const h = heroDeHoy(resumenHoy([clase('A', 900, 'programada', 1)], '2026-12-01'));
-  assert.equal(h.tipo === 'proxima' && h.meta, '15:00 – 16:00 · 1 alumno');
+  const h = heroDeHoy(resumenHoy([clase('A', 900, 'programada', 1)], '2026-12-01', 870));
+  assert.equal(h.tipo === 'proxima' && h.meta, '15:00 – 16:00 · 1 alumno · en 30 min');
 });
 
 /* ------------------------------------------- Agenda mensual: estado del día */

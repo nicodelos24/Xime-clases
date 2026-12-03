@@ -106,6 +106,9 @@ test('M-02: pagos inválidos se omiten sin tocar el almacén ni falsear deuda o 
   const resumen = resumenCobros([{ id: 'a1', nombre: 'Alumna', grupo: 'G', ancla: 1, montoUYU: 6500 }], repo.listarPagos(), '2026-11-24');
   assert.equal(resumen.cobradoHoy, 6500);
   assert.equal(resumen.cobradoMes, 6500);
+  // «Por cobrar» acotado: la mensualidad de noviembre (ancla 1 → vence el
+  // 1-nov) está vencida → sí es cobrable; la de diciembre (vence el 1-ene)
+  // es deuda futura y no suma.
   assert.equal(resumen.porCobrar, 6500);
   assert.equal(resumen.filas.find((f) => f.periodo === '2026-10')?.pago?.id, 'p-vigente');
   assert.deepEqual(JSON.parse(almacen.leer()!).pagos, [...malos, ...validos], 'leer no reescribe ni destruye evidencia');
@@ -118,6 +121,8 @@ test('M-02: un pago corrupto queda como deuda pendiente, no como pagado', () => 
   const resumen = resumenCobros([{ id: 'a1', nombre: 'Alumna', grupo: 'G', ancla: 1, montoUYU: 6500 }], pagos, '2026-11-24');
   assert.equal(resumen.cobradoHoy, 0);
   assert.equal(resumen.cobradoMes, 0);
+  // Cobrable = vencida o del mes en curso: las dos mensualidades pendientes
+  // (octubre y noviembre, ancla 1) son deudas vencidas → 2 × 6500.
   assert.equal(resumen.porCobrar, 13000);
   assert.equal(resumen.filas.find((f) => f.periodo === '2026-10')?.pago, undefined);
 });

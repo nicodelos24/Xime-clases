@@ -40,7 +40,10 @@ test('los vencimientos de la agenda salen del MISMO resumen que la lista de Cobr
   const hoy = '2026-11-26';
   const r = resumenCobros(alumnosCobrosDemo, [], hoy);
   const lunes = lunesDe(hoy);
-  const dias = cobrosDeLaSemana(r.filas.map((f) => ({
+  // La agenda semanal mira TODAS las filas (también las por vencer): el filtro
+  // de «Por cobrar» acota el KPI, no la agenda ni la lista de Cobros.
+  const filas = resumenCobros(alumnosCobrosDemo, [], hoy, 10).filas;
+  const dias = cobrosDeLaSemana(filas.map((f) => ({
     fecha: f.fecha, alumno: f.alumno, estado: estadoCobro(f.dias, Boolean(f.pago)),
   })), lunes);
   const enSemana = dias.flatMap((d) => d.cobros);

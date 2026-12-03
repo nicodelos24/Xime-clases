@@ -58,6 +58,9 @@ test('ficha individual: varias clases pendientes suman una vez; pagos y anulacio
   assert.deepEqual(cobros.filter((f) => !f.pago).map((f) => f.clase.id), ['c2', 'c3']);
   assert.deepEqual(deuda, { clases: 2, montoUYU: 5000, sinTarifa: false });
   assert.equal(deuda.montoUYU, cobros.filter((f) => !f.pago).reduce((n, f) => n + f.alumno.montoUYU, 0));
+  // «Por cobrar» acotado: sin mensualidad vencida hoy no suma (la de diciembre
+  // vence el 21-dic, es deuda futura; HOY = 2026-11-23 → mes en curso nov).
+  assert.equal(resumenCobros([{ ...actual, individual: true, montoUYU: actual.tarifaUYU ?? 0 }], [], HOY).porCobrar, 0);
 });
 
 test('ficha individual: alumno repetido en la misma clase no duplica el cobro', () => {
