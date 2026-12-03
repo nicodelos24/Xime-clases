@@ -15,7 +15,7 @@ process.env.XIME_SERVIDOR = 'test';
 const { rutaSegura } = require('../serve.mjs') as { rutaSegura: (ruta: string) => string | null };
 
 test('serve.mjs sirve lo que el prototipo necesita', () => {
-  for (const ruta of ['/', '/index.html', '/propuesta.ts', '/propuesta.css', '/icons.js', '/src/whatsapp.ts', '/src/repositorio.ts', '/docs/index.html']) {
+  for (const ruta of ['/', '/index.html', '/propuesta.ts', '/propuesta.css', '/tokens.css', '/v6.css', '/icons.js', '/src/whatsapp.ts', '/src/repositorio.ts', '/docs/index.html']) {
     assert.ok(rutaSegura(ruta), `debe servir ${ruta}`);
   }
 });

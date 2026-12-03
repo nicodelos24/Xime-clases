@@ -37,10 +37,12 @@ import {
   fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida,
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
+import { animar } from './src/movimiento.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, marcaEstadoDia, leyendaEstados, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo, telefonoEsValido } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
-  textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoSeguro, telefonoValido, type Destino,
+  textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoVencimiento, linkAvisoCobro, linkAvisoSeguro, telefonoValido, type Destino,
 } from './src/whatsapp.ts';
 
 /* ------------------------------------------------- estado persistente (local) */
@@ -90,6 +92,18 @@ function avisar(txt: string, ms = 2200) {
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[c] as string);
+}
+
+/** Componente único de estado vacío (hallazgo 5): ícono, qué pasa, qué hacer
+ *  y, si hay, UNA acción (`data-vacio-accion`, la resuelve quien lo pinta). */
+function vacioHtml(v: Vacio, envoltorio: 'div' | 'li' = 'div'): string {
+  const cuerpo = `<div class="vacio" role="status">
+    <span class="vacio-ico" aria-hidden="true"><svg class="ico" width="26" height="26"><use href="#i-${esc(v.icono)}"/></svg></span>
+    <p class="vacio-titulo">${esc(v.titulo)}</p>
+    <p class="vacio-texto">${esc(v.texto)}</p>
+    ${v.accion && v.etiqueta ? `<button type="button" class="vacio-accion" data-vacio-accion="${v.accion}">${esc(v.etiqueta)}</button>` : ''}
+  </div>`;
+  return envoltorio === 'li' ? `<li class="vacio-item">${cuerpo}</li>` : cuerpo;
 }
 
 /**
@@ -147,6 +161,59 @@ let anilloArranque = true;
  *  cambio de estado (p. ej. 0/1 → 1/1) anime desde ahí. */
 let anilloOffsetPrevio = 2 * Math.PI * 38;
 
+/* Hero v6: la próxima clase en grande, una sola acción. El id pintado se
+   recuerda para animar la entrada solo cuando cambia la clase. */
+let heroIdPintado: string | null = null;
+function pintarHeroV6(r: ReturnType<typeof resumenHoy>): void {
+  const hero = $('#v-hoy .hero') as HTMLElement | null;
+  if (!hero) return;
+  const h = heroDeHoy(r);
+  const orden = hero.querySelector('.hero-orden');
+  const titulo = hero.querySelector('.hero-titulo');
+  const meta = hero.querySelector('.hero-meta');
+  const progreso = hero.querySelector('.hero-progreso');
+  const acciones = hero.querySelector('.hero-acciones');
+  const cuerpo = hero.querySelector('.hero-cuerpo') as HTMLElement | null;
+  if (!titulo || !acciones || !cuerpo) return;
+  hero.dataset.estado = h.tipo;
+  const clave = h.tipo === 'proxima' ? h.clase.id : h.tipo;
+  if (orden) orden.textContent = h.tipo === 'proxima' ? h.orden : h.tipo === 'completo' ? 'Hoy' : '';
+  titulo.textContent = h.tipo === 'proxima' ? h.clase.nombre : h.titulo;
+  if (meta) meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
+  if (progreso) progreso.textContent = h.progreso;
+  // El botón solo se reemplaza si cambia la clase a marcar: un repintado con
+  // la misma próxima clase no le quita el foco a quien lo está usando.
+  const accionActual = acciones.querySelector<HTMLElement>('[data-marcar-proxima]')?.dataset.marcarProxima ?? null;
+  const accionNueva = h.tipo === 'proxima' ? h.clase.id : null;
+  if (accionActual !== accionNueva) {
+    acciones.innerHTML = h.tipo === 'proxima'
+      ? `<button class="boton-hero" type="button" data-marcar-proxima="${esc(h.clase.id)}">
+        <svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-dada"/></svg>Marcar como dada</button>`
+      : '';
+  }
+  if (heroIdPintado !== null && heroIdPintado !== clave) {
+    cuerpo.classList.remove('cambia');
+    void cuerpo.offsetWidth;
+    cuerpo.classList.add('cambia');
+    hero.classList.toggle('festeja', h.tipo === 'completo');
+  }
+  heroIdPintado = clave;
+}
+$('#v-hoy .hero')?.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-marcar-proxima]');
+  const id = b?.dataset.marcarProxima;
+  if (!id) return;
+  // Mismo camino que el chip «Por dar»: repo.marcarDada + toast con Deshacer.
+  if (clases.find((c) => c.id === id)?.estado === 'programada') ciclarEstadoDeChip(id);
+  // El foco vuelve a la acción del hero (la siguiente clase) si sigue habiendo
+  // una; si no queda acción («Día completo»), va al título del hero, que se
+  // lee en voz alta. Nunca se queda en el chip «Dada» de la lista: otro Enter
+  // ahí cancelaría la clase.
+  const siguiente = $('#v-hoy .hero [data-marcar-proxima]') as HTMLElement | null;
+  const destino = siguiente ?? ($('#v-hoy .hero .hero-titulo') as HTMLElement | null);
+  destino?.focus({ preventScroll: true });
+});
+
 /** Brillo sutil que recorre el trazo recién llenado (nunca infantil). */
 function brilloAnillo(anillo: SVGElement, offset: number): void {
   const brillo = document.querySelector('.anillo-brillo') as SVGElement | null;
@@ -154,7 +221,9 @@ function brilloAnillo(anillo: SVGElement, offset: number): void {
   const circ = 2 * Math.PI * 38;
   brillo.style.strokeDasharray = String(circ);
   brillo.style.strokeDashoffset = String(offset);
-  brillo.animate(
+  // Hallazgo 2: con movimiento reducido no hay destello (queda opacidad 0).
+  animar(
+    brillo,
     [{ opacity: 0 }, { opacity: .85, offset: .45 }, { opacity: 0 }],
     { duration: 700, easing: 'cubic-bezier(.22,.9,.36,1.02)', fill: 'both' },
   );
@@ -167,6 +236,7 @@ function pintarHoy() {
   const fraseEl = $('.hero-frase');
   if (fechaEl) fechaEl.textContent = etiquetaDia(hoy).replace(/^./, (m) => m.toUpperCase());
   if (fraseEl) fraseEl.textContent = r.frase;
+  pintarHeroV6(r);
 
   const [dadas, total] = r.anillo;
   const circ = 2 * Math.PI * 38; // 238.76
@@ -179,10 +249,13 @@ function pintarHoy() {
     // "El anillo que se llena" (LEEME v5): primer pintado desde el vacío;
     // después, cada cambio de estado (p. ej. 0/1 → 1/1) anima el trazo con
     // WAAPI: `stroke-dashoffset` es una propiedad del SVG que el CSS no anima
-    // con fiabilidad entre versiones de Chrome.
+    // con fiabilidad entre versiones de Chrome. Con movimiento reducido
+    // (hallazgo 2) `animar` no llama a .animate(): queda el valor final
+    // inline de arriba, sin demora ni destello.
     if (anilloArranque) {
       anilloValor.style.animation = 'none';
-      anilloValor.animate(
+      animar(
+        anilloValor,
         [{ strokeDashoffset: String(circ) }, { strokeDashoffset: String(offset) }],
         // `fill: 'both'`: al terminar queda el estado real (igual que el estilo
         // inline) y la animación se puede inspeccionar después en QA.
@@ -191,7 +264,8 @@ function pintarHoy() {
       anilloArranque = false;
     } else if (offset !== anilloOffsetPrevio) {
       anilloValor.style.animation = 'none';
-      anilloValor.animate(
+      animar(
+        anilloValor,
         [{ strokeDashoffset: String(anilloOffsetPrevio) }, { strokeDashoffset: String(offset) }],
         { duration: 700, easing: 'cubic-bezier(.22,.9,.36,1.02)', fill: 'both' },
       );
@@ -245,6 +319,23 @@ function pintarHoy() {
 }
 
 /* -------------------------------------------------- vista Clases (semana) */
+/**
+ * Botón de un día de la tira semanal. Igual que en el mes: el estado va en el
+ * nombre accesible y en el ícono SVG (reloj, tilde, cruz), no solo en color.
+ */
+function botonTiraDia(fecha: string, delDia: readonly Clase[], activo: boolean): string {
+  const estado = estadoDiaMes(delDia);
+  const nombre = `${etiquetaDiaCompleta(fecha)}${estado ? `, ${estado.texto}` : ', sin clases'}`;
+  return `<button class="tira-dia${delDia.length ? ' tiene' : ''}${estado?.clase ?? ''}${activo ? ' activo' : ''}" type="button" data-fecha="${fecha}"${estado ? ` data-estado="${estado.estado}"` : ''} aria-label="${esc(nombre)}">
+          <span><i>${diaCorto(fecha)}</i><em>${mesCorto(fecha)}</em></span><b>${parseFecha(fecha).d}</b>${estado ? marcaEstadoDia(estado.estado) : ''}</button>`;
+}
+
+/** La leyenda de estados va una sola vez, debajo de la tira de la semana. */
+function asegurarLeyendaSemana(tira: Element): void {
+  if (tira.nextElementSibling?.classList.contains('leyenda-estados')) return;
+  tira.insertAdjacentHTML('afterend', leyendaEstados());
+}
+
 function pintarSemana() {
   const hoy = hoyLocal(reloj.ahora());
   const anclado = diaSemanaAnclado && diaSemanaAnclado >= lunesDe(hoy) ? diaSemanaAnclado : hoy;
@@ -255,13 +346,10 @@ function pintarSemana() {
   if (tira) {
     tira.innerHTML = dias
       .map((d) => {
-        const dia = parseFecha(d.fecha);
-        const activo = d.fecha === anclado ? ' activo' : '';
-        const tiene = d.clases.length > 0 ? ' tiene' : '';
-        return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-          <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+        return botonTiraDia(d.fecha, d.clases, d.fecha === anclado);
       })
       .join('');
+    asegurarLeyendaSemana(tira);
     tira.querySelectorAll('.tira-dia').forEach((b) => {
       b.addEventListener('click', () => {
         $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -341,13 +429,10 @@ function pintarSemanaDe(f: string): void {
   if (!tira) return;
   tira.innerHTML = dias
     .map((d) => {
-      const dia = parseFecha(d.fecha);
-      const activo = d.fecha === f ? ' activo' : '';
-      const tiene = d.clases.length > 0 ? ' tiene' : '';
-      return `<button class="tira-dia${tiene}${activo}" type="button" data-fecha="${d.fecha}">
-        <span><i>${diaCorto(d.fecha)}</i><em>${mesCorto(d.fecha)}</em></span><b>${dia.d}</b></button>`;
+      return botonTiraDia(d.fecha, d.clases, d.fecha === f);
     })
     .join('');
+  asegurarLeyendaSemana(tira);
   tira.querySelectorAll<HTMLButtonElement>('.tira-dia').forEach((b) => {
     b.addEventListener('click', () => {
       $$('.tira-dia').forEach((o) => o.classList.remove('activo'));
@@ -634,29 +719,29 @@ function pintarMes() {
 
   const cont = $('#v-mes .mes');
   if (!cont) return;
-  const celdas: string[] = [];
+  // Días de la semana rotulados (antes el innerHTML de abajo los borraba).
+  const celdas: string[] = ['LU', 'MA', 'MI', 'JU', 'VI', 'SÁ', 'DO'].map((d) => `<p class="mes-dow" aria-hidden="true">${d}</p>`);
   for (const f of diasMes) {
-    if (!f) { celdas.push('<button class="mes-dia vacio" type="button" disabled></button>'); continue; }
+    if (!f) { celdas.push('<button class="mes-dia vacio" type="button" disabled aria-hidden="true"></button>'); continue; }
     const delDia = clases.filter((c) => c.fecha === f);
-    let claseEstado = '';
-    if (delDia.length > 0) {
-      if (delDia.some((c) => c.estado === 'cancelada')) claseEstado = ' tiene-cancelada';
-      else if (delDia.every((c) => c.estado === 'dada')) claseEstado = ' todas-dadas';
-    }
+    // Estado en el nombre y en la FORMA del marcador, no solo en el color.
+    const estadoDia = estadoDiaMes(delDia);
+    const claseEstado = estadoDia?.clase ?? '';
     const tiene = delDia.length > 0 ? ' tiene' : '';
     const activo = f === hoy ? ' activo' : '';
     const seleccionado = f === diaMesSeleccionado ? ' seleccionado' : '';
-    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}" aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${tiene ? ', con clases' : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}</button>`);
+    celdas.push(`<button class="mes-dia${tiene}${claseEstado}${activo}${seleccionado}" type="button" data-fecha="${f}"${estadoDia ? ` data-estado="${estadoDia.estado}"` : ''} aria-label="${parseFecha(f).d} de ${etiquetaMes(f)}${f === hoy ? ', hoy' : ''}${estadoDia ? `, ${estadoDia.texto}` : ''}"${seleccionado ? ' aria-current="date"' : ''}>${parseFecha(f).d}${estadoDia ? marcaEstadoDia(estadoDia.estado) : ''}</button>`);
   }
   cont.innerHTML = celdas.join('');
-  // Punto 4: referencias coloridas sobrias, acordes a los tokens v5.
+  // Punto 4: referencias de estado, con la misma forma que el marcador.
+  // Mismos íconos SVG que la celda y que la tira de la semana.
   let leyenda = $('#v-mes .mes-leyenda');
   if (!leyenda) {
     leyenda = document.createElement('div');
     leyenda.className = 'mes-leyenda';
     cont.parentElement?.appendChild(leyenda);
   }
-  leyenda.innerHTML = '<span><i class="ley-dada"></i>Dada</span><span><i class="ley-prog"></i>Por dar</span><span><i class="ley-canc"></i>Cancelada</span>';
+  leyenda.innerHTML = leyendaEstados();
 
   cont.querySelectorAll<HTMLButtonElement>('.mes-dia:not(.vacio)').forEach((b) => {
     const f = b.dataset.fecha as string;
@@ -1951,7 +2036,7 @@ function pintarAlumnos(): void {
           ${avatarAlumno(a.nombre, a.id, a.foto, 38, a.apellido)}<div><p class="al-nombre">${esc(nombreCompleto(a))}</p>${alumnoSub(a)}</div><span class="punto ${punto}"></span>
         </button></li>`;
       }).join('')
-    : `<p class="pv-vacio"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-alumnos"></svg><span>${todas.length === 0 ? 'Todavía no hay alumnos. Tocá «Nuevo alumno» para cargar el primero.' : 'Ningún alumno con estos filtros'}</span></p>`;
+    : vacioHtml(vacioAlumnos({ total: todas.length, busqueda: busquedaAlumno, filtros: filtrosAlumnos.size }), 'li');
   lista.querySelectorAll<HTMLButtonElement>('[data-ficha]').forEach((b) => {
     b.addEventListener('click', () => abrirFichaConCobro(repo.listarAlumnos().find((f) => f.id === b.dataset.ficha) ?? null, b));
   });
@@ -1980,6 +2065,23 @@ $('#filtros-alumnos')?.addEventListener('click', (e) => {
 $('#buscar-alumno')?.addEventListener('input', (e) => {
   busquedaAlumno = (e.target as HTMLInputElement).value;
   pintarAlumnos();
+});
+
+/* Acciones del vacío de Alumnos (hallazgo 5): limpiar lo que dejó la lista
+   vacía y devolver el foco a donde se sigue, o abrir el alta. */
+$('#lista-alumnos')?.addEventListener('click', (e) => {
+  const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
+  if (!accion) return;
+  const input = $('#buscar-alumno') as HTMLInputElement | null;
+  if (accion === 'nuevo-alumno') { ($('#nuevo-alumno') as HTMLElement | null)?.click(); return; }
+  if (accion === 'limpiar-busqueda' || accion === 'limpiar-todo') {
+    busquedaAlumno = '';
+    if (input) input.value = '';
+  }
+  if (accion === 'limpiar-filtros' || accion === 'limpiar-todo') filtrosAlumnos.clear();
+  pintarAlumnos();
+  if (accion === 'limpiar-filtros') ($('#filtros-alumnos [data-todos]') as HTMLElement | null)?.focus();
+  else input?.focus();
 });
 
 /* ------------------------------------------- alta / edición de ficha (C) */
@@ -2648,13 +2750,25 @@ function pintarCobros() {
   };
   for (const [selector, valor] of Object.entries(kpis)) $(`${selector} .kpi-valor`)!.textContent = valor;
   $('#v-cobros .conteo')!.textContent = etiquetaMes(`${r.periodo}-01`).replace(/^./, (letra) => letra.toUpperCase());
+  const rotuloCobrado = $('#v-cobros .cobros-hero-rotulo');
+  if (rotuloCobrado) rotuloCobrado.textContent = `Cobrado en ${etiquetaMes(`${r.periodo}-01`).replace(/\s+\d{4}$/, '').toLowerCase()}`;
   const n = r.vencenHoy.length;
   // Estado vacío = información neutra, no alerta ámbar (sin vencimientos no hay nada que alertar).
   $('#v-hoy .aviso')!.classList.toggle('vacio', n === 0);
   $('#v-hoy .aviso strong')!.textContent = n === 1 ? '1 mensualidad vence hoy' : `${n} mensualidades vencen hoy`;
   $('#v-hoy .aviso-sub')!.textContent = n
-    ? `${new Intl.ListFormat('es-UY').format(r.vencenHoy.map((f) => f.alumno.nombre))} · Ver en Cobros`
+    ? new Intl.ListFormat('es-UY').format(r.vencenHoy.map((f) => f.alumno.nombre))
     : 'No hay vencimientos para hoy';
+  // Hallazgo 3: «Ver en Cobros» es un enlace real que lleva al cobro indicado
+  // (el primero que vence hoy); sin vencimientos no se promete nada.
+  const enlaceCobro = $('#v-hoy .aviso-link') as HTMLAnchorElement | null;
+  if (enlaceCobro) {
+    enlaceCobro.hidden = n === 0;
+    enlaceCobro.dataset.fila = n ? `${r.vencenHoy[0].alumno.id}|${r.vencenHoy[0].periodo}` : '';
+    enlaceCobro.setAttribute('aria-label', n === 1
+      ? `Ver en Cobros el vencimiento de ${r.vencenHoy[0].alumno.nombre}`
+      : 'Ver en Cobros los vencimientos de hoy');
+  }
   const avisos = r.avisos.length;
   campana.setAttribute('aria-label', avisos === 1 ? '1 aviso de cobro' : `${avisos} avisos de cobro`);
   campana.querySelector<HTMLElement>('.campana-punto')!.hidden = avisos === 0;
@@ -2664,16 +2778,26 @@ function pintarCobros() {
   const individualesVisibles = filasIndividuales.filter((f) => filtrarCobros([{
     dias: -1, alumno: { nombre: f.alumno.nombre }, pago: f.pago,
   }], estadoCobros).length > 0);
-  listaCobros.innerHTML = [
-    ...individualesVisibles.map((f) => {
-      const fichaFila = repo.listarAlumnos().find((a) => a.id === f.alumno.id);
+  // v6 (01-dic): cada fila es una tarjeta con la fila de datos (abre la ficha
+  // o el pago, como antes) y, si debe, «Avisar» + «Registrar pago» al lado.
+  // La lista conserva filtro y orden de siempre (ordenarCobros) y, con el
+  // orden por vencimiento, se corta en tramos de urgencia (gruposDeCobro).
+  const fichasPorId = new Map(repo.listarAlumnos().map((a) => [a.id, a]));
+  const svgAccion = (icono: string) => `<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-${icono}"/></svg>`;
+  const botonAvisar = (nombre: string, idAlumno: string, link: string | null) => link
+    ? `<a class="cobro-accion cobro-avisar" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Avisar a ${esc(nombre)} por WhatsApp">${svgAccion('whatsapp')}Avisar</a>`
+    : `<button type="button" class="cobro-accion cobro-avisar" data-sin-tel="${esc(idAlumno)}" aria-label="Avisar a ${esc(nombre)}: falta su WhatsApp, abrir la ficha">${svgAccion('whatsapp')}Avisar</button>`;
+  const itemsIndividuales = individualesVisibles.map((f) => {
+      const fichaFila = fichasPorId.get(f.alumno.id);
       const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
       const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
       const monto = f.pago ? f.pago.montoUYU : precioPrecargado(f.alumno, 'clase-individual', f.fecha);
       const sinTarifa = !f.pago && f.alumno.montoUYU <= 0;
       const importe = f.pago ? uyu(monto) : sinTarifa ? 'Falta cargar la tarifa' : uyu(monto);
-      return `<li>
-    <button type="button" class="cobro-fila" data-clase-cobro="${esc(`${f.alumno.id}|${f.clase.id}`)}" aria-haspopup="dialog"
+      const clave = `${f.alumno.id}|${f.clase.id}`;
+      const link = fichaFila ? bloqueContacto(fichaFila.nombre, fichaFila.contacto ?? '', prefijoMovil).link : null;
+      return { urgencia: { dias: -1, pagado: Boolean(f.pago), individual: true }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}">
+    <button type="button" class="cobro-fila" data-clase-cobro="${esc(clave)}" aria-haspopup="dialog"
       aria-label="${f.pago ? 'Ver ficha de' : 'Ver ficha de'} ${esc(nomCobro)}, ${f.pago ? `pagado el ${fechaBreve(f.pago.fecha)}, ${uyu(f.pago.montoUYU)}` : `clase del ${fechaBreve(f.fecha)}, ${importe}`}">
       ${avatar}
       <span class="cobro-row">
@@ -2683,29 +2807,66 @@ function pintarCobros() {
       <span class="cobro-importe"><b class="${sinTarifa ? 'cobro-sin-tarifa' : ''}">${importe}</b><small class="${f.pago ? 'pagado' : ''}">${f.pago ? 'Pagado' : 'Debe'}</small></span>
       <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-der"/></svg>
     </button>
-  </li>`;
-    }),
-    ...filasVisibles.map((f) => {
+    ${f.pago ? '' : `<div class="cobro-acciones">
+      ${botonAvisar(nomCobro, f.alumno.id, link)}
+      <button type="button" class="cobro-accion cobro-registrar" data-registrar-clase="${esc(clave)}" aria-label="Registrar pago de ${esc(nomCobro)}">${svgAccion('efectivo')}Registrar pago</button>
+    </div>`}
+  </li>` };
+    });
+  const itemsMensuales = filasVisibles.map((f) => {
     // Avatar idéntico al de Alumnos: mismo ID, mismo color, misma foto.
-    const fichaFila = repo.listarAlumnos().find((a) => a.id === f.alumno.id);
+    const fichaFila = fichasPorId.get(f.alumno.id);
     const nomCobro = fichaFila ? nombreCompleto(fichaFila) : f.alumno.nombre;
     const avatar = avatarAlumno(f.alumno.nombre, fichaFila?.id ?? f.alumno.id, fichaFila?.foto, 32, fichaFila?.apellido);
-    return `<li>
-    <button type="button" class="cobro-fila" data-fila="${esc(`${f.alumno.id}|${f.periodo}`)}" aria-haspopup="dialog"
+    const clave = `${f.alumno.id}|${f.periodo}`;
+    // Mismo aviso que el de la campana (wa.me al número de la ficha), pero
+    // una deuda ya vencida dice «está vencida», nunca «por vencer».
+    const tel = fichaFila?.contacto ?? '';
+    const link = tel ? linkAvisoCobro({ telefono: conPrefijo(tel, prefijoMovil), nombre: f.alumno.nombre, vencimiento: f.fecha, montoUYU: f.alumno.montoUYU }, f.dias) : null;
+    const urgencia = f.pago ? '' : f.dias < 0 ? ' vencido' : f.dias <= 7 ? ' pronto' : '';
+    return { urgencia: { dias: f.dias, pagado: Boolean(f.pago), individual: false }, html: `<li class="cobro-item ${f.pago ? 'pagado' : 'pendiente'}${urgencia}">
+    <button type="button" class="cobro-fila" data-fila="${esc(clave)}" aria-haspopup="dialog"
       aria-label="${f.pago ? 'Ver ficha de' : 'Ver ficha de'} ${esc(nomCobro)}, ${f.pago ? `pagado el ${fechaBreve(f.pago.fecha)}, ${uyu(f.alumno.montoUYU)}` : `deuda ${uyu(f.alumno.montoUYU)}, ${textoVence(f.dias)}`}">
       ${avatar}
       <span class="cobro-row">
         <span class="al-nombre">${esc(nomCobro)}</span>
         <span class="cobro-meta">${f.pago ? `Pagado el ${fechaBreve(f.pago.fecha)} · ${esc(f.alumno.grupo)}` : `${esc(f.alumno.grupo)}`}</span>
+        ${f.pago ? '' : `<span class="cobro-vence${urgencia}"><i aria-hidden="true"></i>${textoVence(f.dias)}</span>`}
       </span>
       ${f.pago
         ? `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small class="pagado">Pagado</small></span>`
-        : `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small>Debe</small></span><span class="cobro-vence ${f.dias < 0 ? 'vencido' : f.dias <= 7 ? 'pronto' : ''}">${textoVence(f.dias)}</span>`}
+        : `<span class="cobro-importe"><b>${uyu(f.alumno.montoUYU)}</b><small>Debe</small></span>`}
       <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-der"/></svg>
     </button>
-  </li>`;
-  }).join(''),
-  ].join('');
+    ${f.pago ? '' : `<div class="cobro-acciones">
+      ${botonAvisar(nomCobro, f.alumno.id, link)}
+      <button type="button" class="cobro-accion cobro-registrar" data-registrar="${esc(clave)}" aria-label="Registrar pago de ${esc(nomCobro)}">${svgAccion('efectivo')}Registrar pago</button>
+    </div>`}
+  </li>` };
+  });
+  const items = [...itemsIndividuales, ...itemsMensuales];
+  listaCobros.innerHTML = ordenCobros === 'vencimiento'
+    ? gruposDeCobro(items.map((i) => i.urgencia)).map((g) => `<li class="cobros-grupo cobros-grupo-${g.clave}"><h3>${g.titulo}</h3></li>${g.indices.map((i) => items[i].html).join('')}`).join('')
+    : items.map((i) => i.html).join('');
+  // Acciones de la fila: los mismos caminos que la ficha (abrirPago /
+  // abrirPagoIndividual) y el aviso de WhatsApp de la campana.
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-registrar]').forEach((b) => {
+    const fila = filasVisibles.find((f) => `${f.alumno.id}|${f.periodo}` === b.dataset.registrar);
+    if (!fila) return;
+    b.addEventListener('click', () => {
+      const ficha = fichasPorId.get(fila.alumno.id);
+      abrirPago(ficha?.nombre ?? fila.alumno.nombre, fila.periodo, fila.alumno.montoUYU, b.closest('li')?.querySelector<HTMLElement>('[data-fila]') ?? b, undefined, fila);
+    });
+  });
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-registrar-clase]').forEach((b) => {
+    const cobro = filasIndividuales.find((f) => `${f.alumno.id}|${f.clase.id}` === b.dataset.registrarClase);
+    if (cobro) b.addEventListener('click', () => abrirPagoIndividual(cobro, b));
+  });
+  listaCobros.querySelectorAll<HTMLButtonElement>('[data-sin-tel]').forEach((b) => b.addEventListener('click', () => {
+    const ficha = fichasPorId.get(b.dataset.sinTel ?? '') ?? null;
+    avisar('Falta su WhatsApp: cargalo en «Teléfono / WhatsApp» de la ficha', 3200);
+    abrirFichaConCobro(ficha, b);
+  }));
   listaCobros.querySelectorAll<HTMLButtonElement>('[data-clase-cobro]').forEach((b) => {
     const [id, claseId] = (b.dataset.claseCobro ?? '').split('|');
     const cobro = filasIndividuales.find((f) => f.alumno.id === id && f.clase.id === claseId);
@@ -2730,11 +2891,8 @@ function pintarCobros() {
   const visibles = filasVisibles.length + individualesVisibles.length;
   const total = r.filas.length + filasIndividuales.length;
   const filtroActivo = estadoCobros !== 'todos';
-  if (visibles === 0 && total > 0 && filtroActivo) {
-    listaCobros.innerHTML = `<li><p class="pv-vacio"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-cobros"></svg><span>Ningún cobro con este filtro</span></p></li>`;
-  } else if (total === 0) {
-    listaCobros.innerHTML = `<li><p class="pv-vacio"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-cobros"></svg><span>Todavía no hay alumnos que cobrar</span></p></li>`;
-  }
+  const vacioLista = visibles === 0 ? vacioCobros({ total, filtroActivo }) : null;
+  if (vacioLista) listaCobros.innerHTML = vacioHtml(vacioLista, 'li');
   // Chips: marca el estado y el orden elegidos; «Todos» activo solo si no hay
   // filtro. El texto del chip muestra cuántas filas hay con el filtro.
   $$('#filtros-cobros [data-estado]').forEach((b) => {
@@ -2750,9 +2908,15 @@ function pintarCobros() {
   const bTodos = $('#filtros-cobros [data-todos]');
   bTodos?.classList.toggle('activo', !filtroActivo);
   bTodos?.setAttribute('aria-pressed', String(!filtroActivo));
-  const debo = r.filas.filter((f) => !f.pago && f.dias <= 7).length + filasIndividuales.filter((f) => !f.pago).length;
+  const pendientes = pendientesDeCobro(r.filas, filasIndividuales);
   const chipDeben = $('#filtros-cobros [data-estado="deben"] .n');
-  if (chipDeben) chipDeben.textContent = debo ? String(debo) : '';
+  if (chipDeben) chipDeben.textContent = pendientes.chip;
+  const pieDeben = $('#v-cobros .cobros-hero-deben');
+  // Cuenta filas de cobro (vencidas + por vencer en 7 días + clases sueltas),
+  // no personas: el pie dice «N cobros pendientes», igual que el chip.
+  if (pieDeben) pieDeben.innerHTML = pendientes.pie.numero === null ? pendientes.pie.texto : `<b>${pendientes.pie.numero}</b> ${pendientes.pie.texto}`;
+  // Vista Mes/Semana (pedido de Nico 26/11 y 27/11): la leyenda se pinta siempre
+  // y el calendario solo cuando está visible; `aplicarModoCobros` lo repinta al cambiar.
   pintarLeyendaCobros();
   if (modoAgendaCobros === 'semana') pintarAgendaCobros();
   else if (modoAgendaCobros === 'mes') pintarMesCobros();
@@ -2779,6 +2943,20 @@ function aplicarModoCobros(modo: ModoAgendaCobros): void {
 $$('#v-cobros .cobros-modo').forEach((b) => b.addEventListener('click', () => {
   aplicarModoCobros((b as HTMLElement).dataset.modo as ModoAgendaCobros);
 }));
+
+/* Hallazgo 3: «Ver en Cobros» del aviso de Hoy navega y deja el foco en la
+   fila del cobro que vence hoy (o en el título si un filtro la oculta). */
+$('#v-hoy .aviso-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const clave = (e.currentTarget as HTMLElement).dataset.fila ?? '';
+  irA('v-cobros');
+  if (($('#v-cobros-lista') as HTMLElement | null)?.hidden) aplicarModoCobros('lista');
+  const fila = clave ? listaCobros.querySelector<HTMLElement>(`[data-fila="${CSS.escape(clave)}"]`) : null;
+  const titulo = $('#v-cobros .agenda-titulo h2') as HTMLElement | null;
+  if (!fila && titulo) titulo.setAttribute('tabindex', '-1');
+  (fila ?? titulo)?.focus({ preventScroll: true });
+  (fila ?? titulo)?.scrollIntoView({ block: 'center' });
+});
 $('#cobros-semana-anterior')?.addEventListener('click', () => {
   const lunes = lunesCobros ?? lunesDe(hoyLocal(reloj.ahora()));
   lunesCobros = sumarDias(lunes, -7);
@@ -2813,6 +2991,18 @@ $('#filtros-cobros')?.addEventListener('click', (e) => {
   pintarCobros();
 });
 
+/* Acciones del vacío de Cobros (hallazgo 5). */
+listaCobros.addEventListener('click', (e) => {
+  const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
+  if (accion === 'limpiar-filtro-cobros') {
+    estadoCobros = 'todos';
+    pintarCobros();
+    ($('#filtros-cobros [data-todos]') as HTMLElement | null)?.focus();
+  } else if (accion === 'ir-alumnos') {
+    irA('v-alumnos');
+  }
+});
+
 function nombrePago(pago: Pago) {
   // Coherencia por ID: si se editó la ficha, Cobros muestra el nombre vigente.
   return repo.listarAlumnos().find((a) => a.id === pago.alumnoId)?.nombre
@@ -2827,7 +3017,7 @@ botonHistorial.addEventListener('click', () => {
       ${p.anulado ? `<p class="al-sub">Anulado el ${esc(fechaCorta(p.anulado.fecha))} por ${esc(p.anulado.quien)} · ${esc(p.anulado.motivo)}</p>` : ''}</div>
     <div class="cobros-panel-dato"><strong>${uyu(p.montoUYU)}</strong>
       ${p.anulado ? '<span class="al-sub">Anulado</span>' : `<button type="button" class="cobros-link" data-pago="${i}" aria-label="Ver pago de ${esc(nombrePago(p))}, ${esc(p.periodo)}">Ver pago</button>`}</div>
-  </li>`).join('')}</ul>` : '<p class="cobros-panel-nota">Todavía no registraste pagos.</p>', botonHistorial);
+  </li>`).join('')}</ul>` : vacioHtml(VACIO_HISTORIAL), botonHistorial);
   dialogo.querySelectorAll<HTMLButtonElement>('[data-pago]').forEach((b) => {
     const pago = pagos[Number(b.dataset.pago)];
     b.addEventListener('click', () => {
@@ -3798,3 +3988,9 @@ v5.ximeV5 = {
   textoCancelacion,
   linkTexto,
 };
+
+// Arranque honesto (hallazgo 4): recién acá la pantalla muestra datos reales.
+// Si el aviso de error ya se había mostrado (red lenta), se retira.
+document.documentElement.dataset.arranque = 'lista';
+document.getElementById('arranque-error')?.setAttribute('hidden', '');
+$('#v-hoy .hero')?.removeAttribute('aria-busy');

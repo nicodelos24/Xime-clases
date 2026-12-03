@@ -6,6 +6,7 @@ import {
   PLANTILLA_CANCELACION, textoCancelacion, linkTexto, linkAlumno,
   normalizarTelefono, destinos, resumenEnvio, linkAvisoVencimiento, textoAvisoVencimiento,
   telefonoValido, ERROR_TELEFONO, telefonoParaMostrar, linkAvisoSeguro,
+  linkAvisoCobro,
 } from '../src/whatsapp.ts';
 import { cancelarClase, crearClase, type Clase } from '../src/clases.ts';
 
@@ -17,6 +18,33 @@ test('aviso de vencimiento (#3): mensaje sugerido y deep link con teléfono norm
   const link = linkAvisoVencimiento(aviso);
   assert.ok(link.startsWith('https://wa.me/59899123456?text='));
   assert.equal(decodeURIComponent(link.split('?text=')[1]!), texto);
+});
+
+/* Vuelta 2 (Aprobador, 01-dic): la fila de Cobros avisa también deudas ya
+   vencidas; el mensaje no puede decir «está por vencer» si ya venció. */
+const textoDelLink = (link: string) => decodeURIComponent(link.split('?text=')[1]!);
+
+test('aviso de cobro VENCIDO (dias = -1): no dice «está por vencer»; conserva nombre, importe y fecha exacta', () => {
+  const aviso = { telefono: '099 123 456', nombre: 'Carla', vencimiento: '2026-11-30', montoUYU: 7300 };
+  const link = linkAvisoCobro(aviso, -1);
+  assert.ok(link.startsWith('https://wa.me/59899123456?text='));
+  const texto = textoDelLink(link);
+  assert.doesNotMatch(texto, /está por vencer/);
+  assert.match(texto, /tu mensualidad está vencida/);
+  assert.match(texto, /Carla · \$7\.300 · venció 30\/11\/2026/);
+});
+
+test('aviso de cobro FUTURO (dias = 3): sigue diciendo «está por vencer», igual que la campana', () => {
+  const aviso = { telefono: '099 123 456', nombre: 'Carla', vencimiento: '2026-12-04', montoUYU: 7300 };
+  const link = linkAvisoCobro(aviso, 3);
+  const texto = textoDelLink(link);
+  assert.match(texto, /tu mensualidad está por vencer/);
+  assert.equal(link, linkAvisoVencimiento(aviso), 'mismo link que el aviso de la campana');
+});
+
+test('aviso de cobro que vence HOY (dias = 0) todavía no está vencido', () => {
+  const aviso = { telefono: '099 123 456', nombre: 'Carla', vencimiento: '2026-12-01', montoUYU: 7300 };
+  assert.match(textoDelLink(linkAvisoCobro(aviso, 0)), /está por vencer[\s\S]*vence 01\/12\/2026/);
 });
 
 const t = (s: string) => new Date(s).getTime();

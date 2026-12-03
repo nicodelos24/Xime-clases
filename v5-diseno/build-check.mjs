@@ -26,7 +26,7 @@ function transpilar(texto, nombre) {
   }).outputText.replace(/(from\s+['"])(\.{1,2}\/[^'"?]+?)\.ts(['"])/g, '$1$2.js$3');
 }
 
-for (const nombre of ['index.html', 'propuesta.css', 'tokens.css', 'icons.js']) {
+for (const nombre of ['index.html', 'propuesta.css', 'v6.css', 'tokens.css', 'icons.js']) {
   let texto = await readFile(join(raiz, nombre), 'utf8');
   if (nombre === 'index.html') texto = texto.replace('propuesta.ts', 'propuesta.js');
   await writeFile(join(destino, nombre), texto);

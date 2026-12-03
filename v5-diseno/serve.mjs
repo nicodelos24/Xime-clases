@@ -61,6 +61,10 @@ function transpilar(ruta, origen) {
 const RUTAS_PERMITIDAS = new Set([
   '/index.html', '/icons.js', '/favicon.ico',
   '/propuesta.ts', '/propuesta.css',
+  // Hojas que index.html enlaza. La capa v6 y los tokens llegaron con el
+  // rediseño: sin ellas el prototipo se sirve a medio vestir (la cifra de
+  // Cobros cae a17px y el contraste AA se mide sobre la paleta vieja).
+  '/tokens.css', '/v6.css',
 ]);
 
 /** Extensiones que el prototipo necesita, en cualquier carpeta propia. */
@@ -69,7 +73,7 @@ const CARPETAS_PERMITIDAS = new Set(['src', 'docs']);
 /** Errores de URL y rutas especiales del build estático. */
 const ARCHIVOS_ESPECIALES = new Set(['robots.txt', 'sitemap.xml']);
 
-/** Normaliza y valida la ruta:false = fuera de la allowlist o traversal. */
+/** Normaliza y valida la ruta: null = fuera de la allowlist o traversal. */
 export function rutaSegura(pathname, raiz = RAIZ) {
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return null; }
