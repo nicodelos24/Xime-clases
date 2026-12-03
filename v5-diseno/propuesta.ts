@@ -38,7 +38,7 @@ import {
 } from './src/fechas.ts';
 import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, marcaEstadoDia, leyendaEstados, type Vacio } from './src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, marcaEstadoDia, leyendaEstados, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.ts';
 import { bloqueContacto } from './src/contacto.ts';
 import {
@@ -268,7 +268,7 @@ function pintarHoy() {
   const grupos = $('.hero-grupos');
   if (grupos) {
     if (r.clases.length === 0) {
-      grupos.innerHTML = '<p class="grupo-vacio">Sin clases grupales hoy</p>';
+      grupos.innerHTML = vacioHtml(VACIO_HOY);
     } else {
       grupos.innerHTML = r.clases
         .map(
@@ -630,7 +630,7 @@ function pintarLinea(fecha: string | null) {
 
   if (delDia.length === 0) {
     cont.innerHTML = `<li class="linea-dia"><p class="linea-fecha">${esc(etiquetaDia(dia))}</p>
-      <p class="linea-vacia">Sin clases ese día</p></li>`;
+      ${vacioHtml(vacioClases({ esHoy: dia === hoyLocal(reloj.ahora()) }))}</li>`;
     return;
   }
 
@@ -3564,6 +3564,16 @@ $$('a.link-suave[href="#v-mes"]').forEach((a) => {
 });
 
 $('.fab')?.addEventListener('click', () => abrirAgendar());
+
+/* Acción del vacío de Hoy: lleva a Clases y abre el alta con el día de hoy.
+   El contenedor es fijo (solo cambia su innerHTML), así que la delegación se
+   ata una sola vez y sobrevive a cada repintado del día. */
+$('.hero-grupos')?.addEventListener('click', (e) => {
+  const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
+  if (accion !== 'ir-agendar') return;
+  irA('v-semana');
+  abrirAgendar(hoyLocal(reloj.ahora()));
+});
 window.addEventListener('storage', (e) => { if (e.key === CLAVE_ESTADO) { pintarCobros(); pintarAlumnos(); } });
 
 /* --------------------------------------------------------------- arranque */

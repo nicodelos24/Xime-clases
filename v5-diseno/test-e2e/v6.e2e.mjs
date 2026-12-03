@@ -522,3 +522,67 @@ t('Historial vacío y Cobros sin alumnos usan el mismo componente de vacío', as
   assert.match(await dlg.locator('.vacio').innerText(), /Todavía no registraste pagos/);
   await p.context().close();
 });
+
+t('Hoy sin clases: el mismo componente de vacío y su acción abre el alta en Clases', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-hoy');
+  const vacio = p.locator('#v-hoy .hero-grupos .vacio');
+  await vacio.waitFor();
+  // Dice qué falta, qué hacer y lleva ícono propio (no una línea de texto suelta).
+  assert.match(await vacio.innerText(), /Ninguna clase agendada[\s\S]*Agendá una/);
+  assert.equal(await vacio.locator('.vacio-ico use').getAttribute('href'), '#i-hoy');
+  // No repite el título del hero, que ya dice «Sin clases hoy» arriba.
+  assert.match(await p.locator('#v-hoy .hero-titulo').innerText(), /Sin clases hoy/);
+  await vacio.getByRole('button', { name: 'Agendar una clase' }).click();
+  await p.getByRole('dialog', { name: '¿Qué querés agregar?' }).waitFor();
+  assert.equal(await p.evaluate(() => location.hash), '#v-semana', 'la acción deja al dueño en Clases');
+  await p.context().close();
+});
+
+t('Clases: el día sin clases usa el mismo componente, con ícono y sin repetir el botón «Agendar»', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-semana');
+  const vacio = p.locator('#v-semana .linea .vacio');
+  await vacio.waitFor();
+  assert.match(await vacio.innerText(), /Sin clases hoy[\s\S]*Tocá «Agendar»/);
+  assert.equal(await vacio.locator('.vacio-ico use').getAttribute('href'), '#i-agenda');
+  // El botón de la vista alcanza: el vacío no agrega un segundo «Agendar».
+  assert.equal(await vacio.locator('button').count(), 0);
+  assert.equal(await p.locator('#v-semana .fab').isVisible(), true);
+  // La clase vieja de una sola línea ya no existe en ninguna vista.
+  assert.equal(await p.locator('.linea-vacia, .grupo-vacio').count(), 0);
+  await p.context().close();
+});
+
+t('las cuatro vistas pintan el MISMO vacío: misma caja, mismo borde y un ícono propio por vista', async () => {
+  const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
+  await abrir(p, '#v-hoy');
+  const sitios = [
+    ['hoy', '#v-hoy .hero-grupos .vacio'],
+    ['clases', '#v-semana .linea .vacio'],
+    ['alumnos', '#lista-alumnos .vacio'],
+    ['cobros', '#lista-cobros .vacio'],
+  ];
+  const vistos = [];
+  for (const [vista, sel] of sitios) {
+    await p.evaluate((v) => window.ximeV5.irA(v), vista === 'hoy' ? 'v-hoy' : `v-${vista === 'clases' ? 'semana' : vista}`);
+    await p.locator(sel).waitFor();
+    vistos.push(await p.$eval(sel, (el) => {
+      const s = getComputedStyle(el);
+      return {
+        caja: [s.display, s.borderStyle, s.borderWidth, s.borderRadius, s.backgroundColor, s.textAlign].join('|'),
+        icono: el.querySelector('.vacio-ico use')?.getAttribute('href') ?? null,
+        titulo: el.querySelector('.vacio-titulo')?.textContent ?? null,
+        rol: el.getAttribute('role'),
+      };
+    }));
+  }
+  // Una sola caja para las cuatro (incluye el borde punteado de .vacio).
+  assert.equal(new Set(vistos.map((v) => v.caja)).size, 1, `cajas distintas: ${JSON.stringify(vistos.map((v) => v.caja))}`);
+  assert.match(vistos[0].caja, /dashed/);
+  assert.deepEqual(vistos.map((v) => v.rol), ['status', 'status', 'status', 'status']);
+  // Cada vacío dice qué falta, con su propio ícono del set del proyecto.
+  assert.deepEqual(vistos.map((v) => v.icono), ['#i-hoy', '#i-agenda', '#i-persona', '#i-cobros']);
+  assert.equal(vistos.filter((v) => v.titulo && v.titulo.trim()).length, 4);
+  await p.context().close();
+});

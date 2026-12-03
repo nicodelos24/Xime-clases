@@ -188,10 +188,10 @@ html[data-tema] .hoy-clases .grupo {
 html[data-tema] .hoy-clases .grupo:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); background: var(--c-superficie); }
 .hoy-clases .grupo-hora { font: var(--w-extra) var(--t-titulo-s)/1 var(--ff-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; min-width: 3.2em; }
 .hoy-clases .grupo-nombre { font-weight: var(--w-semi); font-size: var(--t-cuerpo-s); opacity: 1; color: var(--c-texto); }
-.hoy-clases .grupo-vacio {
-  padding: var(--e-4); border-radius: var(--r-l); background: var(--c-superficie); box-shadow: var(--sh-reposo);
-  color: var(--c-texto-2); font-size: var(--t-cuerpo-s); text-align: center; border: 0;
-}
+/* Hoy y Clases usan el MISMO vacío que Alumnos y Cobros (.vacio): acá solo se
+   ajusta cómo se apoya en cada contenedor, nunca el aspecto de la tarjeta. */
+.hoy-clases .vacio { margin-top: var(--e-1); }
+.linea-dia > .vacio { margin-top: var(--e-2); }
 
 /* Chips de estado de clase: un solo valor por token (claro/oscuro). */
 html[data-tema] .chip { height: auto; min-height: 32px; padding: 0 12px; gap: 6px; border-radius: var(--r-pildora); font: var(--w-semi) var(--t-pie)/1 var(--ff-texto); }
@@ -305,7 +305,7 @@ html[data-tema] .clase .clase-hora span { color: var(--c-texto-2); }
 html[data-tema] .linea-fecha { color: var(--c-marca-fuerte); font: var(--w-negrita) var(--t-micro)/1.2 var(--ff-texto); letter-spacing: var(--tr-rotulo); }
 .linea-dia::before { background: linear-gradient(var(--c-marca-suave-hover), transparent); }
 .linea-dia::after { background: var(--c-marca); box-shadow: 0 0 0 3px var(--c-marca-suave); }
-html[data-tema] .linea-vacia, html[data-tema] .dia-vacio, html[data-tema] .cobro-dia-vacio {
+html[data-tema] .dia-vacio, html[data-tema] .cobro-dia-vacio {
   border: 1px dashed var(--c-borde); background: var(--c-superficie); color: var(--c-texto-2); box-shadow: none; border-radius: var(--r-l);
 }
 
