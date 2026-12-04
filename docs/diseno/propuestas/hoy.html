@@ -2749,13 +2749,18 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 #v-hoy .hero-estado-dia { margin-top: var(--e-1); font: var(--w-negrita) var(--t-titulo-s)/1.2 var(--ff-display); }
 #v-hoy .hero .hero-anillo { width: clamp(110px, 33vw, 128px); height: clamp(110px, 33vw, 128px); }
 #v-hoy .hero-cuerpo { margin-top: var(--e-3); }
-#v-hoy .hero-cuerpo .hero-orden:not(:empty) { margin: 0 0 var(--e-2); }
+
+#v-hoy .hero-info { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); }
+#v-hoy .hero-cuerpo .hero-orden:not(:empty) { margin: 0; }
+#v-hoy .hero-titulo { margin-top: var(--e-2); }
+#v-hoy .chip-estado-hoy { width: max-content; cursor: default; }
+#v-hoy .hero-estado-clase .chip-estado-hoy { min-height: 24px; }
 #v-hoy .hero-anillo :is(.anillo-fondo, .anillo-valor, .anillo-brillo) { stroke-width: 10; }
 #v-hoy .hero-anillo .anillo-valor { stroke: var(--c-hero-texto); }
 #v-hoy .hero-anillo .anillo-texto { display: grid; justify-items: center; gap: 2px; color: var(--c-hero-texto); }
 #v-hoy .hero-anillo .anillo-texto strong { font: var(--w-extra) clamp(1.5rem, 8vw, 2.125rem)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
 #v-hoy .hero-anillo .anillo-texto span { color: inherit; font: var(--w-semi) var(--t-pie)/1.1 var(--ff-texto); }
-.mock-deshacer { border: 0; background: none; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
+
 .mock-aclaracion { text-align: center; margin: var(--e-4) 0 0; color: var(--c-texto-2); font-size: var(--t-micro); }
 #v-hoy .hero-meta strong { font-weight: var(--w-negrita); }
 #v-hoy .mock-falta { display: inline-block; white-space: nowrap; }
@@ -2809,14 +2814,10 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
           </div>
         </div>
         <div class="hero-cuerpo">
-          <p class="hero-orden"></p>
+          <div class="hero-info"><p class="hero-orden"></p><span class="hero-estado-clase"></span></div>
           <h2 class="hero-titulo" id="hero-titulo" tabindex="-1">Cargando tus clases…</h2>
           <p class="hero-meta"></p>
-          <!-- A qué hora es la próxima clase y cuánto falta (punto 1 de claridad). -->
-          <p class="hero-falta"></p>
-
         </div>
-        <div class="hero-acciones"></div>
       </article>
 
       <section class="hoy-clases" aria-labelledby="hoy-clases-titulo">
@@ -2927,23 +2928,13 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 // Datos ficticios. No carga la aplicación ni persiste cambios.
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const view = document.documentElement.dataset.mock;
-const today = '2026-12-04';
-const labels = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
-const sd = ['LU','MA','MI','JU','VI','SÁ','DO'];
-const days = ['2026-11-30','2026-12-01','2026-12-02','2026-12-03',today,'2026-12-05','2026-12-06'];
-const roster = ['Elena M.','Marina V.','Ana L.','Carolina P.','Inés D.'];
+// La muestra empieza a las 14:25 y avanza al ritmo del reloj al abrirla.
+const inicioDemo = Date.now();
 const fixture = [
-  [0,'16:00','Grupo Intermedio','dada',4], [1,'18:00','Grupo Avanzado','dada',3],
-  [2,'16:30','Grupo Inicial','cancelada',0], [3,'17:00','Grupo Intermedio','dada',2],
-  [4,'11:00','Grupo Intermedio','dada',3], [4,'15:00','Grupo Inicial','por-dar',5], [4,'18:00','Grupo Avanzado','por-dar',4],
-  [5,'10:00','Clase individual','por-dar',1]
-].map(([day,time,name,state,count],i)=>({day,time,name,state,count,id:i}));
+  ['11:00','12:00','Grupo Intermedio',3], ['15:00','16:00','Grupo Inicial',5], ['18:00','19:00','Grupo Avanzado',4]
+].map(([time,end,name,count],id)=>({time,end,name,count,id,start:Number(time.slice(0,2))*60+Number(time.slice(3))}));
 const icons = (name,size=13,cls='ico') => `<svg class="${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
-const text = {'por-dar':'Por dar',dada:'Dada',cancelada:'Cancelada'};
-const glyph = {'por-dar':'reloj',dada:'check',cancelada:'alerta'};
-const next = {'por-dar':'dada',dada:'cancelada',cancelada:'por-dar'};
-function chip(c){return `<button class="chip chip-boton chip-${c.state}" type="button" data-estado-demo="${c.id}" aria-label="${c.name}: ${text[c.state]}">${icons(glyph[c.state])}${text[c.state]}</button>`;}
+function chip(dada){return `<span class="chip chip-estado-hoy ${dada?'chip-dada':'chip-por-dar'}">${icons(dada?'check':'reloj')}${dada?'Dada':'Por dar'}</span>`;}
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const theme = $('#tema-toggle');
 function setTheme(value){
@@ -2955,15 +2946,13 @@ function setTheme(value){
 setTheme(new URLSearchParams(location.search).get('tema')==='oscuro'?'oscuro':'claro');
 theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.tema==='claro'?'oscuro':'claro'));
 const toast=$('#toast');
-let timer=null, undo=null;
-function notice(message, action=null){
- clearTimeout(timer);undo=action;
- toast.replaceChildren(document.createTextNode(message));
- if(action){const b=document.createElement('button');b.type='button';b.className='mock-deshacer';b.textContent='Deshacer';toast.append(' ',b);}
+let timer=null;
+function notice(message){
+ clearTimeout(timer);
+ toast.textContent=message;
  toast.classList.add('ver');
- timer=setTimeout(()=>{toast.classList.remove('ver');toast.replaceChildren();undo=null;},5000);
+ timer=setTimeout(()=>{toast.classList.remove('ver');toast.replaceChildren();},5000);
 }
-toast.addEventListener('click',e=>{if(e.target.closest('.mock-deshacer')&&undo){undo();notice('Cambio deshecho.');}});
 const sampleNotice='Control de referencia: solo se simulan Hoy y Clases.';
 all('[data-solo-referencia]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();notice(sampleNotice);}));
 let arc=2*Math.PI*38, previous=arc, first=true, prevKey=null;
@@ -2984,58 +2973,29 @@ function paintRing(done,total){
  const n=$('.anillo-texto'), value=`<strong>${done}/${total}</strong><span>dadas</span>`;
  if(n.innerHTML!==value){n.innerHTML=value;n.classList.remove('cambia');void n.offsetWidth;n.classList.add('cambia');}
 }
+let minutoPintado = -1;
 function hoy(){
- const list=fixture.filter(c=>c.day===4);
- const pending=list.filter(c=>c.state==='por-dar');
- const done=list.filter(c=>c.state==='dada').length,total=list.filter(c=>c.state!=='cancelada').length;
- const c=pending[0], key=c?.id ?? 'completo';
+ const minuto=14*60+25+Math.max(0, Math.floor((Date.now()-inicioDemo)/60000));
+ if(minuto===minutoPintado)return;
+ minutoPintado=minuto;
+ const total=fixture.length, pending=fixture.filter(c=>c.start>minuto), done=total-pending.length;
+ const proxima=pending[0], c=proxima ?? fixture.at(-1), key=proxima?.id ?? 'completo';
  const hero=$('.hero'), body=$('.hero-cuerpo');
- hero.dataset.estado=c?'proxima':'completo';
+ hero.dataset.estado=proxima?'proxima':'completo';
  $('.hero-fecha').textContent='Viernes 4 de diciembre';
- $('.hero-estado-dia').textContent=c?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'Día completo';
- $('.hero-orden').textContent=c?`Próxima · ${c.time}`:'';
- $('.hero-titulo').textContent=c?c.name:'Día completo';
- if(c){const end=`${Number(c.time.slice(0,2))+1}:00`;const falta=c.time==='15:00'?'En 35 min':'En 3 h 35 min';$('.hero-meta').innerHTML=`<strong>${c.time} – ${end}</strong> · ${c.count} alumnos · <strong class="mock-falta">${falta}</strong>`;}
- else $('.hero-meta').textContent='No quedan clases por dar.';
-
- $('.hero-acciones').innerHTML=c?`<button class="boton-hero" type="button" data-marcar="${c.id}">${icons('dada',20)}Marcar como dada</button>`:'';
- if(prevKey!==null && prevKey!==key){body.classList.remove('cambia');void body.offsetWidth;body.classList.add('cambia');hero.classList.toggle('festeja',!c);}
+ $('.hero-estado-dia').textContent=proxima?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'Día completo';
+ $('.hero-orden').textContent=`${proxima?'Próxima':'Última'} · ${c.time}`;
+ $('.hero-estado-clase').innerHTML=chip(!proxima);
+ $('.hero-titulo').textContent=c.name;
+ const faltan=c.start-minuto, horas=Math.floor(faltan/60), minutos=faltan%60;
+ const falta=proxima?` · <strong class="mock-falta">En ${horas?`${horas} h${minutos?' ':''}`:''}${minutos?`${minutos} min`:''}</strong>`:'';
+ $('.hero-meta').innerHTML=`<strong>${c.time} – ${c.end}</strong> · ${c.count} alumnas${falta}`;
+ if(prevKey!==null && prevKey!==key){body.classList.remove('cambia');void body.offsetWidth;body.classList.add('cambia');hero.classList.toggle('festeja',!proxima);}
  prevKey=key;
  $('.hero-frase').textContent=pending.length?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'No quedan clases por dar';
- $('.hero-grupos').innerHTML=list.map(x=>`<div class="grupo"><span class="grupo-hora">${x.time}</span><span class="grupo-nombre">${x.name}</span>${chip(x)}</div>`).join('');
+ $('.hero-grupos').innerHTML=fixture.map(x=>`<div class="grupo"><span class="grupo-hora">${x.time}</span><span class="grupo-nombre">${x.name}</span>${chip(x.start<=minuto)}</div>`).join('');
  paintRing(done,total);
 }
-let current=4;
-const narrow=matchMedia('(max-width: 360px)');
-function placeAttendance(){all('#v-semana .clase').forEach(a=>{const d=a.querySelector('.clase-alumnos');if(d)(narrow.matches?a:a.querySelector('.clase-datos')).append(d);});}
-const weekGlyph={pordar:'por-dar',dadas:'dada',cancelada:'cancelar'};
-const weekA11y={pordar:'con clases por dar',dadas:'todas las clases dadas',cancelada:'con clases canceladas'};
-function semana(focus=false){
- $('.tira').innerHTML=days.map((d,i)=>{
-   const group=fixture.filter(c=>c.day===i);
-   const s=group.some(c=>c.state==='por-dar')?'pordar':group.some(c=>c.state==='cancelada')?'cancelada':group.length?'dadas':null;
-   const flag=s==='dadas'?' todas-dadas':s==='cancelada'?' tiene-cancelada':'';
-   const n=Number(d.slice(-2));const month=i===0?'noviembre':'diciembre';
-   return `<button class="tira-dia${s?' tiene':''}${flag}${i===current?' activo':''}" type="button" data-dia="${i}"${s?` data-estado="${s}"`:''} aria-pressed="${i===current}" aria-label="${labels[i]} ${n} de ${month} de 2026, ${s?weekA11y[s]:'sin clases'}"><span><i>${sd[i]}</i><em>${month.slice(0,3)}</em></span><b>${n}</b>${s?icons(weekGlyph[s],12,`marca-estado marca-${s}`):''}</button>`;
- }).join('');
- const day=days[current];const group=fixture.filter(c=>c.day===current);
- const date=`${labels[current]} ${Number(day.slice(-2))} de ${current===0?'noviembre':'diciembre'}${day===today?' · hoy':''}`;
- $('.linea').innerHTML=`<li class="linea-dia"><p class="linea-fecha">${date}</p>${group.length?group.map(c=>`<article class="clase ${c.state==='dada'?'hecha':c.state}" data-fixture="${c.id}"><div class="clase-hora"><b>${c.time}</b><span>60 min</span></div><div class="clase-datos"><p class="clase-nombre">${c.name}</p><p class="clase-sub">${c.count?`${c.count} ${c.count===1?'alumno inscrito':'alumnos inscritos'}`:'Clase cancelada'}</p>${c.count?`<details class="clase-alumnos"><summary>Ver quiénes van</summary><ul>${roster.slice(0,c.count).map(n=>`<li>${n}</li>`).join('')}</ul></details>`:''}</div><div class="clase-acciones">${chip(c)}</div></article>`).join(''):'<p class="dia-vacio">No hay clases para este día.</p>'}</li>`;
- placeAttendance();
- if(focus)$(`[data-dia="${current}"]`).focus({preventScroll:true});
-}
-function setState(id,value,fromHero=false){
- const c=fixture.find(x=>x.id===id);const before=c.state;c.state=value;
- if(view==='hoy')hoy();else semana();
- const focus=fromHero?($('.boton-hero')||$('.hero-titulo')):$(`[data-estado-demo="${id}"]`);
- focus?.focus({preventScroll:true});
- notice(`${c.name}: ${text[value].toLowerCase()}.`,()=>{c.state=before;if(view==='hoy')hoy();else semana();const target=fromHero?($('.boton-hero')||$('.hero-titulo')):$(`[data-estado-demo="${id}"]`);target?.focus({preventScroll:true});});
-}
-$('main').addEventListener('click',e=>{
- const day=e.target.closest('[data-dia]');if(day){current=Number(day.dataset.dia);semana(true);return;}
- const mark=e.target.closest('[data-marcar]');if(mark){setState(Number(mark.dataset.marcar),'dada',true);return;}
- const ch=e.target.closest('[data-estado-demo]');if(ch){const id=Number(ch.dataset.estadoDemo),c=fixture.find(x=>x.id===id);setState(id,next[c.state]);return;}
- if(!e.target.closest('summary, details, button, a')){const details=e.target.closest('.clase')?.querySelector('details');if(details)details.open=!details.open;}
-});
-if(view==='hoy')hoy();else{semana();narrow.addEventListener('change',placeAttendance);}
+hoy();
+setInterval(hoy,1000);
 </script></body></html>
