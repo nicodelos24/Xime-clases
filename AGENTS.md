@@ -13,3 +13,42 @@
 - Reglas: nada de contraseñas ni datos personales en avisos o documentos; un aviso por tema; lo que ya se decidió no se borra, se marca reemplazado.
 
 Agentes: **Ada** (arquitectura/coordinación), **Reina** (desarrollo), **Fina** (UX/UI), **Vito** (diseño visual), **Gino** (QA independiente), **Emma** (seguridad), **Zaira** (billing/infra).
+
+---
+
+## Propósito del producto (palabras del dueño — ordena toda decisión de diseño)
+
+La app **no** sirve para marcar qué clase se dio y cuál no: **las clases se marcan solas, de
+forma automática, cuando llega el horario**. Ese estado es **puramente visual**.
+
+Lo que la clienta necesita, y es lo que manda la jerarquía de cada pantalla:
+
+1. **Registro de alumnas.**
+2. **Saber qué día vence la mensualidad de cada una.**
+3. **Anotar quiénes van a una clase individual.**
+
+Todo lo demás es accesorio. En particular: **no inventar llamadas a la acción grandes** para
+acciones que la app hace sola (el botón «Marcar como dada» del rediseño de Hoy fue inventado por
+los agentes, no lo pidió el dueño, y no debe dominar la pantalla).
+
+---
+
+## Flujo de trabajo en Hermes (vigente — reemplaza el canal APX de arriba)
+
+> Los nombres de arriba son de la etapa APX. Hoy se trabaja con los bots de Hermes
+> (coordinador `hermes` + web-researcher, quality-assurance, visual-designer, ux-ui-tester,
+> frontend-developer, backend-developer), y **el canal es el Bot Chat de cada uno**.
+
+1. **La tarea se hace en el chat visible del agente**, nunca en un worker invisible. El tablero
+   es el registro, no el lugar donde se ejecuta.
+2. **Navegar:** panel nativo de Hermes primero → si no responde, **tres intentos con 30 segundos
+   reales** entre cada uno → recién entonces el MCP del agente (Chromium visible). Al terminar,
+   cerrar pestañas y navegador.
+3. **Git:** cada agente commitea **solo en su rama** (worktree propio). Nunca push ni merge a
+   `main`; eso lo hace únicamente el coordinador.
+4. **Diseño:** los cambios que afectan al negocio los decide Nico. No se tocan tamaños de
+   botones sin autorización.
+5. **Probar:** lo que haya que mostrar tiene que estar en una **URL pública** (él prueba desde el
+   celular, casi nunca en la misma wifi). El servidor local es solo para desarrollo.
+6. **Datos:** nunca contraseñas ni datos de alumnas en archivos del repo.
+7. Las reglas completas están en la skill `nico-como-trabaja`.
