@@ -6,23 +6,31 @@
  * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
-import { finClase, horaClase } from './clases.js?v=202612032027';
-import { formatoHora } from './reloj.js?v=202612032027';
+import { finClase } from './clases.js?v=202612040419';
+import { formatoHora } from './reloj.js?v=202612040419';
 const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 /**
  * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
  * acción «Marcar como dada»). El progreso del día queda como dato chico.
  */
-export function heroDeHoy(r) {
+export function heroDeHoy(r, ahoraMinutos) {
     const [dadas, total] = r.anillo;
     const progreso = total === 0 ? '' : `${dadas} de ${total} ${total === 1 ? 'dada' : 'dadas'}`;
-    const proxima = r.clases.find((c) => c.estado === 'programada');
-    if (proxima) {
+    // La próxima sale del resumen, que ya calculó hora y cuánto falta según el
+    // reloj (prueba: «en 30 min», «en 3 h», «ahora» cuando está en curso).
+    // Si el reloj pasó de todas las "por dar", no queda ninguna: «Día completo».
+    const programadas = r.clases.filter((c) => c.estado === 'programada');
+    const terminoLaUltima = ahoraMinutos !== undefined && programadas.length > 0
+        && programadas.every((c) => ahoraMinutos >= c.minutos + Math.max(1, c.duracionMin));
+    // Con reloj: si la última "por dar" ya terminó, no queda ninguna (completo).
+    // Sin reloj (tests sin hora) manda la clase elegida por el resumen.
+    const proxima = terminoLaUltima ? undefined : r.proxima?.clase;
+    if (proxima && r.proxima) {
         return {
             tipo: 'proxima',
             clase: proxima,
-            orden: `Próxima · ${horaClase(proxima)}`,
-            meta: `${horaClase(proxima)} – ${formatoHora(finClase(proxima))} · ${plural(proxima.alumnos.length, 'alumno', 'alumnos')}`,
+            orden: `Próxima · ${r.proxima.hora}`,
+            meta: `${r.proxima.hora} – ${formatoHora(finClase(proxima))} · ${plural(proxima.alumnos.length, 'alumno', 'alumnos')} · ${r.proxima.falta}`,
             progreso,
         };
     }
@@ -99,6 +107,29 @@ export function vacioCobros(e) {
 export const VACIO_HISTORIAL = {
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
 };
+/**
+ * Hoy: el día sin ninguna clase. Antes era una línea suelta («Sin clases
+ * grupales hoy») que no decía qué hacer; ahora usa el mismo componente que
+ * Alumnos y Cobros, con la única acción que destraba la vista. El título NO
+ * repite el del hero («Sin clases hoy», que ya va en grande justo arriba):
+ * nombra lo que falta en la lista.
+ */
+export const VACIO_HOY = {
+    icono: 'hoy', titulo: 'Ninguna clase agendada', texto: 'Agendá una y la ves acá con su horario y quiénes van.', accion: 'ir-agendar', etiqueta: 'Agendar una clase',
+};
+/**
+ * Clases (semana): el día elegido no tiene ninguna. Va SIN botón propio a
+ * propósito: la vista ya trae «Agendar» a un dedo de distancia y repetirlo
+ * sería ofrecer dos veces la misma acción, así que el texto nombra ese botón.
+ */
+export function vacioClases(e) {
+    return {
+        icono: 'agenda',
+        titulo: e.esHoy ? 'Sin clases hoy' : 'Sin clases ese día',
+        texto: 'Tocá «Agendar» para sumar una clase a este día.',
+        accion: null, etiqueta: null,
+    };
+}
 /**
  * Cuenta FILAS de cobro pendientes, no personas: un alumno con la mensualidad
  * y una clase suelta sin pagar suma 2. Mismo corte que el chip «Deben»

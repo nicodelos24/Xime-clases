@@ -1,28 +1,28 @@
 // Clases v5 · navegación + funcionamiento (auto-marcado, Cancelar clase, WhatsApp)
 // La estética vive en tokens.css/propuesta.css; acá solo se cambian estados,
 // textos y el flujo de cancelación. Sin emoji: solo SVG de icons.js.
-import { horaClase, } from './src/clases.js?v=202612032027';
-import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo } from './src/repositorio.js?v=202612032027';
-import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612032027';
-import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612032027';
-import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612032027';
-import { precioPrecargado, precio } from './src/tarifas.js?v=202612032027';
-import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612032027';
-import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612032027';
-import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612032027';
-import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612032027';
-import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612032027';
-import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612032027';
-import { pistaDeTira } from './src/scroll-pista.js?v=202612032027';
-import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612032027';
-import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612032027';
-import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612032027';
-import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612032027';
-import { animar } from './src/movimiento.js?v=202612032027';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, marcaEstadoDia, leyendaEstados } from './src/vista-v6.js?v=202612032027';
-import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612032027';
-import { bloqueContacto } from './src/contacto.js?v=202612032027';
-import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoCobro, linkAvisoSeguro, telefonoValido, } from './src/whatsapp.js?v=202612032027';
+import { horaClase, } from './src/clases.js?v=202612040419';
+import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo } from './src/repositorio.js?v=202612040419';
+import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612040419';
+import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612040419';
+import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612040419';
+import { precioPrecargado, precio } from './src/tarifas.js?v=202612040419';
+import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612040419';
+import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612040419';
+import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612040419';
+import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612040419';
+import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612040419';
+import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612040419';
+import { pistaDeTira } from './src/scroll-pista.js?v=202612040419';
+import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612040419';
+import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612040419';
+import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612040419';
+import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612040419';
+import { animar } from './src/movimiento.js?v=202612040419';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, marcaEstadoDia, leyendaEstados } from './src/vista-v6.js?v=202612040419';
+import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612040419';
+import { bloqueContacto } from './src/contacto.js?v=202612040419';
+import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoCobro, linkAvisoSeguro, telefonoValido, } from './src/whatsapp.js?v=202612040419';
 /* ------------------------------------------------- estado persistente (local) */
 const reloj = relojDelDispositivo();
 /** Quién opera la app hoy: único dueño. En Fase 4 sale de la sesión. */
@@ -137,14 +137,16 @@ let anilloOffsetPrevio = 2 * Math.PI * 38;
 /* Hero v6: la próxima clase en grande, una sola acción. El id pintado se
    recuerda para animar la entrada solo cuando cambia la clase. */
 let heroIdPintado = null;
-function pintarHeroV6(r) {
+function pintarHeroV6(r, ahoraMinutos) {
     const hero = $('#v-hoy .hero');
     if (!hero)
         return;
-    const h = heroDeHoy(r);
+    const h = heroDeHoy(r, ahoraMinutos);
     const orden = hero.querySelector('.hero-orden');
     const titulo = hero.querySelector('.hero-titulo');
     const meta = hero.querySelector('.hero-meta');
+    // «A qué hora es y cuánto falta»: texto propio del punto 1 de claridad.
+    const falta = hero.querySelector('.hero-falta');
     const progreso = hero.querySelector('.hero-progreso');
     const acciones = hero.querySelector('.hero-acciones');
     const cuerpo = hero.querySelector('.hero-cuerpo');
@@ -157,6 +159,10 @@ function pintarHeroV6(r) {
     titulo.textContent = h.tipo === 'proxima' ? h.clase.nombre : h.titulo;
     if (meta)
         meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
+    // El «cuánto falta» vive en la meta («15:00 – 16:00 · 12 alumnos · en 30 min»);
+    // el párrafo propio queda reservado para un texto futuro sin duplicarlo.
+    if (falta)
+        falta.textContent = '';
     if (progreso)
         progreso.textContent = h.progreso;
     // El botón solo se reemplaza si cambia la clase a marcar: un repintado con
@@ -204,16 +210,25 @@ function brilloAnillo(anillo, offset) {
     // Hallazgo 2: con movimiento reducido no hay destello (queda opacidad 0).
     animar(brillo, [{ opacity: 0 }, { opacity: .85, offset: .45 }, { opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.22,.9,.36,1.02)', fill: 'both' });
 }
+/** Minutos locales del reloj (0 = medianoche): el eje de `Clase.minutos`. */
+function relojMinutos(instante) {
+    const d = new Date(instante);
+    return d.getHours() * 60 + d.getMinutes();
+}
 function pintarHoy() {
-    const hoy = hoyLocal(reloj.ahora());
-    const r = resumenHoy(clases, hoy);
+    const ahora = reloj.ahora();
+    const hoy = hoyLocal(ahora);
+    // Minutos locales del reloj: el mismo eje que Clase.minutos, para el
+    // «cuánto falta» de la próxima clase (punto 1 de claridad).
+    const ahoraMinutos = relojMinutos(ahora);
+    const r = resumenHoy(clases, hoy, ahoraMinutos);
     const fechaEl = $('.hero-fecha');
     const fraseEl = $('.hero-frase');
     if (fechaEl)
         fechaEl.textContent = etiquetaDia(hoy).replace(/^./, (m) => m.toUpperCase());
     if (fraseEl)
         fraseEl.textContent = r.frase;
-    pintarHeroV6(r);
+    pintarHeroV6(r, ahoraMinutos);
     const [dadas, total] = r.anillo;
     const circ = 2 * Math.PI * 38; // 238.76
     const anilloValor = $('.anillo-valor');
@@ -257,7 +272,7 @@ function pintarHoy() {
     const grupos = $('.hero-grupos');
     if (grupos) {
         if (r.clases.length === 0) {
-            grupos.innerHTML = '<p class="grupo-vacio">Sin clases grupales hoy</p>';
+            grupos.innerHTML = vacioHtml(VACIO_HOY);
         }
         else {
             grupos.innerHTML = r.clases
@@ -624,7 +639,7 @@ function pintarLinea(fecha) {
     const delDia = clasesDelDia(clases, dia);
     if (delDia.length === 0) {
         cont.innerHTML = `<li class="linea-dia"><p class="linea-fecha">${esc(etiquetaDia(dia))}</p>
-      <p class="linea-vacia">Sin clases ese día</p></li>`;
+      ${vacioHtml(vacioClases({ esHoy: dia === hoyLocal(reloj.ahora()) }))}</li>`;
         return;
     }
     cont.innerHTML = `<li class="linea-dia">
@@ -2764,10 +2779,18 @@ function pintarCobros() {
     };
     for (const [selector, valor] of Object.entries(kpis))
         $(`${selector} .kpi-valor`).textContent = valor;
-    $('#v-cobros .conteo').textContent = etiquetaMes(`${r.periodo}-01`).replace(/^./, (letra) => letra.toUpperCase());
+    // Período (mes) que se está mirando: explícito en dos lugares (punto 2).
+    const mesCobros = etiquetaMes(`${r.periodo}-01`);
+    $('#v-cobros .conteo').textContent = mesCobros.replace(/^./, (letra) => letra.toUpperCase());
+    const detalleMes = $('#v-cobros .conteo-detalles');
+    if (detalleMes)
+        detalleMes.textContent = `Mirando ${mesCobros} · ${r.filas.length} ${r.filas.length === 1 ? 'fila' : 'filas'}`;
+    const periodoHero = $('#v-cobros .cobros-hero-periodo');
+    if (periodoHero)
+        periodoHero.textContent = mesCobros;
     const rotuloCobrado = $('#v-cobros .cobros-hero-rotulo');
     if (rotuloCobrado)
-        rotuloCobrado.textContent = `Cobrado en ${etiquetaMes(`${r.periodo}-01`).replace(/\s+\d{4}$/, '').toLowerCase()}`;
+        rotuloCobrado.textContent = `Cobrado en ${mesCobros.replace(/\s+\d{4}$/, '').toLowerCase()}`;
     const n = r.vencenHoy.length;
     // Estado vacío = información neutra, no alerta ámbar (sin vencimientos no hay nada que alertar).
     $('#v-hoy .aviso').classList.toggle('vacio', n === 0);
@@ -3852,6 +3875,16 @@ $$('a.link-suave[href="#v-mes"]').forEach((a) => {
     a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); irA('v-mes', false, true); });
 });
 $('.fab')?.addEventListener('click', () => abrirAgendar());
+/* Acción del vacío de Hoy: lleva a Clases y abre el alta con el día de hoy.
+   El contenedor es fijo (solo cambia su innerHTML), así que la delegación se
+   ata una sola vez y sobrevive a cada repintado del día. */
+$('.hero-grupos')?.addEventListener('click', (e) => {
+    const accion = e.target.closest('[data-vacio-accion]')?.dataset.vacioAccion;
+    if (accion !== 'ir-agendar')
+        return;
+    irA('v-semana');
+    abrirAgendar(hoyLocal(reloj.ahora()));
+});
 window.addEventListener('storage', (e) => { if (e.key === CLAVE_ESTADO) {
     pintarCobros();
     pintarAlumnos();
@@ -3912,7 +3945,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pageshow', (e) => alVolver(e));
 // El cron local avanza solo mientras la app está abierta (plan §2.1).
 setInterval(() => {
-    const hoy = hoyLocal(reloj.ahora());
+    const ahora = reloj.ahora();
+    const hoy = hoyLocal(ahora);
     if (hoy !== diaCobros) {
         diaCobros = hoy;
         lunesCobros = null;
@@ -3922,6 +3956,9 @@ setInterval(() => {
         pintarCobros();
         pintarAlumnos();
     }
+    // El «cuánto falta» del hero se recalcula con el reloj: sin esto, el texto
+    // queda congelado en el que tenía al abrir la app.
+    pintarHoy();
     reconciliarAlVolver();
 }, 30000);
 /* ------------------------- configuración: prefijo de móvil (punto 9) ------- */

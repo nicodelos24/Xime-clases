@@ -142,6 +142,9 @@ html[data-tema] .hero {
   margin-top: var(--e-2); overflow-wrap: anywhere;
 }
 .hero-meta:not(:empty) { color: var(--c-hero-texto-2); font-size: var(--t-cuerpo-s); margin-top: 6px; font-variant-numeric: tabular-nums; }
+/* Párrafo propio del «cuánto falta» (punto 1 de claridad): queda reservado
+   para un texto propio, hoy vacío, sin duplicar lo que ya dice la meta. */
+.hero-falta:not(:empty) { color: var(--c-hero-texto-2); font-size: var(--t-cuerpo-s); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .hero-progreso:not(:empty) { color: var(--c-hero-texto-2); font: var(--w-semi) var(--t-pie)/1.2 var(--ff-texto); margin-top: var(--e-2); }
 .hero-cuerpo.cambia { animation: v6-hero-cambiar var(--m-lento) var(--curva-salida) both; }
 @keyframes v6-hero-cambiar { from { opacity: 0; transform: translateX(calc(var(--m-distancia) * 2)); } }
@@ -188,10 +191,10 @@ html[data-tema] .hoy-clases .grupo {
 html[data-tema] .hoy-clases .grupo:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); background: var(--c-superficie); }
 .hoy-clases .grupo-hora { font: var(--w-extra) var(--t-titulo-s)/1 var(--ff-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; min-width: 3.2em; }
 .hoy-clases .grupo-nombre { font-weight: var(--w-semi); font-size: var(--t-cuerpo-s); opacity: 1; color: var(--c-texto); }
-.hoy-clases .grupo-vacio {
-  padding: var(--e-4); border-radius: var(--r-l); background: var(--c-superficie); box-shadow: var(--sh-reposo);
-  color: var(--c-texto-2); font-size: var(--t-cuerpo-s); text-align: center; border: 0;
-}
+/* Hoy y Clases usan el MISMO vacío que Alumnos y Cobros (.vacio): acá solo se
+   ajusta cómo se apoya en cada contenedor, nunca el aspecto de la tarjeta. */
+.hoy-clases .vacio { margin-top: var(--e-1); }
+.linea-dia > .vacio { margin-top: var(--e-2); }
 
 /* Chips de estado de clase: un solo valor por token (claro/oscuro). */
 html[data-tema] .chip { height: auto; min-height: 32px; padding: 0 12px; gap: 6px; border-radius: var(--r-pildora); font: var(--w-semi) var(--t-pie)/1 var(--ff-texto); }
@@ -239,6 +242,9 @@ html[data-tema] .kpi:hover { transform: translateY(var(--m-elevar)); box-shadow:
 .kpis { gap: var(--e-2); margin-top: var(--e-3); }
 .kpi-valor { font: var(--w-extra) var(--t-titulo-s)/1.1 var(--ff-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 html[data-tema] .kpi-titulo { color: var(--c-texto-2); font: var(--w-semi) var(--t-micro)/1.25 var(--ff-texto); margin-top: 4px; }
+/* Qué entra y qué no en «Por cobrar» (punto 3 de claridad): aclaración
+   chiquita bajo el título del KPI, nunca más grande que el título. */
+html[data-tema] .kpi-nota { color: var(--c-texto-3); font: var(--w-normal) var(--t-micro)/1.3 var(--ff-texto); margin-top: 2px; }
 html[data-tema] .kpi-cobrado .kpi-ico { background: var(--c-aldia-fondo); color: var(--c-aldia-texto); }
 html[data-tema] .kpi-por .kpi-ico { background: var(--c-marca-suave); color: var(--c-marca-fuerte); }
 html[data-tema] .kpi-vencen .kpi-ico { background: var(--c-porvencer-fondo); color: var(--c-porvencer-texto); }
@@ -305,7 +311,7 @@ html[data-tema] .clase .clase-hora span { color: var(--c-texto-2); }
 html[data-tema] .linea-fecha { color: var(--c-marca-fuerte); font: var(--w-negrita) var(--t-micro)/1.2 var(--ff-texto); letter-spacing: var(--tr-rotulo); }
 .linea-dia::before { background: linear-gradient(var(--c-marca-suave-hover), transparent); }
 .linea-dia::after { background: var(--c-marca); box-shadow: 0 0 0 3px var(--c-marca-suave); }
-html[data-tema] .linea-vacia, html[data-tema] .dia-vacio, html[data-tema] .cobro-dia-vacio {
+html[data-tema] .dia-vacio, html[data-tema] .cobro-dia-vacio {
   border: 1px dashed var(--c-borde); background: var(--c-superficie); color: var(--c-texto-2); box-shadow: none; border-radius: var(--r-l);
 }
 
@@ -361,7 +367,11 @@ html[data-tema] .mes-leyenda .ley-canc { width: 11px; height: 3px; border-radius
   position: absolute; top: var(--e-5); right: var(--e-5); display: grid; place-items: center;
   width: 44px; height: 44px; border-radius: 14px; background: var(--c-aldia-fondo); color: var(--c-aldia-texto);
 }
+/* Período (mes) que se está mirando, explícito (punto 2 de claridad). */
+.cobros-hero-periodo { font: var(--w-semi) var(--t-pie)/1.2 var(--ff-texto); color: var(--c-marca-fuerte); margin-top: 2px; }
 .cobros-hero-rotulo { font: var(--w-semi) var(--t-pie)/1.2 var(--ff-texto); color: var(--c-texto-2); }
+/* Detalle del período junto al chip de Cobros (punto 2 de claridad). */
+.conteo-detalles { color: var(--c-texto-2); font-size: var(--t-pie); }
 .cobros-cifra {
   margin-top: var(--e-2); font: var(--w-extra) var(--t-cifra)/1 var(--ff-display); letter-spacing: var(--tr-display);
   font-variant-numeric: tabular-nums; color: var(--c-texto);
@@ -409,11 +419,14 @@ html[data-tema] .tira-filtros { --fondo-tira: var(--c-fondo); }
 /* Tarjeta de cobro */
 html[data-tema] #lista-cobros > li.cobro-item {
   display: block; padding: 0; border: 0; border-radius: var(--r-l); background: var(--c-superficie); box-shadow: var(--sh-reposo);
+  /* Ancho del contenedor: la tarjeta no puede medir más que la lista (a 320
+     el botón interior tenía ancho propio y empujaba el scroll horizontal). */
+  min-width: 0; max-width: 100%; box-sizing: border-box;
   transition: transform var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
 }
 html[data-tema] #lista-cobros > li.cobro-item:hover { transform: translateY(var(--m-elevar)); box-shadow: var(--sh-elevada); }
 html[data-tema] #lista-cobros > li.cobro-item.pagado { background: color-mix(in srgb, var(--c-superficie) 70%, transparent); box-shadow: none; }
-.cobro-item .cobro-fila { padding: var(--e-3) var(--e-4); min-height: 64px; border-radius: var(--r-l); }
+.cobro-item .cobro-fila { padding: var(--e-3) var(--e-4); min-height: 64px; border-radius: var(--r-l); min-width: 0; width: 100%; box-sizing: border-box; }
 .cobro-item .cobro-fila .avatar { width: 40px; height: 40px; border-radius: 14px; }
 .cobro-item .al-nombre { font: var(--w-semi) var(--t-cuerpo)/1.2 var(--ff-texto); }
 html[data-tema] .cobro-item .cobro-meta { color: var(--c-texto-2); font-size: var(--t-micro); }

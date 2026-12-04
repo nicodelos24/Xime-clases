@@ -1,7 +1,52 @@
-import { lunesDe, sumarDias } from './fechas.js?v=202612032027';
+import { lunesDe, sumarDias } from './fechas.js?v=202612040419';
 const plural = (n, uno, muchos) => (n === 1 ? uno : muchos);
-/** Resumen de un día concreto (ya reconciliado). */
-export function resumenHoy(clases, fecha) {
+/** "15:00" a partir de los minutos locales del día (0 = medianoche). */
+function horaDeMinutos(minutos) {
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+/**
+ * Cuánto falta para una clase, en lenguaje de todos los días.
+ * `ahora` son los minutos locales del reloj (0 = medianoche), el mismo eje
+ * que `Clase.minutos`, así no depende de husos: si la clase está en curso
+ * (entre su inicio y su fin) dice «ahora».
+ */
+export function faltaParaClase(clase, ahora) {
+    const inicio = clase.minutos;
+    const fin = inicio + Math.max(1, clase.duracionMin);
+    if (ahora >= inicio && ahora < fin)
+        return 'ahora';
+    const diff = inicio - ahora;
+    if (diff <= 0)
+        return 'ya pasó';
+    if (diff < 60)
+        return `en ${diff} min`;
+    if (diff < 60 * 24) {
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        return m === 0 ? `en ${h} h` : `en ${h} h ${m} min`;
+    }
+    const dias = Math.round(diff / (60 * 24));
+    return `en ${plural(dias, 'día', 'días')}`;
+}
+/**
+ * La próxima clase "por dar" del día, con su hora y cuánto falta.
+ * La que ya terminó sigue "por dar" (el chip la lista igual): si terminó, la
+ * próxima es la siguiente. Así el hero nunca promete una clase que ya pasó.
+ */
+export function proximaClaseDe(programadas, ahora) {
+    const siguiente = programadas.find((c) => ahora < c.minutos + Math.max(1, c.duracionMin))
+        ?? programadas[programadas.length - 1];
+    if (!siguiente)
+        return undefined;
+    return { clase: siguiente, hora: horaDeMinutos(siguiente.minutos), falta: faltaParaClase(siguiente, ahora) };
+}
+/** Resumen de un día concreto (ya reconciliado).
+ *
+ * `ahoraMinutos` es opcional: si se pasa, el resumen calcula también la
+ * próxima clase con su hora y cuánto falta (el hero de Hoy lo muestra). */
+export function resumenHoy(clases, fecha, ahoraMinutos) {
     const delDia = clases
         .filter((c) => c.fecha === fecha)
         .sort((a, b) => a.minutos - b.minutos);
@@ -10,6 +55,11 @@ export function resumenHoy(clases, fecha) {
     const canceladas = delDia.filter((c) => c.estado === 'cancelada');
     const activas = delDia.filter((c) => c.estado !== 'cancelada');
     const porDar = programadas.length;
+    // La próxima es la primera "por dar" cuya franja no terminó (delDia ya está
+    // ordenado por hora); con reloj, trae hora y cuánto falta.
+    const proxima = ahoraMinutos !== undefined
+        ? proximaClaseDe(programadas, ahoraMinutos)
+        : undefined;
     return {
         fecha,
         clases: delDia,
@@ -20,6 +70,7 @@ export function resumenHoy(clases, fecha) {
         frase: porDar === 0
             ? 'Sin clases por dar'
             : `${porDar} ${plural(porDar, 'clase grupal', 'clases grupales')} por dar`,
+        ...(proxima ? { proxima } : {}),
         algunaClasePasada: dadas.length > 0 || delDia.some((c) => c.estado === 'dada'),
     };
 }

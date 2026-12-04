@@ -35,9 +35,9 @@
     });
   })();
 </script>
-<link rel="stylesheet" href="tokens.css?v=202612032027">
-<link rel="stylesheet" href="propuesta.css?v=202612032027">
-<link rel="stylesheet" href="v6.css?v=202612032027">
+<link rel="stylesheet" href="tokens.css?v=202612040419">
+<link rel="stylesheet" href="propuesta.css?v=202612040419">
+<link rel="stylesheet" href="v6.css?v=202612040419">
 </head>
 <body>
 <p class="marca">XIME CLASES</p>
@@ -97,6 +97,8 @@
         <div class="hero-cuerpo">
           <h2 class="hero-titulo" id="hero-titulo" tabindex="-1">Cargando tus clases…</h2>
           <p class="hero-meta"></p>
+          <!-- A qué hora es la próxima clase y cuánto falta (punto 1 de claridad). -->
+          <p class="hero-falta"></p>
           <p class="hero-progreso"></p>
         </div>
         <div class="hero-acciones"></div>
@@ -133,7 +135,9 @@
         <article class="kpi kpi-por">
           <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-reloj"/></svg></span>
           <p class="kpi-valor">—</p>
-          <p class="kpi-titulo">Mensualidades pendientes</p>
+          <p class="kpi-titulo">Por cobrar</p>
+          <!-- Qué entra y qué no: deuda cobrable hoy (vencida o que vence hoy). -->
+          <p class="kpi-nota">Vencida o vence hoy</p>
           <span class="kpi-punto" aria-hidden="true"><i></i></span>
         </article>
         <article class="kpi kpi-vencen">
@@ -210,7 +214,9 @@
       <div class="agenda-titulo">
         <h2>Cobros</h2>
         <div class="cobros-contexto">
-          <span class="conteo"></span>
+          <!-- Período (mes) que se está mirando, explícito (punto 2). -->
+          <span class="conteo" aria-live="polite"></span>
+          <span class="conteo-detalles" aria-live="polite"></span>
           <button type="button" class="link-suave" id="abrir-historial" aria-haspopup="dialog">
             <svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-reloj"/></svg>Historial
           </button>
@@ -221,11 +227,15 @@
       <section class="cobros-hero" aria-labelledby="cobros-hero-rotulo">
         <span class="cobros-hero-ico" aria-hidden="true"><svg class="ico" width="22" height="22"><use href="#i-cobros"/></svg></span>
         <p class="cobros-hero-rotulo" id="cobros-hero-rotulo">Cobrado este mes</p>
+        <!-- Mes completo que se está mirando, junto a la cifra (punto 2). -->
+        <p class="cobros-hero-periodo"></p>
         <div class="kpi-cobrado"><p class="cobros-cifra kpi-valor">—</p></div>
         <p class="cobros-hero-pie">
           <span class="kpi-vencen"><b class="kpi-valor">—</b> vencen hoy</span>
           <span class="cobros-hero-deben"></span>
         </p>
+        <!-- Qué entra y qué no en «Por cobrar» (punto 3). -->
+        <p class="cobros-hero-nota">Por cobrar = deuda vencida o que vence hoy. No entra lo que vence después.</p>
       </section>
       <div class="cobros-modos" role="group" aria-label="Vista de cobros">
         <button class="cobros-modo activo" data-modo="lista" type="button" aria-pressed="true">Lista</button>
@@ -312,7 +322,7 @@
     });
   })();
 </script>
-<script src="icons.js?v=202612032027"></script>
-<script type="module" src="propuesta.js?v=202612032027" onerror="__ximeFalloArranque()"></script>
+<script src="icons.js?v=202612040419"></script>
+<script type="module" src="propuesta.js?v=202612040419" onerror="__ximeFalloArranque()"></script>
 </body>
 </html>

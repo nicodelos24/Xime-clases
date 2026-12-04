@@ -1,5 +1,5 @@
-import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612032027';
-import { precio } from './tarifas.js?v=202612032027';
+import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612040419';
+import { precio } from './tarifas.js?v=202612040419';
 function textoNoVacio(valor) {
     return typeof valor === 'string' && valor.trim().length > 0;
 }
@@ -243,7 +243,13 @@ export function resumenCobros(alumnos, pagos, hoy, diasAviso = 7) {
     return {
         periodo, filas, vencenHoy,
         avisos: pendientes.filter((f) => f.dias >= 0 && f.dias <= diasAviso),
-        porCobrar: pendientes.reduce((total, f) => total + f.alumno.montoUYU, 0),
+        // «Por cobrar» = deuda cobrable HOY: vencida (dias < 0), del período en
+        // curso (periodo === hoy.slice(0, 7)) o que vence hoy (dias === 0). Lo que
+        // vence en un mes futuro todavía no es cobrable: la lista entera (filas)
+        // sigue mostrando el mes completo, que es otra cosa.
+        porCobrar: pendientes
+            .filter((f) => f.dias <= 0 || f.periodo === hoy.slice(0, 7))
+            .reduce((total, f) => total + f.alumno.montoUYU, 0),
         cobradoHoy: activos.filter((p) => p.fecha === hoy).reduce((total, p) => total + p.montoUYU, 0),
         cobradoMes: activos.filter((p) => p.fecha.startsWith(`${periodo}-`)).reduce((total, p) => total + p.montoUYU, 0),
     };
