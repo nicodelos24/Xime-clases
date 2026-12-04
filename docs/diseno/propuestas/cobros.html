@@ -283,12 +283,9 @@ html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
 .section-label{font:var(--w-negrita) var(--t-micro)/1.2 var(--ff-texto);letter-spacing:var(--tr-rotulo);text-transform:uppercase;color:var(--c-texto-2)}
 .period-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap;margin:0 4px 6px}
 .cutoff{font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2)}
-.periods,.modes{display:grid;background:var(--c-superficie-hundida);padding:4px;gap:4px;border-radius:var(--r-m)}
-.periods{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--e-3)}
-.periods button,.modes button{min-width:0;border:0;background:none;color:var(--c-texto-2);border-radius:var(--r-s)}
-.periods button{display:grid;align-content:center;gap:3px;text-align:left;min-height:52px;padding:5px var(--e-3);font:var(--w-negrita) var(--t-pie)/1.12 var(--ff-texto)}
-.periods small{font:var(--w-medio) var(--t-micro)/1.1 var(--ff-texto);color:var(--c-texto-2)}
-.periods [aria-pressed="true"],.modes [aria-pressed="true"]{color:var(--c-marca-fuerte);background:var(--c-superficie);box-shadow:var(--sh-reposo)}
+.modes{display:grid;background:var(--c-superficie-hundida);padding:4px;gap:4px;border-radius:var(--r-m)}
+.modes button{min-width:0;border:0;background:none;color:var(--c-texto-2);border-radius:var(--r-s)}
+.modes [aria-pressed="true"]{color:var(--c-marca-fuerte);background:var(--c-superficie);box-shadow:var(--sh-reposo)}
 .totals{background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-l);box-shadow:var(--sh-reposo);padding:var(--e-4)}
 .totals-head{display:flex;justify-content:space-between;align-items:start;gap:var(--e-2)}
 .totals-title{font:var(--w-negrita) var(--t-cuerpo-s)/1.2 var(--ff-texto);color:var(--c-texto-2)}
@@ -330,6 +327,7 @@ html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
 .calendar-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:var(--e-2);text-align:center;margin-bottom:var(--e-2)}
 .calendar-top h2{font:var(--w-extra) var(--t-titulo-s)/1.24 var(--ff-display);letter-spacing:var(--tr-display)}
 .arrow{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--r-s);background:var(--c-superficie-hundida);color:var(--c-texto)}
+.arrow[aria-disabled="true"]{opacity:.5;cursor:default}
 .previous .ico{transform:rotate(180deg)}
 .calendar-grid{border:1px solid var(--c-borde);border-radius:var(--r-m);background:var(--c-superficie);padding:4px}
 .date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -380,15 +378,11 @@ dialog::backdrop{background:var(--c-velo)}
 <header class="top"><div><p class="brand"><svg class="ico" aria-hidden="true"><use href="#i-marca"/></svg>Xime Clases</p><h1>Cobros</h1></div><button class="round" id="tema" type="button" aria-label="Modo oscuro" aria-pressed="false"><svg class="ico moon" aria-hidden="true"><use href="#i-luna"/></svg><svg class="ico sun" aria-hidden="true"><use href="#i-sol"/></svg></button></header>
 <main>
 <section aria-labelledby="periodo-titulo">
-<div class="period-head"><h2 class="section-label" id="periodo-titulo">Período de la cuota</h2><p class="cutoff">Al <time datetime="2026-12-04">4 dic 2026</time></p></div>
-<div class="periods" role="group" aria-labelledby="periodo-titulo">
- <button type="button" data-period="2026-11" aria-pressed="true">Noviembre 2026<small>Mes anterior</small></button>
- <button type="button" data-period="2026-12" aria-pressed="false">Diciembre 2026<small>Mes actual</small></button>
-</div>
+<div class="period-head"><h2 class="section-label" id="periodo-titulo" aria-live="polite">Cuota · Noviembre 2026</h2><p class="cutoff">Al <time datetime="2026-12-04">4 dic 2026</time></p></div>
 <section class="totals" aria-labelledby="saldo-titulo" aria-describedby="alcance">
  <div class="totals-head"><h2 class="totals-title" id="saldo-titulo">Por cobrar</h2><span class="currency" aria-label="Pesos uruguayos"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>UYU</span></div>
  <p class="amount" id="por-cobrar">$ 3.400</p>
- <p class="scope" id="alcance">Solo cuotas del mes elegido que ya vencieron o vencen hoy.</p>
+ <p class="scope" id="alcance">Del período indicado arriba, solo las cuotas vencidas o que vencen hoy.</p>
  <dl class="breakdown"><div><dt>Vencido</dt><dd id="vencido"></dd></div><div><dt>Vence hoy</dt><dd id="hoy"></dd></div><div class="received"><dt>Cobrado del período</dt><dd id="cobrado"></dd></div></dl>
 </section>
 <p class="later-note" id="proximos"></p>
@@ -438,6 +432,7 @@ const long=s=>{const d=date(s);return `${d.getUTCDate()} de ${months[d.getUTCMon
 const monday=s=>offset(s,-((date(s).getUTCDay()+6)%7));
 const weekDay=['lun','mar','mié','jue','vie','sáb','dom'];
 const firstDue={'2026-11':'2026-12-04','2026-12':'2027-01-04'};
+const demoPeriods=Object.keys(firstDue);
 const rows=[
  ['n1','Camila Prado','2026-11','2026-12-02',1600,null],
  ['n2','Lucía Torres','2026-11','2026-12-04',1800,null],
@@ -456,6 +451,7 @@ const records=()=>rows.filter(r=>r.period===period);
 const badge=s=>`<span class="state" data-state="${s}">${icon(statuses[s][1])}${statuses[s][0]}</span>`;
 const plus=rs=>rs.reduce((a,r)=>a+r.amount,0);
 function renderTotals(){
+ $('periodo-titulo').textContent=`Cuota · ${monthName(period)}`;
  const group=records(),sum=s=>plus(group.filter(r=>state(r)===s));
  const late=sum('late'), due=sum('today'),future=sum('future');
  $('por-cobrar').textContent=money(late+due);$('vencido').textContent=money(late);$('hoy').textContent=money(due);$('cobrado').textContent=money(sum('paid'));
@@ -481,6 +477,8 @@ function renderCalendar(refocus=false){
  $('cal-titulo').textContent=mode==='week'?`${short(first)} – ${short(offset(first,6))} ${date(offset(first,6)).getUTCFullYear()}`:monthName(first);
  $('prev').setAttribute('aria-label',mode==='week'?'Semana anterior de vencimientos':'Mes anterior de vencimientos');
  $('next').setAttribute('aria-label',mode==='week'?'Semana siguiente de vencimientos':'Mes siguiente de vencimientos');
+ $('prev').setAttribute('aria-disabled',String(mode==='month'&&period===demoPeriods[0]));
+ $('next').setAttribute('aria-disabled',String(mode==='month'&&period===demoPeriods.at(-1)));
  $('dow').innerHTML=weekDay.map(x=>`<span class="dow">${capitalize(x)}</span>`).join('');
  $('fechas').innerHTML='<span aria-hidden="true"></span>'.repeat(blanks)+Array.from({length:count},(_,i)=>{
    const day=offset(first,i);const due=relevant.filter(r=>r.due===day).sort((a,b)=>rank[state(a)]-rank[state(b)]);const s=due[0]?state(due[0]):null;
@@ -490,12 +488,12 @@ function renderCalendar(refocus=false){
  if(refocus)document.querySelector(`[data-day="${chosen}"]`)?.focus({preventScroll:true});
 }
 function render(){renderTotals();renderCalendar();renderList()}
-for(const b of all('[data-period]'))b.addEventListener('click',()=>{if(period===b.dataset.period)return;period=b.dataset.period;chosen=firstDue[period];recent=null;$('confirmacion').replaceChildren();all('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
-for(const b of all('[data-mode]'))b.addEventListener('click',()=>{mode=b.dataset.mode;all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCalendar();renderList()});
+for(const b of all('[data-mode]'))b.addEventListener('click',()=>{mode=b.dataset.mode;if(mode==='month'&&fullMonthSpan(chosen)[0]!==fullMonthSpan(firstDue[period])[0])chosen=firstDue[period];all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCalendar();renderList()});
 function move(delta){
- if(mode==='week')chosen=offset(chosen,delta*7);
- else{const d=date(chosen);chosen=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+delta,1)))}
- renderCalendar();renderList();
+ if(mode==='week'){chosen=offset(chosen,delta*7);renderCalendar();renderList();return;}
+ const target=demoPeriods[demoPeriods.indexOf(period)+delta];
+ if(!target)return;
+ period=target;chosen=firstDue[period];recent=null;$('confirmacion').replaceChildren();render();
 }
 $('prev').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));
 $('fechas').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){chosen=b.dataset.day;renderCalendar(true);renderList()}});

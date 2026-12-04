@@ -2744,7 +2744,13 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
   .leyenda-estados { gap: var(--e-1) var(--e-3); }
 }
 </style>
-<style>/* Solo los retoques sometidos a revisión. Ningún efecto publicado se redefine. */
+<style>/* Proporción y lectura del anillo v4 sobre la iluminación y el movimiento v6. */
+#v-hoy .hero .hero-anillo { width: clamp(100px, 33vw, 136px); height: clamp(100px, 33vw, 136px); }
+#v-hoy .hero-anillo :is(.anillo-fondo, .anillo-valor, .anillo-brillo) { stroke-width: 10; }
+#v-hoy .hero-anillo .anillo-valor { stroke: var(--c-hero-texto); }
+#v-hoy .hero-anillo .anillo-texto { display: grid; justify-items: center; gap: 2px; color: var(--c-hero-texto); }
+#v-hoy .hero-anillo .anillo-texto strong { font: var(--w-extra) clamp(1.5rem, 8vw, 2.125rem)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
+#v-hoy .hero-anillo .anillo-texto span { color: inherit; font: var(--w-semi) var(--t-pie)/1.1 var(--ff-texto); }
 .mock-deshacer { border: 0; background: none; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
 .mock-aclaracion { text-align: center; margin: var(--e-4) 0 0; color: var(--c-texto-2); font-size: var(--t-micro); }
 #v-hoy .hero-meta strong { font-weight: var(--w-negrita); }
@@ -2779,8 +2785,7 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
     </div>
   </header>
 <main class="vistas"><section id="v-hoy" class="vista activa">
-      <!-- Hero v6 (01-dic): la PRÓXIMA clase en grande con una sola acción.
-           El progreso del día queda como dato chico (anillo) arriba a la derecha. -->
+      <!-- El progreso vuelve a ser el foco. Se conservan el hero v6 y sus efectos. -->
       <article class="hero" aria-busy="false" aria-labelledby="hero-titulo">
         <div class="hero-topo" aria-hidden="true"></div>
         <span class="hero-burbuja hero-burbuja-1" aria-hidden="true"></span>
@@ -2790,13 +2795,13 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
             <p class="hero-fecha"></p>
             <p class="hero-orden"></p>
           </div>
-          <div class="hero-anillo">
+          <div class="hero-anillo" role="img" aria-label="Progreso de las clases de hoy">
             <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
               <circle class="anillo-fondo" cx="46" cy="46" r="38"/>
               <circle class="anillo-valor" cx="46" cy="46" r="38"/>
               <circle class="anillo-brillo" cx="46" cy="46" r="38"/>
             </svg>
-            <div class="anillo-texto"></div>
+            <div class="anillo-texto" aria-hidden="true"></div>
           </div>
         </div>
         <div class="hero-cuerpo">
@@ -2970,7 +2975,8 @@ function paintRing(done,total){
   if(!first){flash.style.strokeDasharray=String(arc);flash.style.strokeDashoffset=String(off);play(flash,[{opacity:0},{opacity:.85,offset:.45},{opacity:0}],{duration:700,easing:ease,fill:'both'});}
  }
  previous=off;first=false;
- const n=$('.anillo-texto'), value=`<strong>${done}</strong><span>/ ${total}</span>`;
+ $('.hero-anillo').setAttribute('aria-label',`${done} de ${total} clases dadas`);
+ const n=$('.anillo-texto'), value=`<strong>${done}/${total}</strong><span>dadas</span>`;
  if(n.innerHTML!==value){n.innerHTML=value;n.classList.remove('cambia');void n.offsetWidth;n.classList.add('cambia');}
 }
 function hoy(){
