@@ -295,9 +295,9 @@ html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
 .scope{color:var(--c-texto-2);font:var(--w-medio) var(--t-pie)/1.3 var(--ff-texto)}
 .breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:var(--e-3);border-top:1px solid var(--c-borde);padding-top:var(--e-3)}
 .breakdown div:first-child,.breakdown div:nth-child(2){border-right:1px solid var(--c-borde);padding-right:4px}
-.breakdown dt{min-block-size:2.4em;font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2)}
+.breakdown dt{min-block-size:2.4em;font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--si)}
 .breakdown dd{font:var(--w-extra) var(--t-cuerpo)/1.2 var(--ff-display);margin-top:var(--e-1);white-space:nowrap;letter-spacing:var(--tr-display);font-variant-numeric:tabular-nums}
-.breakdown .received dd{color:var(--c-aldia-texto)}
+.breakdown dd{color:var(--si)}
 .later-note{color:var(--c-texto-2);font-size:var(--t-micro);margin:var(--e-2) 4px 0}
 .modes{grid-template-columns:repeat(3,minmax(0,1fr));margin:var(--e-4) 0 var(--e-3)}
 .modes button{min-height:44px;font:var(--w-negrita) var(--t-pie)/1 var(--ff-texto)}
@@ -309,20 +309,23 @@ html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
 .ledger{display:grid;gap:var(--e-2);list-style:none;padding:0}
 .charge{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px var(--e-2);align-items:center;text-align:left;padding:10px var(--e-3);min-height:72px;background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-m);box-shadow:var(--sh-reposo)}
 .charge:hover{border-color:var(--c-borde-control)}
+.charge[data-state]{background:color-mix(in srgb,var(--sf) 52%,var(--c-superficie));border-inline-start:3px solid var(--sp)}
 .charge[data-state="paid"]{box-shadow:none}
 .person{font:var(--w-negrita) var(--t-cuerpo-s)/1.2 var(--ff-texto);overflow-wrap:anywhere}
 .line-money{font:var(--w-extra) var(--t-titulo-s)/1 var(--ff-display);font-variant-numeric:tabular-nums;letter-spacing:var(--tr-display);white-space:nowrap;justify-self:end}
 .line-date{font:var(--w-medio) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2);overflow-wrap:anywhere}
 .state{display:inline-flex;align-items:center;gap:4px;justify-self:end;white-space:nowrap;border-radius:var(--r-pildora);padding:4px var(--e-2);font:var(--w-negrita) var(--t-micro)/1.1 var(--ff-texto);background:var(--sf);color:var(--si)}
 .state .ico{width:13px;height:13px}
-[data-state="late"]{--sf:var(--c-vencida-fondo);--si:var(--c-vencida-texto)}
-[data-state="today"]{--sf:var(--c-porvencer-fondo);--si:var(--c-porvencer-texto)}
-[data-state="paid"]{--sf:var(--c-aldia-fondo);--si:var(--c-aldia-texto)}
-[data-state="future"]{--sf:var(--c-sininiciar-fondo);--si:var(--c-sininiciar-texto)}
+.state::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--sp)}
+[data-state="late"]{--sf:#FBE4DC;--si:#873725;--sp:#B64931}
+html[data-tema="oscuro"] [data-state="late"]{--sf:#432820;--si:#FFB9A6;--sp:#F68B72}
+[data-state="today"]{--sf:var(--c-porvencer-fondo);--si:var(--c-porvencer-texto);--sp:var(--si)}
+[data-state="paid"]{--sf:var(--c-aldia-fondo);--si:var(--c-aldia-texto);--sp:var(--si)}
+[data-state="future"]{--sf:var(--c-porclase-fondo);--si:var(--c-porclase-texto);--sp:var(--si)}
 .confirm{display:flex;align-items:flex-start;gap:var(--e-2);margin-bottom:var(--e-3);padding:var(--e-3);background:var(--c-aldia-fondo);color:var(--c-aldia-texto);border-radius:var(--r-m);font:var(--w-semi) var(--t-pie)/1.35 var(--ff-texto)}
 .confirm:empty{display:none}.confirm .ico{margin-top:1px}
 .charge.recent{animation:mark var(--m-lento) var(--curva-salida) both}
-@keyframes mark{from{background:var(--c-aldia-fondo)}to{background:var(--c-superficie)}}
+@keyframes mark{from{background:var(--c-aldia-fondo)}to{background:color-mix(in srgb,var(--sf) 52%,var(--c-superficie))}}
 .calendar{margin-bottom:var(--e-4)}
 .calendar-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:var(--e-2);text-align:center;margin-bottom:var(--e-2)}
 .calendar-top h2{font:var(--w-extra) var(--t-titulo-s)/1.24 var(--ff-display);letter-spacing:var(--tr-display)}
@@ -383,7 +386,7 @@ dialog::backdrop{background:var(--c-velo)}
  <div class="totals-head"><h2 class="totals-title" id="saldo-titulo">Por cobrar</h2><span class="currency" aria-label="Pesos uruguayos"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>UYU</span></div>
  <p class="amount" id="por-cobrar">$ 3.400</p>
  <p class="scope" id="alcance">Del período indicado arriba, solo las cuotas vencidas o que vencen hoy.</p>
- <dl class="breakdown"><div><dt>Vencido</dt><dd id="vencido"></dd></div><div><dt>Vence hoy</dt><dd id="hoy"></dd></div><div class="received"><dt>Cobrado del período</dt><dd id="cobrado"></dd></div></dl>
+ <dl class="breakdown"><div data-state="late"><dt>Vencido</dt><dd id="vencido"></dd></div><div data-state="today"><dt>Vence hoy</dt><dd id="hoy"></dd></div><div class="received" data-state="paid"><dt>Cobrado del período</dt><dd id="cobrado"></dd></div></dl>
 </section>
 <p class="later-note" id="proximos"></p>
 </section>

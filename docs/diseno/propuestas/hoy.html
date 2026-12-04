@@ -2745,7 +2745,11 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 }
 </style>
 <style>/* Proporción y lectura del anillo v4 sobre la iluminación y el movimiento v6. */
-#v-hoy .hero .hero-anillo { width: clamp(100px, 33vw, 136px); height: clamp(100px, 33vw, 136px); }
+#v-hoy .hero-arriba { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--e-3); }
+#v-hoy .hero-estado-dia { margin-top: var(--e-1); font: var(--w-negrita) var(--t-titulo-s)/1.2 var(--ff-display); }
+#v-hoy .hero .hero-anillo { width: clamp(110px, 33vw, 128px); height: clamp(110px, 33vw, 128px); }
+#v-hoy .hero-cuerpo { margin-top: var(--e-3); }
+#v-hoy .hero-cuerpo .hero-orden:not(:empty) { margin: 0 0 var(--e-2); }
 #v-hoy .hero-anillo :is(.anillo-fondo, .anillo-valor, .anillo-brillo) { stroke-width: 10; }
 #v-hoy .hero-anillo .anillo-valor { stroke: var(--c-hero-texto); }
 #v-hoy .hero-anillo .anillo-texto { display: grid; justify-items: center; gap: 2px; color: var(--c-hero-texto); }
@@ -2793,7 +2797,7 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
         <div class="hero-arriba">
           <div>
             <p class="hero-fecha"></p>
-            <p class="hero-orden"></p>
+            <p class="hero-estado-dia"></p>
           </div>
           <div class="hero-anillo" role="img" aria-label="Progreso de las clases de hoy">
             <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
@@ -2805,11 +2809,12 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
           </div>
         </div>
         <div class="hero-cuerpo">
+          <p class="hero-orden"></p>
           <h2 class="hero-titulo" id="hero-titulo" tabindex="-1">Cargando tus clases…</h2>
           <p class="hero-meta"></p>
           <!-- A qué hora es la próxima clase y cuánto falta (punto 1 de claridad). -->
           <p class="hero-falta"></p>
-          <p class="hero-progreso"></p>
+
         </div>
         <div class="hero-acciones"></div>
       </article>
@@ -2987,11 +2992,12 @@ function hoy(){
  const hero=$('.hero'), body=$('.hero-cuerpo');
  hero.dataset.estado=c?'proxima':'completo';
  $('.hero-fecha').textContent='Viernes 4 de diciembre';
- $('.hero-orden').textContent=c?`Próxima · ${c.time}`:'Hoy';
+ $('.hero-estado-dia').textContent=c?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'Día completo';
+ $('.hero-orden').textContent=c?`Próxima · ${c.time}`:'';
  $('.hero-titulo').textContent=c?c.name:'Día completo';
  if(c){const end=`${Number(c.time.slice(0,2))+1}:00`;const falta=c.time==='15:00'?'En 35 min':'En 3 h 35 min';$('.hero-meta').innerHTML=`<strong>${c.time} – ${end}</strong> · ${c.count} alumnos · <strong class="mock-falta">${falta}</strong>`;}
  else $('.hero-meta').textContent='No quedan clases por dar.';
- $('.hero-progreso').textContent=`${done} de ${total} dadas`;
+
  $('.hero-acciones').innerHTML=c?`<button class="boton-hero" type="button" data-marcar="${c.id}">${icons('dada',20)}Marcar como dada</button>`:'';
  if(prevKey!==null && prevKey!==key){body.classList.remove('cambia');void body.offsetWidth;body.classList.add('cambia');hero.classList.toggle('festeja',!c);}
  prevKey=key;
