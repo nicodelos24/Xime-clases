@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="es-UY" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cobros · Propuesta para Xime Clases</title>
+<style>
+/* Tokens originales del sistema v6, incluidos para abrir sin conexión. */
+:root {
+  color-scheme: light;
+  /* --- Turquesa (marca) --- */
+  --tq-900: #08454A;          /* decorativo: extremo del gradiente hero */
+  --tq-700: #0B6B6A;          /* sólido con texto blanco (AA 6.3) */
+  --tq-600: #0E7C7B;          /* primario: botones, activo (AA sobre blanco 5.0) */
+  --tq-500: #15A5A2;          /* acento luminoso: decoración y bordes, nunca texto */
+  --tq-300: #A8DED9;
+  --tq-200: #CDEFEA;          /* chip suave (texto tq-700 dentro: AA 5.2) */
+  --tq-100: #D9F1EE;
+  --tq-50:  #EAF7F5;
+
+  /* --- Neutros (v6, 01-dic: perla cálida y tinta pizarra; mismos nombres v5) --- */
+  --bg: #F4F2EB;              /* fondo de app = --c-fondo v6 (antes menta #F2F9F8) */
+  --bg-alt: #FFFFFF;
+  --bg-fuera: #EAE6DB;        /* exterior: perla-200 */
+  --bg-crema: #F4F2EB;        /* variante A: fondo cálido parejo (Nico 19/11) → perla v6 */
+  --borde-crema: #E3DED2;     /* marco de las tarjetas = --c-borde v6 */
+  --sombra-crema: 0 1px 2px rgba(21, 38, 43, .06), 0 6px 16px -8px rgba(21, 38, 43, .14); /* = --sh-reposo */
+  --tinta: #15262B;           /* texto principal = --c-texto */
+  --tinta-2: #4A5C61;         /* texto secundario = --c-texto-2 (7.0:1 sobre blanco) */
+  --tinta-suave: #7A6A75;     /* texto sobre tinte claro (AA 4.8) */
+  --linea: #E3DED2;
+
+  /* --- Modalidades (Agenda, referencia conservada) --- */
+  --lila: #5E4285;            --lila-tinte: #E8E0F6;   /* Mensual */
+  --azul: #34607F;            --azul-tinte: #DCEBF6;   /* Individual / Por clase */
+
+  /* --- Pastel de estado --- */
+  --rosa: #8E3552;            --rosa-tinte: #FADCE3;   /* vencido / urgente */
+  --ambar: #8A5A12;           --ambar-tinte: #FCE5D2;  /* por vencer / aviso */
+  --verde: #2E6B4F;           --verde-tinte: #D9F1E4;  /* cobrado / al día */
+  --ambar-pastel: #F2C48D; --verde-pastel: #8FD0AE; --rosa-pastel: #F0A9BC; /* solo decoración (festejo), nunca texto */
+  --ambar-suave: #7A5A00;     --ambar-suave-tinte: #FFF3CF;
+
+  --r-chico: 12px; --r-med: 16px; --r-grande: 22px;   /* = --r-s / --r-m / --r-l v6 */
+  --sombra: 0 1px 2px rgba(21, 38, 43, .06), 0 6px 16px -8px rgba(21, 38, 43, .14);
+  --sombra-fuerte: 0 1px 1px rgba(21, 38, 43, .04), 0 18px 40px -16px rgba(8, 69, 74, .38);
+
+  /* Animación v5 → movimiento v6: los nombres viejos leen los nuevos, así
+     también obedecen la variante reducida de abajo. */
+  --t-rapida: var(--m-rapido); --t-media: var(--m-medio); --t-larga: var(--m-lento);
+  --ease: var(--curva-salida);
+
+  /* =====================================================================
+     Sistema v6 (propuesta 01-dic): roles semánticos. Los componentes nuevos
+     consumen SOLO estos roles; la paleta v5 de arriba queda para lo existente.
+     ===================================================================== */
+  /* Superficies */
+  --c-fondo:              #F4F2EB;
+  --c-superficie:         #FFFFFF;
+  --c-superficie-hundida: #ECE8DF;
+  --c-vidrio:             rgba(255, 255, 255, .74);
+  --c-vidrio-borde:       rgba(255, 255, 255, .9);
+  --c-velo:               rgba(13, 32, 36, .38);
+  --c-borde:              #E3DED2;   /* separadores (decorativo) */
+  --c-borde-control:      #7E8B89;   /* borde de campo: 3:1 sobre superficie */
+  --c-aura-1: rgba(120, 212, 200, .34);
+  --c-aura-2: rgba(166, 205, 238, .38);
+  --c-aura-3: rgba(255, 236, 205, .45);
+
+  /* Texto */
+  --c-texto:     #15262B;
+  --c-texto-2:   #4A5C61;
+  --c-texto-3:   #5B6B70;
+  --c-texto-desactivado: #9AA3A1;   /* exento de AA (WCAG 1.4.3), siempre con forma */
+  --c-texto-invertido:   #FFFFFF;
+
+  /* Marca y acción */
+  --c-marca:          #0E7C7B;
+  --c-marca-fuerte:   #0B6B6A;
+  --c-marca-suave:    #DDF2EE;
+  --c-marca-suave-hover: #C9EBE4;
+  --c-sobre-marca:    #FFFFFF;
+  --c-sobre-acento:   #FFFFFF;   /* tinta sobre --tq-600 (claro 5.2:1; oscuro #08454A 5.74:1) */
+  --c-foco:           #0B6B6A;
+  --c-peligro:        #A82E45;
+  --c-sobre-peligro:  #FFFFFF;
+  --c-peligro-texto:  #9C2A40;
+  --c-peligro-suave:  #FBE3E8;
+
+  --g-marca: linear-gradient(180deg, #0B7370 0%, #0A6463 100%);
+  --g-hero:  linear-gradient(158deg, #0A706E 0%, #0A6263 48%, #0B4D63 100%);
+  --g-brillo: linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 100%);
+  --g-brillo-hero: radial-gradient(120% 70% at 30% -20%, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 60%);
+  --g-tubo: linear-gradient(180deg, #45BDB2 0%, #0E8A86 55%, #0B6F70 100%);
+
+  --c-hero-texto:   #FFFFFF;
+  --c-hero-texto-2: rgba(255, 255, 255, .92);
+  --c-hero-vidrio:  rgba(255, 255, 255, .12);
+  --c-hero-vidrio-borde: rgba(255, 255, 255, .28);
+  --c-hero-boton:   #FFFFFF;
+  --c-hero-boton-texto: #0B6B6A;
+
+  --c-toast-fondo:  #15262B;
+  --c-toast-texto:  #F4F2EB;
+  --c-toast-accion: #8FE3DA;
+
+  /* Estados de clase */
+  --c-pordar-fondo:     #DDF2EE;  --c-pordar-texto:     #0A5F5E;
+  --c-dada-fondo:       #DCF2E5;  --c-dada-texto:       #22603F;  --c-dada-punto: #3BA374;
+  --c-cancelada-fondo:  #ECE8E4;  --c-cancelada-texto:  #5A5458;
+
+  /* Estados de mensualidad (derivados, no editables) */
+  --c-aldia-fondo:      #DCF2E5;  --c-aldia-texto:      #22603F;  --c-aldia-punto: #3BA374;
+  --c-porvencer-fondo:  #FCEBD2;  --c-porvencer-texto:  #7A4C0C;  --c-porvencer-punto: #E0A04A;
+  --c-vencida-fondo:    #FBE1E8;  --c-vencida-texto:    #8E2B4B;  --c-vencida-punto: #D5668A;
+  --c-sininiciar-fondo: #E1EEF8;  --c-sininiciar-texto: #2A587A;  --c-sininiciar-punto: #6FA3CB;
+
+  /* Modalidades (lila = Mensual, azul = Por clase) */
+  --c-mensual-fondo:  #EEE7F8;  --c-mensual-texto:  #5B3F84;  --c-mensual-acento: #A88BD3;
+  --c-porclase-fondo: #E1EEF8;  --c-porclase-texto: #2E5C7E;  --c-porclase-acento: #7FAFD6;
+
+  /* Tipografía: pila del sistema, display redondeada para cifras y títulos */
+  --ff-display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --ff-texto:   system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans", Ubuntu, sans-serif;
+  --t-micro:     0.75rem;    /* 12 */
+  --t-pie:       0.8125rem;  /* 13 */
+  --t-cuerpo-s:  0.9375rem;  /* 15 */
+  --t-cuerpo:    1rem;       /* 16 */
+  --t-titulo-s:  1.125rem;   /* 18 */
+  --t-titulo:    1.375rem;   /* 22 */
+  --t-pantalla:  1.875rem;   /* 30 */
+  --t-cifra:     2.25rem;    /* 36 */
+  --lh-apretado: 1.1;  --lh-titulo: 1.2;  --lh-cuerpo: 1.45;
+  --w-normal: 400;  --w-medio: 500;  --w-semi: 600;  --w-negrita: 700;  --w-extra: 800;
+  --tr-display: -0.02em;  --tr-rotulo: 0.06em;
+
+  /* Espaciado base 4 */
+  --e-1: 4px;  --e-2: 8px;  --e-3: 12px;  --e-4: 16px;  --e-5: 20px;
+  --e-6: 24px; --e-8: 32px; --e-10: 40px; --e-14: 56px;
+  --e-pantalla: 20px;
+  --toque-min: 48px;
+
+  /* Radios */
+  --r-xs: 8px;  --r-s: 12px;  --r-m: 16px;  --r-l: 22px;  --r-xl: 28px;  --r-pildora: 999px;
+
+  /* Sombras con propósito (tono pizarra/agua, nunca negro) */
+  --sh-reposo:     0 1px 2px rgba(21, 38, 43, .06), 0 6px 16px -8px rgba(21, 38, 43, .14);
+  --sh-elevada:    0 2px 4px rgba(21, 38, 43, .06), 0 16px 32px -14px rgba(11, 107, 106, .30);
+  --sh-flotante:   0 1px 1px rgba(21, 38, 43, .04), 0 18px 40px -16px rgba(8, 69, 74, .38);
+  --sh-sheet:      0 -12px 48px -12px rgba(8, 69, 74, .34);
+  --sh-accion:     0 8px 20px -8px rgba(14, 124, 123, .65);
+  --sh-hero:       0 22px 44px -22px rgba(11, 77, 99, .70), 0 4px 10px -4px rgba(8, 69, 74, .25);
+  --sh-presionada: inset 0 2px 5px rgba(8, 40, 44, .22);
+  --sh-brillo-interno: inset 0 1px 0 rgba(255, 255, 255, .55);
+  --sh-foco: 0 0 0 2px var(--c-fondo), 0 0 0 4.5px var(--c-foco);
+
+  /* Movimiento: duraciones por intención, curvas por propósito */
+  --m-instante: 90ms;  --m-rapido: 160ms;  --m-medio: 260ms;  --m-lento: 420ms;
+  --m-celebrar: 680ms; --m-escalon: 45ms;
+  --curva-estandar: cubic-bezier(.2, 0, 0, 1);
+  --curva-salida:   cubic-bezier(.16, 1, .3, 1);
+  --curva-entrada:  cubic-bezier(.4, 0, 1, 1);
+  --curva-resorte:  cubic-bezier(.34, 1.42, .64, 1);
+  --curva-liquida:  cubic-bezier(.65, 0, .35, 1);
+  --m-distancia: 12px;  --m-elevar: -2px;  --m-escala-toque: .96;
+  --m-celebracion: 1;   /* 1 = destellos activos (JS lo lee) */
+
+  /* Iconos v6: rejilla 24, trazo 1.75, tinte 16 % */
+  --ico-trazo: 1.75;
+  --ico-tinte-op: .16;
+
+  /* Capas */
+  --z-pestanas: 20;  --z-fab: 25;  --z-toast: 40;  --z-velo: 50;  --z-sheet: 60;
+}
+
+[data-tema="oscuro"] {
+  color-scheme: dark;
+  --bg: #0D1A1D;
+  --bg-alt: #152629;
+  --bg-fuera: #071013;         /* exterior del panel en modo oscuro, más oscuro que --bg */
+  --bg-crema: #0D1A1D;
+  --borde-crema: #243A3E;
+  --linea: #274045;
+  --tinta: #E7F1F0;
+  --tinta-2: #A9BEBD;
+  --tinta-suave: #9FB6B4;
+  --sombra-crema: 0 1px 2px rgba(0, 0, 0, .30), 0 8px 18px -10px rgba(0, 0, 0, .55);
+  --sombra: 0 1px 2px rgba(0, 0, 0, .30), 0 8px 18px -10px rgba(0, 0, 0, .55);
+  --sombra-fuerte: 0 18px 40px -14px rgba(0, 0, 0, .75);
+  --tq-100: #1C3A3B;
+  --tq-200: #23514F;
+  --tq-300: #2E6E6A;
+  --tq-600: #4FD1C5;
+  --tq-700: #7BE0D6;
+  --lila-tinte: #2E2542;
+  --azul-tinte: #1E3546;
+  --rosa-tinte: #3A2230;
+  --verde-tinte: #1E3A2C;
+  --ambar-suave-tinte: #3A3020;
+
+  /* Roles v6 en oscuro: mismos nombres, otros valores. */
+  --c-fondo:            #0D1A1D;
+  --c-superficie:       #152629;
+  --c-superficie-hundida: #0F1E21;
+  --c-vidrio:           rgba(24, 42, 46, .74);
+  --c-vidrio-borde:     rgba(255, 255, 255, .08);
+  --c-velo:             rgba(0, 0, 0, .55);
+  --c-borde:            #243A3E;
+  --c-borde-control:    #6E8584;
+  --c-aura-1: rgba(42, 160, 150, .20);
+  --c-aura-2: rgba(60, 110, 160, .20);
+  --c-aura-3: rgba(0, 0, 0, 0);
+  --c-texto:     #E7F1F0;
+  --c-texto-2:   #A9BEBD;
+  --c-texto-3:   #94AAA9;
+  --c-texto-desactivado: #5E7271;
+  --c-marca:          #4FD1C5;
+  --c-marca-fuerte:   #7BE0D6;
+  --c-marca-suave:    #1C3A3B;
+  --c-marca-suave-hover: #23504E;
+  --c-sobre-marca:    #062B2A;
+  --c-sobre-acento:   #08454A;   /* hallazgo 1: 5.74:1 sobre #4FD1C5 (blanco daba 1.86:1) */
+  --c-foco:           #7BE0D6;
+  --c-peligro:        #F08AA0;
+  --c-sobre-peligro:  #2A0A12;
+  --c-peligro-texto:  #F4A3B5;
+  --c-peligro-suave:  #3A1F29;
+  --c-hero-boton:     #E7F1F0;
+  --c-hero-boton-texto: #0A5352;
+  --c-toast-fondo:    #E7F1F0;
+  --c-toast-texto:    #15262B;
+  --c-toast-accion:   #0A5F5E;
+  --g-marca: linear-gradient(180deg, #62DACF 0%, #45C7BB 100%);
+  --g-hero:  linear-gradient(158deg, #0F5F5E 0%, #0B4A4D 50%, #0B3448 100%);
+  --g-brillo: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 100%);
+  --g-tubo: linear-gradient(180deg, #7BE0D6 0%, #3FB5AA 60%, #2A968D 100%);
+  --c-pordar-fondo:     #1C3A3B;  --c-pordar-texto:     #8FE3DA;
+  --c-dada-fondo:       #183729;  --c-dada-texto:       #9FDDBB;
+  --c-cancelada-fondo:  #2A2B2E;  --c-cancelada-texto:  #B9B2B7;
+  --c-aldia-fondo:      #183729;  --c-aldia-texto:      #9FDDBB;
+  --c-porvencer-fondo:  #3A2C17;  --c-porvencer-texto:  #F2C48D;
+  --c-vencida-fondo:    #3D2030;  --c-vencida-texto:    #F4A8BE;
+  --c-sininiciar-fondo: #1E3546;  --c-sininiciar-texto: #A8CDEA;
+  --c-mensual-fondo:    #2E2542;  --c-mensual-texto:    #C9B6E8;
+  --c-porclase-fondo:   #1E3546;  --c-porclase-texto:   #A8CDEA;
+  --sh-reposo:     0 1px 2px rgba(0, 0, 0, .30), 0 8px 18px -10px rgba(0, 0, 0, .55);
+  --sh-elevada:    0 2px 4px rgba(0, 0, 0, .30), 0 18px 34px -14px rgba(0, 0, 0, .70);
+  --sh-flotante:   0 18px 40px -14px rgba(0, 0, 0, .75);
+  --sh-sheet:      0 -12px 48px -12px rgba(0, 0, 0, .70);
+  --sh-accion:     0 8px 22px -8px rgba(79, 209, 197, .45);
+  --sh-hero:       0 22px 44px -22px rgba(0, 0, 0, .85);
+  --sh-presionada: inset 0 2px 5px rgba(0, 0, 0, .40);
+  --sh-brillo-interno: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-instante: 0ms;  --m-rapido: 80ms;  --m-medio: 80ms;
+    --m-lento: 80ms;    --m-celebrar: 0ms; --m-escalon: 0ms;
+    --m-distancia: 0px; --m-elevar: 0px;   --m-escala-toque: 1;
+    --m-celebracion: 0;
+    --curva-resorte: var(--curva-estandar);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--c-fondo);scrollbar-width:none}
+body{margin:0;color:var(--c-texto);font:var(--t-cuerpo)/var(--lh-cuerpo) var(--ff-texto)}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--c-foco);outline-offset:2px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--ico-trazo);stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.surface{max-width:500px;min-height:100svh;margin:auto;padding:var(--e-4) var(--e-4) 0;display:flex;flex-direction:column}
+main{min-width:0;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 var(--e-1) var(--e-4)}
+.brand{display:flex;align-items:center;gap:6px;color:var(--c-texto-2);font:var(--w-semi) var(--t-pie)/1.2 var(--ff-texto);margin-bottom:var(--e-1)}
+.brand .ico{width:14px;height:14px;color:var(--c-marca-fuerte)}
+h1{font:var(--w-extra) var(--t-pantalla)/1.1 var(--ff-display);letter-spacing:var(--tr-display)}
+.round{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--c-borde);border-radius:50%;background:var(--c-superficie);color:var(--c-texto-2);box-shadow:var(--sh-reposo)}
+.round:hover,.arrow:hover{background:var(--c-marca-suave)}
+html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
+.section-label{font:var(--w-negrita) var(--t-micro)/1.2 var(--ff-texto);letter-spacing:var(--tr-rotulo);text-transform:uppercase;color:var(--c-texto-2)}
+.period-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap;margin:0 4px 6px}
+.cutoff{font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2)}
+.periods,.modes{display:grid;background:var(--c-superficie-hundida);padding:4px;gap:4px;border-radius:var(--r-m)}
+.periods{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--e-3)}
+.periods button,.modes button{min-width:0;border:0;background:none;color:var(--c-texto-2);border-radius:var(--r-s)}
+.periods button{display:grid;align-content:center;gap:3px;text-align:left;min-height:52px;padding:5px var(--e-3);font:var(--w-negrita) var(--t-pie)/1.12 var(--ff-texto)}
+.periods small{font:var(--w-medio) var(--t-micro)/1.1 var(--ff-texto);color:var(--c-texto-2)}
+.periods [aria-pressed="true"],.modes [aria-pressed="true"]{color:var(--c-marca-fuerte);background:var(--c-superficie);box-shadow:var(--sh-reposo)}
+.totals{background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-l);box-shadow:var(--sh-reposo);padding:var(--e-4)}
+.totals-head{display:flex;justify-content:space-between;align-items:start;gap:var(--e-2)}
+.totals-title{font:var(--w-negrita) var(--t-cuerpo-s)/1.2 var(--ff-texto);color:var(--c-texto-2)}
+.currency{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--c-borde);border-radius:var(--r-xs);padding:4px 6px;color:var(--c-texto-2);font:var(--w-negrita) var(--t-micro)/1 var(--ff-texto)}
+.currency .ico{width:12px;height:12px}
+.amount{color:var(--c-texto);font:var(--w-extra) clamp(2.25rem,11vw,2.875rem)/1.08 var(--ff-display);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:3px 0 4px}
+.scope{color:var(--c-texto-2);font:var(--w-medio) var(--t-pie)/1.3 var(--ff-texto)}
+.breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:var(--e-3);border-top:1px solid var(--c-borde);padding-top:var(--e-3)}
+.breakdown div:first-child,.breakdown div:nth-child(2){border-right:1px solid var(--c-borde);padding-right:4px}
+.breakdown dt{min-block-size:2.4em;font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2)}
+.breakdown dd{font:var(--w-extra) var(--t-cuerpo)/1.2 var(--ff-display);margin-top:var(--e-1);white-space:nowrap;letter-spacing:var(--tr-display);font-variant-numeric:tabular-nums}
+.breakdown .received dd{color:var(--c-aldia-texto)}
+.later-note{color:var(--c-texto-2);font-size:var(--t-micro);margin:var(--e-2) 4px 0}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr));margin:var(--e-4) 0 var(--e-3)}
+.modes button{min-height:44px;font:var(--w-negrita) var(--t-pie)/1 var(--ff-texto)}
+.modes .ico{width:15px;height:15px;margin-right:4px}
+.selection-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 4px var(--e-2)}
+.selection-head h2{font:var(--w-extra) var(--t-titulo-s)/1.2 var(--ff-display);letter-spacing:var(--tr-display)}
+.selection-head p{font:var(--w-semi) var(--t-micro)/1.25 var(--ff-texto);color:var(--c-texto-2)}
+.list-help{margin:0 4px var(--e-2);font:var(--w-medio) var(--t-micro)/1.25 var(--ff-texto);color:var(--c-texto-2)}
+.ledger{display:grid;gap:var(--e-2);list-style:none;padding:0}
+.charge{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px var(--e-2);align-items:center;text-align:left;padding:10px var(--e-3);min-height:72px;background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-m);box-shadow:var(--sh-reposo)}
+.charge:hover{border-color:var(--c-borde-control)}
+.charge[data-state="paid"]{box-shadow:none}
+.person{font:var(--w-negrita) var(--t-cuerpo-s)/1.2 var(--ff-texto);overflow-wrap:anywhere}
+.line-money{font:var(--w-extra) var(--t-titulo-s)/1 var(--ff-display);font-variant-numeric:tabular-nums;letter-spacing:var(--tr-display);white-space:nowrap;justify-self:end}
+.line-date{font:var(--w-medio) var(--t-micro)/1.2 var(--ff-texto);color:var(--c-texto-2);overflow-wrap:anywhere}
+.state{display:inline-flex;align-items:center;gap:4px;justify-self:end;white-space:nowrap;border-radius:var(--r-pildora);padding:4px var(--e-2);font:var(--w-negrita) var(--t-micro)/1.1 var(--ff-texto);background:var(--sf);color:var(--si)}
+.state .ico{width:13px;height:13px}
+[data-state="late"]{--sf:var(--c-vencida-fondo);--si:var(--c-vencida-texto)}
+[data-state="today"]{--sf:var(--c-porvencer-fondo);--si:var(--c-porvencer-texto)}
+[data-state="paid"]{--sf:var(--c-aldia-fondo);--si:var(--c-aldia-texto)}
+[data-state="future"]{--sf:var(--c-sininiciar-fondo);--si:var(--c-sininiciar-texto)}
+.confirm{display:flex;align-items:flex-start;gap:var(--e-2);margin-bottom:var(--e-3);padding:var(--e-3);background:var(--c-aldia-fondo);color:var(--c-aldia-texto);border-radius:var(--r-m);font:var(--w-semi) var(--t-pie)/1.35 var(--ff-texto)}
+.confirm:empty{display:none}.confirm .ico{margin-top:1px}
+.charge.recent{animation:mark var(--m-lento) var(--curva-salida) both}
+@keyframes mark{from{background:var(--c-aldia-fondo)}to{background:var(--c-superficie)}}
+.calendar{margin-bottom:var(--e-4)}
+.calendar-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:var(--e-2);text-align:center;margin-bottom:var(--e-2)}
+.calendar-top h2{font:var(--w-extra) var(--t-titulo-s)/1.24 var(--ff-display);letter-spacing:var(--tr-display)}
+.arrow{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--r-s);background:var(--c-superficie-hundida);color:var(--c-texto)}
+.previous .ico{transform:rotate(180deg)}
+.calendar-grid{border:1px solid var(--c-borde);border-radius:var(--r-m);background:var(--c-superficie);padding:4px}
+.date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{display:grid;place-items:center;min-height:26px;color:var(--c-texto-2);font:var(--w-semi) var(--t-micro)/1 var(--ff-texto)}
+.date-cell{display:grid;align-content:center;justify-items:center;gap:3px;min-height:44px;min-width:0;border:1px solid transparent;border-radius:var(--r-xs);background:transparent;color:var(--c-texto);padding:2px 0;font:var(--w-extra) var(--t-cuerpo-s)/1 var(--ff-display);font-variant-numeric:tabular-nums}
+.date-cell:hover{background:var(--c-fondo)}
+.date-cell[aria-pressed="true"]{background:var(--c-marca-suave);color:var(--c-marca-fuerte);border-color:var(--c-marca-suave-hover)}
+.date-cell[aria-current="date"] .date-label{text-decoration:underline;text-underline-offset:3px}
+.marker{min-height:10px;color:var(--si,var(--c-texto-2));display:grid;place-items:center}.marker .ico{width:11px;height:11px;stroke-width:2.25}
+.calendar-help{font:var(--w-medio) var(--t-micro)/1.30 var(--ff-texto);color:var(--c-texto-2);margin:var(--e-2) 4px 0}
+.empty{padding:var(--e-3);background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-m);font-size:var(--t-pie);color:var(--c-texto-2)}
+.demo-foot{text-align:center;margin:var(--e-3) 0 0;color:var(--c-texto-2);font:var(--w-medio) var(--t-micro)/1.2 var(--ff-texto)}
+.footer{margin-top:var(--e-2);padding:var(--e-2) 0 max(var(--e-2),env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--c-borde);background:var(--c-superficie);border-radius:var(--r-l);box-shadow:var(--sh-reposo)}
+.tabs span{min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--c-texto-2);border-radius:var(--r-m);font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto)}
+.tabs .ico{width:17px;height:17px}.tabs [aria-current]{background:var(--c-marca-suave);color:var(--c-marca-fuerte);font-weight:var(--w-extra)}
+dialog{width:min(430px,calc(100% - 24px));max-height:86svh;overflow:auto;border:1px solid var(--c-borde);padding:var(--e-4);border-radius:var(--r-l);background:var(--c-superficie);color:var(--c-texto);box-shadow:var(--sh-sheet)}
+dialog::backdrop{background:var(--c-velo)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:var(--e-2);margin-bottom:var(--e-3)}
+.modal-head h2{font:var(--w-extra) var(--t-titulo)/1.2 var(--ff-display);letter-spacing:var(--tr-display)}
+.modal-summary{padding:var(--e-3);background:var(--c-fondo);border-radius:var(--r-m)}
+.modal-summary .person{margin-top:var(--e-2)}.modal-summary .amount{font-size:var(--t-cifra)}
+.modal-details{padding:var(--e-3) 0;font-size:var(--t-pie);color:var(--c-texto-2)}
+.modal-details div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0}
+.modal-details dd{color:var(--c-texto);font-weight:var(--w-negrita);text-align:right}
+.primary{width:100%;min-height:48px;border:0;border-radius:var(--r-pildora);background:var(--g-marca);color:var(--c-sobre-marca);font-weight:var(--w-negrita);box-shadow:var(--sh-accion)}
+.primary .ico{margin-right:4px}.primary:active{transform:scale(var(--m-escala-toque))}
+@media(max-width:360px){.surface{padding-inline:var(--e-3)}.totals{padding:var(--e-3)}.calendar-grid{margin-inline:calc(-1 * var(--e-3));border-radius:var(--r-s)}.line-date{font-size:var(--t-micro)}.breakdown{gap:4px}.breakdown dd{font-size:var(--t-cuerpo-s)}}
+@media(prefers-reduced-motion:reduce){.charge.recent{animation:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden"><defs>
+<symbol id="i-marca" viewBox="0 0 24 24"><path d="M12 2.5c.8 6 3.5 8.7 9.5 9.5-6 .8-8.7 3.5-9.5 9.5-.8-6-3.5-8.7-9.5-9.5 6-.8 8.7-3.5 9.5-9.5Z"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3 7 7m10 10 1.7 1.7m0-13.4L17 7M7 17l-1.7 1.7"/></symbol>
+<symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.9 15.4A8.9 8.9 0 0 1 8.6 3.1 9 9 0 1 0 20.9 15.4Z"/></symbol>
+<symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.2v5l3 1.9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.3 4.3L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+<symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4m8-4v4M4 10h16m-12 5h2m4 0h2"/></symbol>
+<symbol id="i-alumnos" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.8 19v-2a5.2 5.2 0 0 1 10.4 0v2M16 5.4a3 3 0 0 1 0 5.2m1 3a4.5 4.5 0 0 1 3.2 4.3v1"/></symbol>
+<symbol id="i-cobros" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 6.9v10.2m2.7-8.3h-3.8a1.6 1.6 0 1 0 0 3.2h2.2a1.6 1.6 0 1 1 0 3.2H9.3"/></symbol>
+<symbol id="i-der" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 7.5v5m0 3.3h.01"/><circle cx="12" cy="12" r="8.8"/></symbol>
+<symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+</defs></svg>
+<div class="surface">
+<header class="top"><div><p class="brand"><svg class="ico" aria-hidden="true"><use href="#i-marca"/></svg>Xime Clases</p><h1>Cobros</h1></div><button class="round" id="tema" type="button" aria-label="Modo oscuro" aria-pressed="false"><svg class="ico moon" aria-hidden="true"><use href="#i-luna"/></svg><svg class="ico sun" aria-hidden="true"><use href="#i-sol"/></svg></button></header>
+<main>
+<section aria-labelledby="periodo-titulo">
+<div class="period-head"><h2 class="section-label" id="periodo-titulo">Período de la cuota</h2><p class="cutoff">Al <time datetime="2026-12-04">4 dic 2026</time></p></div>
+<div class="periods" role="group" aria-labelledby="periodo-titulo">
+ <button type="button" data-period="2026-11" aria-pressed="true">Noviembre 2026<small>Mes anterior</small></button>
+ <button type="button" data-period="2026-12" aria-pressed="false">Diciembre 2026<small>Mes actual</small></button>
+</div>
+<section class="totals" aria-labelledby="saldo-titulo" aria-describedby="alcance">
+ <div class="totals-head"><h2 class="totals-title" id="saldo-titulo">Por cobrar</h2><span class="currency" aria-label="Pesos uruguayos"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>UYU</span></div>
+ <p class="amount" id="por-cobrar">$ 3.400</p>
+ <p class="scope" id="alcance">Solo cuotas del mes elegido que ya vencieron o vencen hoy.</p>
+ <dl class="breakdown"><div><dt>Vencido</dt><dd id="vencido"></dd></div><div><dt>Vence hoy</dt><dd id="hoy"></dd></div><div class="received"><dt>Cobrado del período</dt><dd id="cobrado"></dd></div></dl>
+</section>
+<p class="later-note" id="proximos"></p>
+</section>
+<div class="modes" role="group" aria-label="Vista de cobros">
+ <button type="button" data-mode="list" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Lista</button>
+ <button type="button" data-mode="week" aria-pressed="false">Semana</button>
+ <button type="button" data-mode="month" aria-pressed="false">Mes</button>
+</div>
+<section class="calendar" id="calendario" aria-labelledby="cal-titulo" hidden>
+ <div class="calendar-top"><button class="arrow previous" id="prev" type="button" aria-label="Ir al período anterior del calendario"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button><h2 id="cal-titulo"></h2><button class="arrow" id="next" type="button" aria-label="Ir al período siguiente del calendario"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button></div>
+ <div class="calendar-grid"><div class="date-grid" id="dow" aria-hidden="true"></div><div class="date-grid" id="fechas" role="group" aria-label="Seleccionar fecha de vencimiento"></div></div>
+ <p class="calendar-help">El calendario agrupa por vencimiento. Los importes y estados aparecen debajo, en el día seleccionado.</p>
+</section>
+<div class="confirm" role="status" id="confirmacion"></div>
+<section aria-labelledby="lista-titulo">
+ <div class="selection-head"><h2 id="lista-titulo">Mensualidades</h2><p id="lista-total"></p></div>
+ <p class="list-help" id="lista-ayuda">Tocá una cuota para ver el detalle o registrar un pago.</p>
+ <ul class="ledger" id="lista"></ul>
+</section>
+<p class="demo-foot">Vista de ejemplo · importes y nombres ficticios</p>
+</main>
+<footer class="footer"><nav class="tabs" aria-label="Pestañas ilustrativas: solo Cobros está disponible"><span><svg class="ico" aria-hidden="true"><use href="#i-sol"/></svg>Hoy</span><span><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg>Clases</span><span><svg class="ico" aria-hidden="true"><use href="#i-alumnos"/></svg>Alumnos</span><span aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>Cobros</span></nav></footer>
+</div>
+<dialog id="detalle" aria-labelledby="detalle-titulo">
+ <div class="modal-head"><h2 id="detalle-titulo"></h2><form method="dialog"><button class="round" type="submit" aria-label="Cerrar" autofocus><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></form></div>
+ <div id="detalle-cuerpo"></div>
+ <button class="primary" type="button" id="registrar"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Confirmar registro de ejemplo</button>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const today='2026-12-04', amountFmt=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0});
+const money=n=>'$\u00a0'+amountFmt.format(n);
+const icon=id=>`<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const statuses={late:['Vencido','alerta'],today:['Vence hoy','reloj'],future:['Por vencer','agenda'],paid:['Pagado','check']};
+const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+const capitalize=s=>s[0].toUpperCase()+s.slice(1);
+const dayMS=86400000;
+const date=s=>new Date(`${s}T00:00:00Z`);
+const iso=d=>d.toISOString().slice(0,10);
+const offset=(s,n)=>iso(new Date(date(s).getTime()+n*dayMS));
+const monthName=s=>{const [y,m]=s.split('-');return `${capitalize(months[Number(m)-1])} ${y}`};
+const short=s=>{const d=date(s);return `${d.getUTCDate()} ${months[d.getUTCMonth()].slice(0,3)}`};
+const long=s=>{const d=date(s);return `${d.getUTCDate()} de ${months[d.getUTCMonth()]} de ${d.getUTCFullYear()}`};
+const monday=s=>offset(s,-((date(s).getUTCDay()+6)%7));
+const weekDay=['lun','mar','mié','jue','vie','sáb','dom'];
+const firstDue={'2026-11':'2026-12-04','2026-12':'2027-01-04'};
+const rows=[
+ ['n1','Camila Prado','2026-11','2026-12-02',1600,null],
+ ['n2','Lucía Torres','2026-11','2026-12-04',1800,null],
+ ['n3','Martina Lago','2026-11','2026-12-03',2200,'2026-12-03'],
+ ['n4','Sofía Núñez','2026-11','2026-12-09',2400,null],
+ ['d1','Camila Prado','2026-12','2027-01-02',1600,null],
+ ['d2','Lucía Torres','2026-12','2027-01-04',1800,null],
+ ['d3','Martina Lago','2026-12','2027-01-03',2200,'2026-12-04'],
+ ['d4','Sofía Núñez','2026-12','2027-01-09',2400,null]
+].map(([id,name,period,due,amount,paid])=>({id,name,period,due,amount,paid}));
+let period='2026-11',mode='list',chosen=firstDue[period], inspection=null, recent=null;
+const state=r=>r.paid?'paid':r.due<today?'late':r.due===today?'today':'future';
+const rank={late:0,today:1,future:2,paid:3};
+const byId=id=>rows.find(r=>r.id===id);
+const records=()=>rows.filter(r=>r.period===period);
+const badge=s=>`<span class="state" data-state="${s}">${icon(statuses[s][1])}${statuses[s][0]}</span>`;
+const plus=rs=>rs.reduce((a,r)=>a+r.amount,0);
+function renderTotals(){
+ const group=records(),sum=s=>plus(group.filter(r=>state(r)===s));
+ const late=sum('late'), due=sum('today'),future=sum('future');
+ $('por-cobrar').textContent=money(late+due);$('vencido').textContent=money(late);$('hoy').textContent=money(due);$('cobrado').textContent=money(sum('paid'));
+ $('proximos').textContent=`Vencimientos futuros: ${money(future)} · fuera de «Por cobrar».`;
+}
+function renderList(){
+ const data=records().filter(r=>mode==='list'||r.due===chosen).sort((a,b)=>rank[state(a)]-rank[state(b)]||a.due.localeCompare(b.due));
+ $('lista-titulo').textContent=mode==='list'?'Mensualidades':`Vencimientos · ${short(chosen)}`;
+ $('lista-total').textContent=`${data.length} ${data.length===1?'cuota':'cuotas'}`;
+ $('lista-ayuda').hidden=!data.length;
+ $('lista').innerHTML=data.length?data.map(r=>{
+   const s=state(r), caption=r.paid?`Registrado el ${short(r.paid)}`:s==='late'?`Venció el ${short(r.due)}`:`Vence el ${short(r.due)}`;
+   return `<li><button type="button" class="charge${recent===r.id?' recent':''}" data-id="${r.id}" data-state="${s}" aria-haspopup="dialog"><span class="person">${r.name}</span><span class="line-money">${money(r.amount)}</span><span class="line-date">${caption}</span>${badge(s)}</button></li>`;
+ }).join(''):'<li class="empty">No hay vencimientos del período seleccionado en este día.</li>';
+}
+function fullMonthSpan(s){const d=date(s);const start=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)));return [start,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()]}
+function renderCalendar(refocus=false){
+ const container=$('calendario');container.hidden=mode==='list';if(container.hidden)return;
+ const current=mode==='week'?monday(chosen):fullMonthSpan(chosen)[0];
+ const [first,count]=mode==='week'?[current,7]:fullMonthSpan(chosen);
+ const blanks=mode==='week'?0:(date(first).getUTCDay()+6)%7;
+ const relevant=records();
+ $('cal-titulo').textContent=mode==='week'?`${short(first)} – ${short(offset(first,6))} ${date(offset(first,6)).getUTCFullYear()}`:monthName(first);
+ $('prev').setAttribute('aria-label',mode==='week'?'Semana anterior de vencimientos':'Mes anterior de vencimientos');
+ $('next').setAttribute('aria-label',mode==='week'?'Semana siguiente de vencimientos':'Mes siguiente de vencimientos');
+ $('dow').innerHTML=weekDay.map(x=>`<span class="dow">${capitalize(x)}</span>`).join('');
+ $('fechas').innerHTML='<span aria-hidden="true"></span>'.repeat(blanks)+Array.from({length:count},(_,i)=>{
+   const day=offset(first,i);const due=relevant.filter(r=>r.due===day).sort((a,b)=>rank[state(a)]-rank[state(b)]);const s=due[0]?state(due[0]):null;
+   const desc=due.length?`${due.length} ${due.length===1?'vencimiento':'vencimientos'}: ${[...new Set(due.map(r=>statuses[state(r)][0]))].join(', ')}`:'sin vencimientos';
+   return `<button type="button" class="date-cell" data-day="${day}" aria-pressed="${day===chosen}" ${day===today?'aria-current="date"':''} aria-label="${long(day)}, ${desc}"><span class="date-label">${date(day).getUTCDate()}</span><span class="marker"${s?` data-state="${s}"`:''}>${s?icon(statuses[s][1]):''}</span></button>`;
+ }).join('');
+ if(refocus)document.querySelector(`[data-day="${chosen}"]`)?.focus({preventScroll:true});
+}
+function render(){renderTotals();renderCalendar();renderList()}
+for(const b of all('[data-period]'))b.addEventListener('click',()=>{if(period===b.dataset.period)return;period=b.dataset.period;chosen=firstDue[period];recent=null;$('confirmacion').replaceChildren();all('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+for(const b of all('[data-mode]'))b.addEventListener('click',()=>{mode=b.dataset.mode;all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCalendar();renderList()});
+function move(delta){
+ if(mode==='week')chosen=offset(chosen,delta*7);
+ else{const d=date(chosen);chosen=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+delta,1)))}
+ renderCalendar();renderList();
+}
+$('prev').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));
+$('fechas').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){chosen=b.dataset.day;renderCalendar(true);renderList()}});
+$('tema').addEventListener('click',()=>{const dark=document.documentElement.dataset.tema==='claro';document.documentElement.dataset.tema=dark?'oscuro':'claro';$('tema').setAttribute('aria-pressed',String(dark))});
+const dialog=$('detalle');
+$('lista').addEventListener('click',e=>{
+ const b=e.target.closest('[data-id]');if(!b)return;const r=byId(b.dataset.id);if(!r)return;inspection=r.id;
+ $('detalle-titulo').textContent=r.paid?'Pago registrado':'Registrar pago';$('registrar').hidden=!!r.paid;
+ $('detalle-cuerpo').innerHTML=`<div class="modal-summary">${badge(state(r))}<p class="person">${r.name}</p><p class="amount">${money(r.amount)} <small class="currency">UYU</small></p></div><dl class="modal-details"><div><dt>Cuota</dt><dd>${monthName(r.period)}</dd></div><div><dt>Vencimiento</dt><dd>${long(r.due)}</dd></div><div><dt>${r.paid?'Registrado el':'Fecha de registro'}</dt><dd>${long(r.paid||today)}</dd></div></dl><p class="demo-foot">Simulación · no mueve dinero ni guarda cambios.</p>`;
+ dialog.showModal();
+});
+$('registrar').addEventListener('click',()=>{
+ const r=byId(inspection);if(!r||r.paid)return;r.paid=today;recent=r.id;dialog.close();render();
+ $('confirmacion').innerHTML=`${icon('check')}<span><strong>Pago registrado.</strong> ${r.name} · ${money(r.amount)} · ${monthName(r.period)}.</span>`;
+ document.querySelector(`[data-id="${r.id}"]`)?.focus({preventScroll:true});
+});
+render();
+</script>
+</body>
+</html>
