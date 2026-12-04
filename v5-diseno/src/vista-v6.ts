@@ -7,6 +7,7 @@
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
 import { finClase, horaClase, type Clase } from './clases.ts';
+import { diasDeFecha } from './fechas.ts';
 import { formatoHora } from './reloj.ts';
 import type { ResumenHoy } from './resumen.ts';
 
@@ -22,16 +23,24 @@ export type HeroHoy =
  * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
  * acción «Marcar como dada»). El progreso del día queda como dato chico.
  */
-export function heroDeHoy(r: ResumenHoy): HeroHoy {
+export function heroDeHoy(r: ResumenHoy, ahoraMinutos?: number): HeroHoy {
   const [dadas, total] = r.anillo;
   const progreso = total === 0 ? '' : `${dadas} de ${total} ${total === 1 ? 'dada' : 'dadas'}`;
-  const proxima = r.clases.find((c) => c.estado === 'programada');
-  if (proxima) {
+  // La próxima sale del resumen, que ya calculó hora y cuánto falta según el
+  // reloj (prueba: «en 30 min», «en 3 h», «ahora» cuando está en curso).
+  // Si el reloj pasó de todas las "por dar", no queda ninguna: «Día completo».
+  const programadas = r.clases.filter((c) => c.estado === 'programada');
+  const terminoLaUltima = ahoraMinutos !== undefined && programadas.length > 0
+    && programadas.every((c) => ahoraMinutos >= c.minutos + Math.max(1, c.duracionMin));
+  // Con reloj: si la última "por dar" ya terminó, no queda ninguna (completo).
+  // Sin reloj (tests sin hora) manda la clase elegida por el resumen.
+  const proxima = terminoLaUltima ? undefined : r.proxima?.clase;
+  if (proxima && r.proxima) {
     return {
       tipo: 'proxima',
       clase: proxima,
-      orden: `Próxima · ${horaClase(proxima)}`,
-      meta: `${horaClase(proxima)} – ${formatoHora(finClase(proxima))} · ${plural(proxima.alumnos.length, 'alumno', 'alumnos')}`,
+      orden: `Próxima · ${r.proxima.hora}`,
+      meta: `${r.proxima.hora} – ${formatoHora(finClase(proxima))} · ${plural(proxima.alumnos.length, 'alumno', 'alumnos')} · ${r.proxima.falta}`,
       progreso,
     };
   }

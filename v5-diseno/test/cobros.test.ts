@@ -14,7 +14,10 @@ const nuevo: PagoNuevo = { id: 'p1', alumnoId: 'a0', periodo: '2026-11', montoUY
 const anulacion = { fecha: '2026-11-21', motivo: ' Importe equivocado ', quien: 'dueño-b' };
 
 function verificarTotales(r: ReturnType<typeof resumenCobros>) {
-  assert.equal(r.porCobrar, r.filas.reduce((total, f) => total + (f.pago ? 0 : f.alumno.montoUYU), 0));
+  // «Por cobrar» acota a la deuda cobrable HOY: vencida (dias < 0) o que
+  // vence hoy (dias === 0). La deuda por vencer todavía no entra.
+  const cobrable = r.filas.reduce((total, f) => total + (f.pago || f.dias > 0 ? 0 : f.alumno.montoUYU), 0);
+  assert.equal(r.porCobrar, cobrable);
   assert.equal(r.vencenHoy.length, r.filas.filter((f) => !f.pago && f.dias === 0).length);
 }
 
@@ -106,6 +109,14 @@ test('avisos hoy, a 7 y a 10 días, incluido el cambio de mes y de año', () => 
   // Ancla 5: la mensualidad de noviembre vence el 5-dic; la de diciembre, el 5-ene.
   const alumno = { id: 'uno', nombre: 'Demo', grupo: 'Grupo', ancla: 5, montoUYU: 6500 };
   const r = (hoy: string, n: 0 | 7 | 10) => resumenCobros([alumno], [], hoy, n);
+  // «Por cobrar» acotado a lo cobrable hoy: el mes en curso (noviembre,
+  // ancla 5 → vence el 5-nov) sí entra aunque no esté vencido; lo de diciembre
+  // (vence el 5-dic) todavía no.
+  assert.equal(r('2026-11-20', 7).porCobrar, 6500, 'mes en curso: se puede cobrar hoy');
+  assert.equal(r('2026-11-05', 7).porCobrar, 6500, 'el día que vence: sigue del mes en curso');
+  assert.equal(r('2026-12-04', 7).porCobrar, 0, 'deuda futura: no es cobrable todavía');
+  assert.equal(r('2027-01-05', 7).porCobrar, 6500, 'al vencer pasa a cobrable');
+  assert.equal(r('2027-01-10', 7).porCobrar, 6500, 'vencida sigue siendo cobrable');
   assert.equal(r('2026-12-25', 7).avisos.length, 0);
   assert.equal(r('2026-12-28', 10).avisos[0]?.fecha, '2027-01-05');
   assert.equal(r('2026-12-29', 7).avisos[0]?.dias, 7);
@@ -171,6 +182,9 @@ test('individual: reserva, clase futura y cancelada no generan deuda; una clase 
   ];
   assert.equal(precio(alumnaIndividual, 'clase-individual', ALTA), 2750);
   assert.deepEqual(resumenCobros([alumnaIndividual], [], ALTA), resumenCobros([], [], ALTA));
+  // Ningún pago registrado: solo la mensualidad de diciembre (vence el 21-dic)
+  // queda como fila, y al ser deuda futura no entra en «Por cobrar».
+  assert.equal(resumenCobros([alumnaIndividual], [], ALTA).porCobrar, 0);
   const pendientes = cobrosIndividuales([alumnaIndividual], [], clases, ALTA);
   assert.deepEqual(pendientes.map((f) => f.clase.id), ['c-dada']);
   assert.equal(pendientes[0]?.pago, undefined);
@@ -261,8 +275,13 @@ test('forma de pago define la deuda: por clase no genera mensualidad y viceversa
     { id: porClase.id, nombre: porClase.nombre, grupo: '', ancla: 21, montoUYU: 2500, individual: true },
     { id: 'al-mensual000', nombre: 'Mensual', grupo: '', ancla: 21, montoUYU: 2500, individual: false },
   ];
-  const filas = resumenCobros(alumnos, [], ALTA).filas;
-  assert.deepEqual(filas.map((f) => f.alumno.id), ['al-mensual000']);
+  const r = resumenCobros(alumnos, [], ALTA);
+  assert.deepEqual(r.filas.map((f) => f.alumno.id), ['al-mensual000']);
+  // La mensualidad de noviembre (venció el 21-nov) está vencida: sí es
+  // cobrable hoy. La de diciembre (vence el 21-dic) no entra todavía.
+  const vencidas = r.filas.filter((f) => !f.pago && f.dias <= 0).reduce((n, f) => n + f.alumno.montoUYU, 0);
+  assert.equal(r.porCobrar, vencidas);
+  assert.ok(r.porCobrar > 0, 'hay deuda vencida: la de noviembre');
 });
 
 test('orden Cobros: vencimiento (vencidos primero, luego por días) o alumno (A→Z)', () => {

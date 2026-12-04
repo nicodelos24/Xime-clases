@@ -306,7 +306,13 @@ export function resumenCobros(alumnos: readonly AlumnoCobro[], pagos: readonly P
   return {
     periodo, filas, vencenHoy,
     avisos: pendientes.filter((f) => f.dias >= 0 && f.dias <= diasAviso),
-    porCobrar: pendientes.reduce((total, f) => total + f.alumno.montoUYU, 0),
+    // «Por cobrar» = deuda cobrable HOY: vencida (dias < 0), del período en
+    // curso (periodo === hoy.slice(0, 7)) o que vence hoy (dias === 0). Lo que
+    // vence en un mes futuro todavía no es cobrable: la lista entera (filas)
+    // sigue mostrando el mes completo, que es otra cosa.
+    porCobrar: pendientes
+      .filter((f) => f.dias <= 0 || f.periodo === hoy.slice(0, 7))
+      .reduce((total, f) => total + f.alumno.montoUYU, 0),
     cobradoHoy: activos.filter((p) => p.fecha === hoy).reduce((total, p) => total + p.montoUYU, 0),
     cobradoMes: activos.filter((p) => p.fecha.startsWith(`${periodo}-`)).reduce((total, p) => total + p.montoUYU, 0),
   };

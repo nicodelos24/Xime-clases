@@ -36,7 +36,7 @@ import {
   diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaDiaCorta, etiquetaMes,
   fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida,
 } from './src/fechas.ts';
-import { relojDelDispositivo, hoyLocal, type Reloj } from './src/reloj.ts';
+import { relojDelDispositivo, hoyLocal, type Reloj, type InstanteMs } from './src/reloj.ts';
 import { animar } from './src/movimiento.ts';
 import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, marcaEstadoDia, leyendaEstados, type Vacio } from './src/vista-v6.ts';
 import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo, telefonoEsValido } from './src/prefijo.ts';
@@ -164,13 +164,15 @@ let anilloOffsetPrevio = 2 * Math.PI * 38;
 /* Hero v6: la próxima clase en grande, una sola acción. El id pintado se
    recuerda para animar la entrada solo cuando cambia la clase. */
 let heroIdPintado: string | null = null;
-function pintarHeroV6(r: ReturnType<typeof resumenHoy>): void {
+function pintarHeroV6(r: ReturnType<typeof resumenHoy>, ahoraMinutos?: number): void {
   const hero = $('#v-hoy .hero') as HTMLElement | null;
   if (!hero) return;
-  const h = heroDeHoy(r);
+  const h = heroDeHoy(r, ahoraMinutos);
   const orden = hero.querySelector('.hero-orden');
   const titulo = hero.querySelector('.hero-titulo');
   const meta = hero.querySelector('.hero-meta');
+  // «A qué hora es y cuánto falta»: texto propio del punto 1 de claridad.
+  const falta = hero.querySelector('.hero-falta');
   const progreso = hero.querySelector('.hero-progreso');
   const acciones = hero.querySelector('.hero-acciones');
   const cuerpo = hero.querySelector('.hero-cuerpo') as HTMLElement | null;
@@ -180,6 +182,9 @@ function pintarHeroV6(r: ReturnType<typeof resumenHoy>): void {
   if (orden) orden.textContent = h.tipo === 'proxima' ? h.orden : h.tipo === 'completo' ? 'Hoy' : '';
   titulo.textContent = h.tipo === 'proxima' ? h.clase.nombre : h.titulo;
   if (meta) meta.textContent = h.tipo === 'proxima' ? h.meta : h.texto;
+  // El «cuánto falta» vive en la meta («15:00 – 16:00 · 12 alumnos · en 30 min»);
+  // el párrafo propio queda reservado para un texto futuro sin duplicarlo.
+  if (falta) falta.textContent = '';
   if (progreso) progreso.textContent = h.progreso;
   // El botón solo se reemplaza si cambia la clase a marcar: un repintado con
   // la misma próxima clase no le quita el foco a quien lo está usando.
@@ -229,14 +234,24 @@ function brilloAnillo(anillo: SVGElement, offset: number): void {
   );
 }
 
+/** Minutos locales del reloj (0 = medianoche): el eje de `Clase.minutos`. */
+function relojMinutos(instante: InstanteMs): number {
+  const d = new Date(instante);
+  return d.getHours() * 60 + d.getMinutes();
+}
+
 function pintarHoy() {
-  const hoy = hoyLocal(reloj.ahora());
-  const r = resumenHoy(clases, hoy);
+  const ahora = reloj.ahora();
+  const hoy = hoyLocal(ahora);
+  // Minutos locales del reloj: el mismo eje que Clase.minutos, para el
+  // «cuánto falta» de la próxima clase (punto 1 de claridad).
+  const ahoraMinutos = relojMinutos(ahora);
+  const r = resumenHoy(clases, hoy, ahoraMinutos);
   const fechaEl = $('.hero-fecha');
   const fraseEl = $('.hero-frase');
   if (fechaEl) fechaEl.textContent = etiquetaDia(hoy).replace(/^./, (m) => m.toUpperCase());
   if (fraseEl) fraseEl.textContent = r.frase;
-  pintarHeroV6(r);
+  pintarHeroV6(r, ahoraMinutos);
 
   const [dadas, total] = r.anillo;
   const circ = 2 * Math.PI * 38; // 238.76
@@ -2749,9 +2764,15 @@ function pintarCobros() {
     '#v-cobros .kpi-vencen': String(r.vencenHoy.length),
   };
   for (const [selector, valor] of Object.entries(kpis)) $(`${selector} .kpi-valor`)!.textContent = valor;
-  $('#v-cobros .conteo')!.textContent = etiquetaMes(`${r.periodo}-01`).replace(/^./, (letra) => letra.toUpperCase());
+  // Período (mes) que se está mirando: explícito en dos lugares (punto 2).
+  const mesCobros = etiquetaMes(`${r.periodo}-01`);
+  $('#v-cobros .conteo')!.textContent = mesCobros.replace(/^./, (letra) => letra.toUpperCase());
+  const detalleMes = $('#v-cobros .conteo-detalles');
+  if (detalleMes) detalleMes.textContent = `Mirando ${mesCobros} · ${r.filas.length} ${r.filas.length === 1 ? 'fila' : 'filas'}`;
+  const periodoHero = $('#v-cobros .cobros-hero-periodo');
+  if (periodoHero) periodoHero.textContent = mesCobros;
   const rotuloCobrado = $('#v-cobros .cobros-hero-rotulo');
-  if (rotuloCobrado) rotuloCobrado.textContent = `Cobrado en ${etiquetaMes(`${r.periodo}-01`).replace(/\s+\d{4}$/, '').toLowerCase()}`;
+  if (rotuloCobrado) rotuloCobrado.textContent = `Cobrado en ${mesCobros.replace(/\s+\d{4}$/, '').toLowerCase()}`;
   const n = r.vencenHoy.length;
   // Estado vacío = información neutra, no alerta ámbar (sin vencimientos no hay nada que alertar).
   $('#v-hoy .aviso')!.classList.toggle('vacio', n === 0);
@@ -3853,7 +3874,8 @@ window.addEventListener('pageshow', (e) => alVolver(e));
 
 // El cron local avanza solo mientras la app está abierta (plan §2.1).
 setInterval(() => {
-  const hoy = hoyLocal(reloj.ahora());
+  const ahora = reloj.ahora();
+  const hoy = hoyLocal(ahora);
   if (hoy !== diaCobros) {
     diaCobros = hoy;
     lunesCobros = null;
@@ -3863,6 +3885,9 @@ setInterval(() => {
     pintarCobros();
     pintarAlumnos();
   }
+  // El «cuánto falta» del hero se recalcula con el reloj: sin esto, el texto
+  // queda congelado en el que tenía al abrir la app.
+  pintarHoy();
   reconciliarAlVolver();
 }, 30000);
 
