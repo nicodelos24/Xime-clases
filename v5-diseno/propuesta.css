@@ -618,7 +618,7 @@ button[data-orden-cobro].activo {
 .et-individual { background:var(--azul-tinte); color:var(--azul); }
 /* Hallazgo 3 (revisión visual 28-nov): los estados vacíos usan la caja común
    (borde punteado + sombra) con ícono SVG, no solo texto gris. Mismo patrón
-   que .linea-vacia / .grupo-vacio / .dia-vacio. */
+   que .dia-vacio / .cobro-dia-vacio. */
 .pv-vacio {
   text-align: center; color: var(--tinta-2); font-size: 13px;
   background: var(--bg-alt); border: 1px dashed var(--borde-crema);
@@ -1051,13 +1051,8 @@ html[data-tema="oscuro"] .cobro-fila .cobro-vence.pronto { background: var(--amb
 .marcar-reversa { border-color: var(--tinta-2); color: var(--tinta-2); }
 .marcar-reversa:hover { background: var(--bg); }
 
-/* Estados vacíos */
-.linea-vacia, .grupo-vacio {
-  font-size: 13px; color: var(--tinta-2);
-  background: var(--bg-alt); border: 1px dashed var(--borde-crema);
-  border-radius: var(--r-med); padding: 14px; text-align: center;
-  box-shadow: var(--sombra-crema);
-}
+/* Estados vacíos: el componente único vive en v6.css (.vacio). Acá queda solo
+   lo propio de cada contenedor. */
 
 /* ---------- Punto 2: acciones sobre una clase Dada ---------- */
 .acciones-clase { display: grid; gap: 9px; margin-top: 14px; }

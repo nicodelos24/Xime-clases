@@ -91,7 +91,7 @@ export type Vacio = {
   icono: string;
   titulo: string;
   texto: string;
-  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'limpiar-filtro-cobros' | null;
+  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'limpiar-filtro-cobros' | 'ir-agendar' | null;
   etiqueta: string | null;
 };
 
@@ -124,6 +124,31 @@ export function vacioCobros(e: { total: number; filtroActivo: boolean }): Vacio 
 export const VACIO_HISTORIAL: Vacio = {
   icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.', accion: null, etiqueta: null,
 };
+
+/**
+ * Hoy: el día sin ninguna clase. Antes era una línea suelta («Sin clases
+ * grupales hoy») que no decía qué hacer; ahora usa el mismo componente que
+ * Alumnos y Cobros, con la única acción que destraba la vista. El título NO
+ * repite el del hero («Sin clases hoy», que ya va en grande justo arriba):
+ * nombra lo que falta en la lista.
+ */
+export const VACIO_HOY: Vacio = {
+  icono: 'hoy', titulo: 'Ninguna clase agendada', texto: 'Agendá una y la ves acá con su horario y quiénes van.', accion: 'ir-agendar', etiqueta: 'Agendar una clase',
+};
+
+/**
+ * Clases (semana): el día elegido no tiene ninguna. Va SIN botón propio a
+ * propósito: la vista ya trae «Agendar» a un dedo de distancia y repetirlo
+ * sería ofrecer dos veces la misma acción, así que el texto nombra ese botón.
+ */
+export function vacioClases(e: { esHoy: boolean }): Vacio {
+  return {
+    icono: 'agenda',
+    titulo: e.esHoy ? 'Sin clases hoy' : 'Sin clases ese día',
+    texto: 'Tocá «Agendar» para sumar una clase a este día.',
+    accion: null, etiqueta: null,
+  };
+}
 
 /* ------------------------------ Cobros: pie del hero y chip «Deben» */
 export type PendientesDeCobro = { chip: string; pie: { numero: number | null; texto: string } };

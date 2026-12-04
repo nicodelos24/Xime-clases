@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioCobros, VACIO_HISTORIAL, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -109,6 +109,45 @@ test('vacío de Cobros e Historial: mismo componente, mensaje que dice qué hace
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.',
     accion: null, etiqueta: null,
   });
+});
+
+test('vacío de Hoy: la misma forma que Alumnos y Cobros, con la acción que destraba el día', () => {
+  assert.deepEqual(VACIO_HOY, {
+    icono: 'hoy', titulo: 'Ninguna clase agendada', texto: 'Agendá una y la ves acá con su horario y quiénes van.',
+    accion: 'ir-agendar', etiqueta: 'Agendar una clase',
+  });
+  // No repite el título del hero, que ya dice «Sin clases hoy» justo arriba.
+  const hero = heroDeHoy(resumenHoy([], '2026-12-01'));
+  assert.equal(hero.tipo, 'libre');
+  if (hero.tipo === 'libre') assert.notEqual(VACIO_HOY.titulo, hero.titulo);
+});
+
+test('vacío de Clases: nombra el día elegido y manda al botón «Agendar» que ya está en la vista', () => {
+  assert.deepEqual(vacioClases({ esHoy: true }), {
+    icono: 'agenda', titulo: 'Sin clases hoy', texto: 'Tocá «Agendar» para sumar una clase a este día.',
+    accion: null, etiqueta: null,
+  });
+  // Un día que no es hoy no puede decir «hoy».
+  assert.equal(vacioClases({ esHoy: false }).titulo, 'Sin clases ese día');
+  // Sin botón propio: la vista ya trae «Agendar» y duplicarlo sería repetir la acción.
+  assert.equal(vacioClases({ esHoy: false }).accion, null);
+});
+
+test('los cuatro vacíos comparten la forma del componente y cada uno trae su propio ícono', () => {
+  const todos = [
+    VACIO_HOY,
+    vacioClases({ esHoy: true }),
+    vacioAlumnos({ total: 0, busqueda: '', filtros: 0 }),
+    vacioCobros({ total: 0, filtroActivo: false })!,
+  ];
+  for (const v of todos) {
+    assert.deepEqual(Object.keys(v).sort(), ['accion', 'etiqueta', 'icono', 'texto', 'titulo']);
+    assert.ok(v.icono && v.titulo && v.texto, 'ícono, qué falta y qué hacer');
+    // «Qué hacer» siempre está en el texto, haya botón o no.
+    assert.match(v.texto, /\.$/);
+    assert.equal(v.accion === null, v.etiqueta === null);
+  }
+  assert.deepEqual(todos.map((v) => v.icono), ['hoy', 'agenda', 'persona', 'cobros']);
 });
 
 /* ------------------------- Vuelta 2: pie del hero de Cobros cuenta COBROS */
