@@ -9,7 +9,7 @@
  *    texto en el grupo de la clase); "individual" = link por alumno elegido.
  *  - Números: solo se normalizan al formato del deep link; jamás se inventan.
  */
-import { etiquetaDia, horaClase } from './clases.js?v=202612040419';
+import { etiquetaDia, horaClase } from './clases.js?v=202612040555';
 /** Plantilla por defecto configurable por el dueño (plan §2.2). */
 export const PLANTILLA_CANCELACION = 'Hola, la clase de hoy se canceló. La reprogramamos.';
 /** Dígitos del prefijo uruguayo, sin signos. */

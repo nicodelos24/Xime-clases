@@ -785,10 +785,22 @@ html[data-tema="oscuro"] .avatar:not(.avatar-2):not(.avatar-3):not(.avatar-4):no
    de acciones convierte la primera en botón primario; :755 sigue gobernando
    cualquier otro uso del color del texto */
 .ficha-acciones .ficha-accion-wa {
-  background: var(--tq-700); color: var(--bg-alt); border-radius: var(--r-chico);
-  justify-content: center; gap: 8px; font-size: 13.5px; font-weight: 800;
-  min-height: 46px; height: 46px; padding: 0 14px; box-shadow: var(--sombra-crema);
-  text-decoration: none;
+  background: var(--tq-700); color: var(--bg-alt); border-radius: var(--r-pildora);
+  justify-content: center; gap: var(--e-2); font-size: 14px; font-weight: var(--w-negrita);
+  min-height: var(--toque-min); height: var(--toque-min); padding: 0 var(--e-4);
+  box-shadow: var(--sombra-crema); text-decoration: none;
+  /* Escala escrita en tokens y no en números sueltos, que es de donde venía
+     la dispersión: este botón era el único control de la app a 46 px de alto,
+     con radio 12 y peso 800. Ahora usa los mismos tokens que `.cobro-accion`
+     («Registrar pago»), así que no puede volver a separarse de la escala.
+     Ancho natural al contenido, no todo el ancho: lo pidió Nico (04-dic).
+     `.ficha-acciones` es una columna flex, así que sin `align-self` el botón
+     se estiraba al 100 %. Alineado a la izquierda porque todo el contenido de
+     la ficha arranca a la izquierda; pegado a la derecha se despegaría de la
+     lista de acciones a la que pertenece.
+     Lo visible queda en 175 × 48: muy por encima de los 44 px de área táctil
+     que había que no romper. */
+  width: auto; align-self: flex-start;
 }
 .ficha-acciones .ficha-accion-wa:hover { background: var(--tq-600); }
 .ficha-acciones .ficha-accion-wa:active { transform: scale(.98); }
@@ -922,7 +934,17 @@ html[data-tema="oscuro"] .cobro-fila .cobro-vence.pronto { background: var(--amb
   display: flex; align-items: center; width: 100%; min-height: 44px;
   padding: 0; text-align: left; border-radius: 0;
 }
-.ficha-acciones .ficha-accion.ficha-accion-wa { border-radius: var(--r-chico); }
+/* El de WhatsApp no es una fila de la lista sino un botón: pastilla, ancho
+   natural y fuera del estiramiento de la columna. Va acá además de en su
+   bloque de arriba porque esta regla es posterior y, con la misma
+   especificidad, era la que terminaba ganando. */
+.ficha-acciones .ficha-accion.ficha-accion-wa {
+  border-radius: var(--r-pildora); width: auto; align-self: flex-start;
+  /* Aire antes del filete que separa la siguiente acción. Con el botón a lo
+     ancho el filete arrancaba pegado a su borde y se leía como una línea que
+     le sale del costado; con la pastilla angosta se nota más todavía. */
+  margin-bottom: var(--e-2);
+}
 /* Rediseño 23-nov (Fina, 320/390): cada acción con su aire, separadas por
    filete, sin pegarse al número ni al borde inferior. La principal (WA) en
    acento, las dos secundarias en --tinta-2. Área táctil ≥ 44px. */
@@ -930,7 +952,7 @@ html[data-tema="oscuro"] .cobro-fila .cobro-vence.pronto { background: var(--amb
 .ficha-acciones .ficha-accion:first-child { padding-top: 4px; }
 .ficha-acciones .ficha-accion + .ficha-accion { border-top: 1px solid var(--linea); }
 .ficha-acciones .ficha-accion:last-child { padding-bottom: 2px; }
-.ficha-acciones .ficha-accion.ficha-accion-wa { padding: 0 14px; }
+.ficha-acciones .ficha-accion.ficha-accion-wa { padding: 0 16px; }
 .ficha-accion-wa { color: var(--tq-700); }
 .ficha-acciones .ficha-accion:not(.ficha-accion-wa) { color: var(--tinta-2); font-weight: 650; }
 .ficha-acciones .ficha-accion:focus-visible { outline: 2px solid var(--tq-600); outline-offset: 2px; }
@@ -1257,8 +1279,11 @@ html[data-tema="oscuro"] .cobro-fila .cobro-vence.pronto { background: var(--amb
 
 .sheet-acciones { display: grid; grid-template-columns: 1fr 1.4fr; gap: 9px; margin-top: 16px; }
 .btn-primario, .btn-secundario {
-  font: inherit; font-size: 14px; font-weight: 700;
-  padding: 12px 14px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: var(--w-negrita);
+  /* Mismo espaciado interno que el resto de los botones de acción: 14 px no
+     era ningún token de la escala (--e-3 es 12 y --e-4 es 16). El alto no se
+     mueve: estos botones ya miden 48, el --toque-min de la casa. */
+  padding: var(--e-3) var(--e-4); border-radius: var(--r-pildora); cursor: pointer;
   transition: transform var(--t-rapida) var(--ease), background var(--t-media) var(--ease), box-shadow var(--t-media) var(--ease);
 }
 .btn-primario { border: none; background: var(--tq-700); color: var(--bg-alt); box-shadow: var(--sombra); }

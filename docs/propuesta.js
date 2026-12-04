@@ -1,28 +1,28 @@
 // Clases v5 · navegación + funcionamiento (auto-marcado, Cancelar clase, WhatsApp)
 // La estética vive en tokens.css/propuesta.css; acá solo se cambian estados,
 // textos y el flujo de cancelación. Sin emoji: solo SVG de icons.js.
-import { horaClase, } from './src/clases.js?v=202612040419';
-import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo } from './src/repositorio.js?v=202612040419';
-import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612040419';
-import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612040419';
-import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612040419';
-import { precioPrecargado, precio } from './src/tarifas.js?v=202612040419';
-import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612040419';
-import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612040419';
-import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612040419';
-import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612040419';
-import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612040419';
-import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612040419';
-import { pistaDeTira } from './src/scroll-pista.js?v=202612040419';
-import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612040419';
-import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612040419';
-import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612040419';
-import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612040419';
-import { animar } from './src/movimiento.js?v=202612040419';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, marcaEstadoDia, leyendaEstados } from './src/vista-v6.js?v=202612040419';
-import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612040419';
-import { bloqueContacto } from './src/contacto.js?v=202612040419';
-import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoCobro, linkAvisoSeguro, telefonoValido, } from './src/whatsapp.js?v=202612040419';
+import { horaClase, } from './src/clases.js?v=202612040555';
+import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo } from './src/repositorio.js?v=202612040555';
+import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.js?v=202612040555';
+import { resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros, } from './src/cobros.js?v=202612040555';
+import { cobrosDeLaSemana, estadoCobro, tieneCobros } from './src/agenda-cobros.js?v=202612040555';
+import { precioPrecargado, precio } from './src/tarifas.js?v=202612040555';
+import { construirVista, filtrarYOrdenar, puntoEstadoVence, textoEstadoVence, validarAlumno, iniciales, colorPorId, nombreCompleto, } from './src/alumnos.js?v=202612040555';
+import { resumenHoy, clasesDelDia, clasesDeLaSemana } from './src/resumen.js?v=202612040555';
+import { registrarToqueFecha, mesDe } from './src/agenda.js?v=202612040555';
+import { primerDiaDeMes, diaSeleccionadoAlCargar } from './src/agenda-mes.js?v=202612040555';
+import { decisionDeGesto, decisionDeAperturaDeMenu, DURACION_TOQUE_LARGO, UMBRAL_MOVIMIENTO_GESTO, etiquetaProximoPaso } from './src/toque-clase.js?v=202612040555';
+import { destinoDeEnlace, vistaInicial, vistasActivas } from './src/navegacion.js?v=202612040555';
+import { pistaDeTira } from './src/scroll-pista.js?v=202612040555';
+import { actualizarBarra, estadoBarraInicial, debeReaparecerPorQuietud, REAPARECER_TRAS_MS, } from './src/barra-scroll.js?v=202612040555';
+import { ajustarLock, debeBloquearScroll, estiloSheet, debeCerrarPorToqueFuera, esToqueFuera, debeSuprimirClickTrasCierre, decisionCierreSheetsPorNavegacion, debeCerrarPorDeslizar, FRANJA_CIERRE, } from './src/sheets.js?v=202612040555';
+import { diaCorto, mesCorto, etiquetaDia, etiquetaDiaCompleta, etiquetaMes, fechaCorta, sumarDias, parseFecha, lunesDe, diasDelMes, esFechaValida, } from './src/fechas.js?v=202612040555';
+import { relojDelDispositivo, hoyLocal } from './src/reloj.js?v=202612040555';
+import { animar } from './src/movimiento.js?v=202612040555';
+import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, marcaEstadoDia, leyendaEstados } from './src/vista-v6.js?v=202612040555';
+import { CLAVE_PREFIJO, PREFIJO_POR_DEFECTO, prefijoEsValido, prefijoSeguro, conPrefijo } from './src/prefijo.js?v=202612040555';
+import { bloqueContacto } from './src/contacto.js?v=202612040555';
+import { textoCancelacion, destinos, resumenEnvio, linkTexto, linkAvisoCobro, linkAvisoSeguro, telefonoValido, } from './src/whatsapp.js?v=202612040555';
 /* ------------------------------------------------- estado persistente (local) */
 const reloj = relojDelDispositivo();
 /** Quién opera la app hoy: único dueño. En Fase 4 sale de la sesión. */
