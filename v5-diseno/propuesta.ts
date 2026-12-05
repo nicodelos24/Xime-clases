@@ -2771,9 +2771,9 @@ function pintarCobros() {
   for (const [selector, valor] of Object.entries(kpis)) $(`${selector} .kpi-valor`)!.textContent = valor;
   // Período (mes) que se está mirando: explícito en dos lugares (punto 2).
   const mesCobros = etiquetaMes(`${r.periodo}-01`);
+  // El mes se lee una sola vez, en el encabezado (.conteo): el hero no lo
+  // repite (hallazgo de la verificación: encabezado en tres renglones).
   $('#v-cobros .conteo')!.textContent = mesCobros.replace(/^./, (letra) => letra.toUpperCase());
-  const periodoHero = $('#v-cobros .cobros-hero-periodo');
-  if (periodoHero) periodoHero.textContent = mesCobros;
   // Jerarquía del mock: el rótulo nombra lo pendiente; el mes ya está
   // en el periodo de abajo y el cobrado, en el desglose.
   const rotuloPorCobrar = $('#v-cobros .cobros-hero-rotulo');

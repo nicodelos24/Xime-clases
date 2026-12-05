@@ -442,6 +442,35 @@ t('Cobros: la cifra protagonista es «Por cobrar» con el monto pendiente (mock)
   // El cobrado queda como dato secundario, en el desglose.
   assert.match(await p.locator('#v-cobros .cobros-desglose [data-estado="pagado"] dd').innerText(), /^\$\s?[\d.]+$/);
   assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /Cobrado en diciembre/);
+  // El mes se lee una sola vez, en el encabezado: el hero no lo repite.
+  assert.match((await p.locator('#v-cobros .conteo').innerText()).trim(), /diciembre 2026/i);
+  assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /diciembre 2026/i);
+  await p.context().close();
+});
+
+t('Clases a 320 px: la fila da ancho completo al grupo y no lo parte en tres renglones', async () => {
+  const p = await pagina({ ancho: 320, reducir: true });
+  await abrir(p, '#v-semana');
+  const geo = await p.evaluate(() => {
+    const fila = document.querySelector('#v-semana .linea .clase');
+    const datos = fila?.querySelector('.clase-datos');
+    const nombre = fila?.querySelector('.clase-nombre');
+    const chip = fila?.querySelector('.clase-acciones');
+    if (!fila || !datos || !nombre || !chip) return null;
+    const r = (el) => el.getBoundingClientRect();
+    return {
+      datos: Math.round(r(datos).width),
+      nombreAlto: Math.round(r(nombre).height),
+      lh: parseFloat(getComputedStyle(nombre).lineHeight),
+      chipTop: Math.round(r(chip).top),
+      datosTop: Math.round(r(datos).top),
+      filaAlto: Math.round(r(fila).height),
+    };
+  });
+  assert.ok(geo, 'hay fila de clase con datos');
+  assert.ok(geo.datos >= 200, `columna del grupo a ancho completo (${geo.datos}px)`);
+  assert.ok(geo.nombreAlto <= geo.lh * 1.6, `el grupo no se parte en tres renglones (${geo.nombreAlto}px / ${geo.lh})`);
+  assert.ok(geo.datosTop > geo.chipTop, 'hora y chip arriba, el grupo debajo');
   await p.context().close();
 });
 

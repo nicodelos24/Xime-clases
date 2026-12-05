@@ -355,7 +355,6 @@ html[data-tema] .mes-leyenda .ley-canc { width: 11px; height: 3px; border-radius
   width: 44px; height: 44px; border-radius: 14px; background: var(--c-aldia-fondo); color: var(--c-aldia-texto);
 }
 /* Período (mes) que se está mirando, explícito (punto 2 de claridad). */
-.cobros-hero-periodo { font: var(--w-semi) var(--t-pie)/1.2 var(--ff-texto); color: var(--c-marca-fuerte); margin-top: 2px; }
 .cobros-hero-rotulo { font: var(--w-semi) var(--t-pie)/1.2 var(--ff-texto); color: var(--c-texto-2); }
 /* Detalle del período junto al chip de Cobros (punto 2 de claridad). */
 .conteo-detalles { color: var(--c-texto-2); font-size: var(--t-pie); }
@@ -651,6 +650,16 @@ html[data-tema] #v-hoy .aviso { position: relative; margin-top: var(--e-3); flex
 #v-semana .linea .clase > .clase-alumnos > summary { display: flex; align-items: center; min-height: var(--toque-min, 44px); white-space: nowrap; }
 #v-semana .linea .clase > .clase-alumnos > ul { margin-top: 0; }
 @media (max-width: 360px) { #v-semana .linea .clase.cancelada .clase-datos { min-width: 0; } }
+/* A 320 px la columna del grupo queda entre la hora y el chip (63 px) y el
+   texto se parte en tres renglones («Grupo / Martes / A»). En pantallas
+   angostas la fila se reordena: hora + chip arriba, el grupo a ancho
+   completo debajo. Ningún control cambia de tamaño. */
+@media (max-width: 360px) {
+  #v-semana .linea .clase > .clase-hora { order: 1; }
+  #v-semana .linea .clase > .clase-acciones { order: 2; }
+  #v-semana .linea .clase > .clase-datos { order: 3; flex: 1 1 100%; }
+  #v-semana .linea .clase > .clase-alumnos { order: 4; }
+}
 
 /* =====================================================================
    Cobros · los cuatro estados con color y fondo tenue (misma regla de la
