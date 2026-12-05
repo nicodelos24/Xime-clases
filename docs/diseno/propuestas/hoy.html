@@ -2745,25 +2745,41 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 }
 </style>
 <style>/* Proporción y lectura del anillo v4 sobre la iluminación y el movimiento v6. */
-#v-hoy .hero-arriba { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--e-3); }
-#v-hoy .hero-estado-dia { margin-top: var(--e-1); font: var(--w-negrita) var(--t-titulo-s)/1.2 var(--ff-display); }
+#v-hoy .hero-arriba { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--e-3); }
+#v-hoy .hero-encabezado { width: 100%; }
+#v-hoy .hero-titulo { margin-top: var(--e-1); font-size: clamp(1.25rem, 6vw, 1.75rem); }
 #v-hoy .hero .hero-anillo { width: clamp(110px, 33vw, 128px); height: clamp(110px, 33vw, 128px); }
-#v-hoy .hero-cuerpo { margin-top: var(--e-3); }
-
-#v-hoy .hero-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e-1) var(--e-2); }
-#v-hoy .hero-cuerpo .hero-orden:not(:empty) { margin: 0; }
-#v-hoy .hero-titulo { margin-top: var(--e-2); }
+#v-hoy .hero-prox {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: clamp(6px, 2vw, 10px); min-height: 48px; padding: 8px clamp(8px, 2.8vw, 12px);
+  margin-top: var(--e-3); background: var(--c-hero-vidrio); border-color: var(--c-hero-vidrio-borde);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#v-hoy .hero-hora { font: var(--w-extra) var(--t-cuerpo)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
+#v-hoy .hero-grupo { font: var(--w-semi) var(--t-cuerpo-s)/1.2 var(--ff-texto); }
 #v-hoy .chip-estado-hoy { width: max-content; cursor: default; }
-#v-hoy .hero-estado-clase .chip-estado-hoy { min-height: 24px; }
+#v-hoy .hero-estado-clase .chip-estado-hoy { min-height: 26px; padding-inline: 8px; gap: 4px; }
 #v-hoy .hero-anillo :is(.anillo-fondo, .anillo-valor, .anillo-brillo) { stroke-width: 10; }
 #v-hoy .hero-anillo .anillo-valor { stroke: var(--c-hero-texto); }
-#v-hoy .hero-anillo .anillo-texto { display: grid; justify-items: center; gap: 2px; color: var(--c-hero-texto); }
+#v-hoy .hero-anillo .anillo-texto { display: flex; align-items: baseline; place-content: center; align-content: center; flex-wrap: wrap; gap: 4px; color: var(--c-hero-texto); }
 #v-hoy .hero-anillo .anillo-texto strong { font: var(--w-extra) clamp(1.5rem, 8vw, 2.125rem)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
-#v-hoy .hero-anillo .anillo-texto span { color: inherit; font: var(--w-semi) var(--t-pie)/1.1 var(--ff-texto); }
+#v-hoy .hero-anillo .anillo-texto span { color: var(--c-hero-texto-2); font: var(--w-semi) var(--t-cuerpo)/1 var(--ff-texto); }
 
-.mock-aclaracion { text-align: center; margin: var(--e-4) 0 0; color: var(--c-texto-2); font-size: var(--t-micro); }
-#v-hoy .hero-meta strong { font-weight: var(--w-negrita); }
-#v-hoy .mock-falta { display: inline-block; white-space: nowrap; }
+#v-hoy .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-tema] #v-hoy .kpi { min-width: 0; padding-inline: clamp(8px, 3vw, 12px); }
+#v-hoy .kpi-ico { border-radius: 50%; }
+#v-hoy .kpi-valor { font-size: clamp(1.05rem, 5.2vw, 1.35rem); white-space: nowrap; }
+html[data-tema] #v-hoy .kpi-punto { background: var(--kpi-color); }
+#v-hoy .kpi-cobrado { --kpi-color: var(--c-aldia-punto); }
+#v-hoy .kpi-por { --kpi-color: var(--c-porvencer-punto); }
+#v-hoy .kpi-vencen { --kpi-color: var(--c-peligro); }
+html[data-tema] #v-hoy .kpi-por .kpi-ico { background: var(--c-porvencer-fondo); color: var(--c-porvencer-texto); }
+html[data-tema] #v-hoy .kpi-vencen .kpi-ico { background: var(--c-vencida-fondo); color: var(--c-vencida-texto); }
+html[data-tema] #v-hoy .aviso { position: relative; margin-top: var(--e-3); flex-wrap: nowrap; }
+#v-hoy .aviso-texto { flex-basis: auto; }
+#v-hoy .aviso-enlace { color: inherit; font-weight: var(--w-negrita); text-decoration: underline; text-underline-offset: .17em; }
+#v-hoy .aviso-enlace::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-l); }
+#v-hoy .aviso-enlace:focus-visible::after { outline: 2px solid var(--c-foco); outline-offset: 2px; }
 #v-semana .agenda-titulo h2 { min-width: 0; }
 #v-semana .mock-rango { white-space: nowrap; }
 @media (max-width: 360px) {
@@ -2800,9 +2816,9 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
         <span class="hero-burbuja hero-burbuja-1" aria-hidden="true"></span>
         <span class="hero-burbuja hero-burbuja-2" aria-hidden="true"></span>
         <div class="hero-arriba">
-          <div>
+          <div class="hero-encabezado">
             <p class="hero-fecha"></p>
-            <p class="hero-estado-dia"></p>
+            <h2 class="hero-titulo" id="hero-titulo"></h2>
           </div>
           <div class="hero-anillo" role="img" aria-label="Progreso de las clases de hoy">
             <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
@@ -2813,10 +2829,39 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
             <div class="anillo-texto" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="hero-cuerpo">
-          <div class="hero-info"><p class="hero-orden"></p><span class="hero-estado-clase"></span></div>
-          <h2 class="hero-titulo" id="hero-titulo" tabindex="-1">Cargando tus clases…</h2>
-          <p class="hero-meta"></p>
+        <div class="hero-cuerpo hero-prox">
+          <time class="hero-hora"></time>
+          <span class="hero-grupo"></span>
+          <span class="hero-estado-clase"></span>
+        </div>
+      </article>
+
+      <div class="kpis">
+        <article class="kpi kpi-cobrado">
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
+          <p class="kpi-valor">$0</p>
+          <p class="kpi-titulo">Cobrado hoy</p>
+          <span class="kpi-punto" aria-hidden="true"></span>
+        </article>
+        <article class="kpi kpi-por">
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-reloj"/></svg></span>
+          <p class="kpi-valor">$84.000</p>
+          <p class="kpi-titulo">Por cobrar</p>
+          <span class="kpi-punto" aria-hidden="true"></span>
+        </article>
+        <article class="kpi kpi-vencen">
+          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
+          <p class="kpi-valor">1</p>
+          <p class="kpi-titulo">Vencen hoy</p>
+          <span class="kpi-punto" aria-hidden="true"></span>
+        </article>
+      </div>
+
+      <article class="aviso" aria-labelledby="aviso-titulo">
+        <span class="aviso-ico" aria-hidden="true"><svg class="ico" width="18" height="18"><use href="#i-alerta"/></svg></span>
+        <div class="aviso-texto">
+          <p id="aviso-titulo"><strong>1 mensualidad vence hoy</strong></p>
+          <p class="aviso-sub">Abril G. · <a class="aviso-enlace" href="cobros.html" data-mock-link="cobros.html">Ver en Cobros</a></p>
         </div>
       </article>
 
@@ -2827,43 +2872,7 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
         </div>
         <div class="hero-grupos"></div>
       </section>
-
-      <article class="aviso vacio" aria-labelledby="aviso-titulo">
-        <span class="aviso-ico" aria-hidden="true">
-          <svg class="ico aviso-ico-alerta" width="18" height="18"><use href="#i-alerta"/></svg>
-          <svg class="ico aviso-ico-ok" width="18" height="18"><use href="#i-check"/></svg>
-        </span>
-        <div class="aviso-texto">
-          <p id="aviso-titulo"><strong>0 mensualidades vencen hoy</strong></p>
-          <p class="aviso-sub">No hay vencimientos para hoy</p>
-        </div>
-        <!-- Hallazgo 3: enlace real (antes texto suelto en un <article>). -->
-        <a class="aviso-link" href="#v-cobros" hidden>Ver en Cobros<svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-der"/></svg></a>
-      </article>
-
-      <div class="kpis">
-        <article class="kpi kpi-cobrado">
-          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-cobros"/></svg></span>
-          <p class="kpi-valor">$ 1.800</p>
-          <p class="kpi-titulo">Cobrado hoy</p>
-          <span class="kpi-punto" aria-hidden="true"><i></i></span>
-        </article>
-        <article class="kpi kpi-por">
-          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-reloj"/></svg></span>
-          <p class="kpi-valor">$ 2.400</p>
-          <p class="kpi-titulo">Por cobrar</p>
-          <!-- Qué entra y qué no: deuda cobrable hoy (vencida o que vence hoy). -->
-          <p class="kpi-nota">Vencida o vence hoy</p>
-          <span class="kpi-punto" aria-hidden="true"><i></i></span>
-        </article>
-        <article class="kpi kpi-vencen">
-          <span class="kpi-ico" aria-hidden="true"><svg class="ico" width="16" height="16"><use href="#i-alerta"/></svg></span>
-          <p class="kpi-valor">0</p>
-          <p class="kpi-titulo">Vencen hoy</p>
-          <span class="kpi-punto" aria-hidden="true"><i></i></span>
-        </article>
-      </div>
-    </section><p class="mock-aclaracion">Referencia visual · datos ficticios</p></main>
+    </section></main>
 <nav class="tabbar" aria-label="Principal">
     <a href="mock-hoy.html" data-mock-link="mock-hoy.html" class="tab activo" aria-current="page"><span class="tab-ico"><svg class="ico" width="21" height="21"><use href="#i-sol"/></svg></span>Hoy</a>
     <a href="mock-clases-alumnos.html" data-mock-link="mock-clases-alumnos.html" class="tab"><span class="tab-ico"><svg class="ico" width="21" height="21"><use href="#i-agenda"/></svg></span>Clases</a>
@@ -2928,11 +2937,10 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 // Datos ficticios. No carga la aplicación ni persiste cambios.
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-// La muestra empieza a las 14:25 y avanza al ritmo del reloj al abrirla.
+// La muestra empieza a las 10:59 y avanza al ritmo del reloj al abrirla.
 const inicioDemo = Date.now();
-const fixture = [
-  ['11:00','12:00','Grupo Intermedio',3], ['15:00','16:00','Grupo Inicial',5], ['18:00','19:00','Grupo Avanzado',4]
-].map(([time,end,name,count],id)=>({time,end,name,count,id,start:Number(time.slice(0,2))*60+Number(time.slice(3))}));
+const inicioMinuto = 10*60+59;
+const fixture = [{id:0,time:'11:00',name:'Grupo Sábado',start:11*60}];
 const icons = (name,size=13,cls='ico') => `<svg class="${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 function chip(dada){return `<span class="chip chip-estado-hoy ${dada?'chip-dada':'chip-por-dar'}">${icons(dada?'check':'reloj')}${dada?'Dada':'Por dar'}</span>`;}
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2956,7 +2964,10 @@ function notice(message){
 const sampleNotice='Control de referencia: solo se simulan Hoy y Clases.';
 all('[data-solo-referencia]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();notice(sampleNotice);}));
 let arc=2*Math.PI*38, previous=arc, first=true, prevKey=null;
-function play(el,frames,opts){if(!reduce()){el.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());el.animate(frames,opts);}}
+function play(el,frames,opts){
+ el.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());
+ if(!reduce())el.animate(frames,opts);
+}
 function paintRing(done,total){
  const val=$('.anillo-valor'), flash=$('.anillo-brillo');
  const off=arc*(1-(total?done/total:0));
@@ -2970,27 +2981,33 @@ function paintRing(done,total){
  }
  previous=off;first=false;
  $('.hero-anillo').setAttribute('aria-label',`${done} de ${total} clases dadas`);
- const n=$('.anillo-texto'), value=`<strong>${done}/${total}</strong><span>dadas</span>`;
+ const n=$('.anillo-texto'), value=`<strong>${done}</strong><span>/ ${total}</span>`;
  if(n.innerHTML!==value){n.innerHTML=value;n.classList.remove('cambia');void n.offsetWidth;n.classList.add('cambia');}
 }
 let minutoPintado = -1;
 function hoy(){
- const minuto=14*60+25+Math.max(0, Math.floor((Date.now()-inicioDemo)/60000));
+ const minuto=inicioMinuto+Math.max(0, Math.floor((Date.now()-inicioDemo)/60000));
  if(minuto===minutoPintado)return;
  minutoPintado=minuto;
  const total=fixture.length, pending=fixture.filter(c=>c.start>minuto), done=total-pending.length;
  const proxima=pending[0], c=proxima ?? fixture.at(-1), key=proxima?.id ?? 'completo';
  const hero=$('.hero'), body=$('.hero-cuerpo');
  hero.dataset.estado=proxima?'proxima':'completo';
- $('.hero-fecha').textContent='Viernes 4 de diciembre';
- $('.hero-estado-dia').textContent=proxima?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'Día completo';
- $('.hero-orden').textContent=`${proxima?'Próxima':'Última'} · ${c.time}`;
+ $('.hero-fecha').textContent='Sábado 28 de noviembre';
+ $('.hero-titulo').textContent=proxima?'1 clase grupal por dar':'Día completo';
+ const hora=$('.hero-hora');
+ hora.dateTime=hora.textContent=c.time;
+ $('.hero-grupo').textContent=c.name;
  $('.hero-estado-clase').innerHTML=chip(!proxima);
- $('.hero-titulo').textContent=c.name;
- const faltan=c.start-minuto, horas=Math.floor(faltan/60), minutos=faltan%60;
- const falta=proxima?` · <strong class="mock-falta">En ${horas?`${horas} h${minutos?' ':''}`:''}${minutos?`${minutos} min`:''}</strong>`:'';
- $('.hero-meta').innerHTML=`<strong>${c.time} – ${c.end}</strong> · ${c.count} alumnas${falta}`;
- if(prevKey!==null && prevKey!==key){body.classList.remove('cambia');void body.offsetWidth;body.classList.add('cambia');hero.classList.toggle('festeja',!proxima);}
+ if(prevKey!==null && prevKey!==key){
+  body.classList.remove('cambia');void body.offsetWidth;body.classList.add('cambia');
+  hero.classList.toggle('festeja',!proxima);
+  play($('.hero-burbuja-1'),[
+   {transform:'scale(1)',opacity:1},
+   {transform:'translate(-6px, 6px) scale(1.28)',opacity:.76,offset:.42},
+   {transform:'scale(1)',opacity:1}
+  ],{duration:900,easing:'cubic-bezier(.22,.9,.36,1.02)'});
+ }
  prevKey=key;
  $('.hero-frase').textContent=pending.length?`${pending.length} ${pending.length===1?'clase por dar':'clases por dar'}`:'No quedan clases por dar';
  $('.hero-grupos').innerHTML=fixture.map(x=>`<div class="grupo"><span class="grupo-hora">${x.time}</span><span class="grupo-nombre">${x.name}</span>${chip(x.start<=minuto)}</div>`).join('');
