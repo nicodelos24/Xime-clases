@@ -10,7 +10,7 @@
  *
  * Sin DOM y sin reloj: solo texto y URL, para poder probarlo.
  */
-import { conPrefijo, telefonoEsValido, PREFIJO_POR_DEFECTO } from './prefijo.js?v=202612040555';
+import { conPrefijo, telefonoEsValido, PREFIJO_POR_DEFECTO } from './prefijo.js?v=202612051929';
 /** Aviso único para un teléfono con formato inseguro o incompleto. */
 export const ERROR_CONTACTO = 'Revisá el teléfono: solo números y los signos +, espacios, guiones y paréntesis.';
 /**

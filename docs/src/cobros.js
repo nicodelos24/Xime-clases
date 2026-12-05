@@ -1,5 +1,5 @@
-import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612040555';
-import { precio } from './tarifas.js?v=202612040555';
+import { diasDeFecha, diasDelMes, esFechaValida, parseFecha } from './fechas.js?v=202612051929';
+import { precio } from './tarifas.js?v=202612051929';
 function textoNoVacio(valor) {
     return typeof valor === 'string' && valor.trim().length > 0;
 }
@@ -130,22 +130,6 @@ export function anularPago(pagos, id, datos) {
         throw new Error('Fecha de anulación inválida');
     return pagos.map((p) => p === pago ? { ...p, anulado: { ...datos, motivo } } : p);
 }
-export function filtrarCobros(filas, estado, diasAviso = 7) {
-    if (estado === 'todos')
-        return [...filas];
-    const out = filas.filter((f) => {
-        if (estado === 'pagado')
-            return f.pago != null;
-        if (f.pago)
-            return false;
-        if (estado === 'deben')
-            return f.dias <= diasAviso;
-        if (estado === 'vencido')
-            return f.dias < 0;
-        return f.dias >= 0 && f.dias <= diasAviso;
-    });
-    return out;
-}
 /**
  * Orden elegido: por vencimiento (vencidos primero, el más atrasado arriba;
  * luego hoy y lo por vencer por días) o por alumno (A→Z). El orden no depende
@@ -243,6 +227,10 @@ export function resumenCobros(alumnos, pagos, hoy, diasAviso = 7) {
     return {
         periodo, filas, vencenHoy,
         avisos: pendientes.filter((f) => f.dias >= 0 && f.dias <= diasAviso),
+        // Desglose por estado del período (card aprobado de Cobros): vencido,
+        // vence hoy y cobrado, en importes. Mismo alcance que `porCobrar`.
+        vencido: pendientes.filter((f) => f.dias < 0).reduce((total, f) => total + f.alumno.montoUYU, 0),
+        venceHoy: vencenHoy.reduce((total, f) => total + f.alumno.montoUYU, 0),
         // «Por cobrar» = deuda cobrable HOY: vencida (dias < 0), del período en
         // curso (periodo === hoy.slice(0, 7)) o que vence hoy (dias === 0). Lo que
         // vence en un mes futuro todavía no es cobrable: la lista entera (filas)

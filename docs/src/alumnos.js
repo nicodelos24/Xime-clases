@@ -11,7 +11,7 @@
  * tutor/contacto como campo opcional no habilitado. Ninguna pantalla lo pide
  * para dar de alta; si se completa, es un dato sintético más de la ficha.
  */
-import { telefonoEsValido } from './prefijo.js?v=202612040555';
+import { telefonoEsValido } from './prefijo.js?v=202612051929';
 /** Grupos existentes de la demo (seleccionables, sin crear grupos nuevos). */
 export const GRUPOS_DEMO = ['Martes A', 'Martes B', 'Viernes', 'Lunes', 'Sábado'];
 export const COLORES = ['avatar', 'avatar-2', 'avatar-3', 'avatar-4', 'avatar-5', 'avatar-6'];
