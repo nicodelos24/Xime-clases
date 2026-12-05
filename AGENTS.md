@@ -31,6 +31,11 @@ Todo lo demás es accesorio. En particular: **no inventar llamadas a la acción 
 acciones que la app hace sola (el botón «Marcar como dada» del rediseño de Hoy fue inventado por
 los agentes, no lo pidió el dueño, y no debe dominar la pantalla).
 
+**El único control de estado es el chip, y es discreto** (decisión del dueño, 2026-12-05): el chip
+de estado («Por dar» / «Dada» / «Cancelada») **responde** — un toque lo pasa al estado siguiente y una
+pulsación larga abre el mismo menú emergente que usa Clases. Vale en el hero de Hoy y en cada fila.
+No es una acción principal de la app: mantiene su tamaño chico y no reemplaza la marca automática.
+
 **Nada de texto instructivo.** La app se entiende **mirándola**: el color, el tamaño y la posición
 cargan con el significado. Una frase que explica lo que la pantalla ya muestra —«tocá una cuota
 para ver el detalle», «del período indicado arriba, solo las cuotas vencidas…», «el calendario
