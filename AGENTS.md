@@ -31,6 +31,12 @@ Todo lo demás es accesorio. En particular: **no inventar llamadas a la acción 
 acciones que la app hace sola (el botón «Marcar como dada» del rediseño de Hoy fue inventado por
 los agentes, no lo pidió el dueño, y no debe dominar la pantalla).
 
+**Nada de texto instructivo.** La app se entiende **mirándola**: el color, el tamaño y la posición
+cargan con el significado. Una frase que explica lo que la pantalla ya muestra —«tocá una cuota
+para ver el detalle», «del período indicado arriba, solo las cuotas vencidas…», «el calendario
+agrupa por vencimiento»— es ruido y se saca. Si al limpiar algo queda ambiguo, se resuelve con
+color, ícono o jerarquía, **nunca agregando otra frase**.
+
 ---
 
 ## Flujo de trabajo en Hermes (vigente — reemplaza el canal APX de arriba)
