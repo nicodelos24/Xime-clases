@@ -292,20 +292,20 @@ html[data-tema="claro"] .sun,html[data-tema="oscuro"] .moon{display:none}
 .currency{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--c-borde);border-radius:var(--r-xs);padding:4px 6px;color:var(--c-texto-2);font:var(--w-negrita) var(--t-micro)/1 var(--ff-texto)}
 .currency .ico{width:12px;height:12px}
 .amount{color:var(--c-texto);font:var(--w-extra) clamp(2.25rem,11vw,2.875rem)/1.08 var(--ff-display);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:3px 0 4px}
-.scope{color:var(--c-texto-2);font:var(--w-medio) var(--t-pie)/1.3 var(--ff-texto)}
+
 .breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:var(--e-3);border-top:1px solid var(--c-borde);padding-top:var(--e-3)}
 .breakdown div:first-child,.breakdown div:nth-child(2){border-right:1px solid var(--c-borde);padding-right:4px}
 .breakdown dt{min-block-size:2.4em;font:var(--w-semi) var(--t-micro)/1.2 var(--ff-texto);color:var(--si)}
 .breakdown dd{font:var(--w-extra) var(--t-cuerpo)/1.2 var(--ff-display);margin-top:var(--e-1);white-space:nowrap;letter-spacing:var(--tr-display);font-variant-numeric:tabular-nums}
 .breakdown dd{color:var(--si)}
-.later-note{color:var(--c-texto-2);font-size:var(--t-micro);margin:var(--e-2) 4px 0}
+
 .modes{grid-template-columns:repeat(3,minmax(0,1fr));margin:var(--e-4) 0 var(--e-3)}
 .modes button{min-height:44px;font:var(--w-negrita) var(--t-pie)/1 var(--ff-texto)}
 .modes .ico{width:15px;height:15px;margin-right:4px}
 .selection-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 4px var(--e-2)}
 .selection-head h2{font:var(--w-extra) var(--t-titulo-s)/1.2 var(--ff-display);letter-spacing:var(--tr-display)}
 .selection-head p{font:var(--w-semi) var(--t-micro)/1.25 var(--ff-texto);color:var(--c-texto-2)}
-.list-help{margin:0 4px var(--e-2);font:var(--w-medio) var(--t-micro)/1.25 var(--ff-texto);color:var(--c-texto-2)}
+
 .ledger{display:grid;gap:var(--e-2);list-style:none;padding:0}
 .charge{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px var(--e-2);align-items:center;text-align:left;padding:10px var(--e-3);min-height:72px;background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-m);box-shadow:var(--sh-reposo)}
 .charge:hover{border-color:var(--c-borde-control)}
@@ -340,7 +340,7 @@ html[data-tema="oscuro"] [data-state="late"]{--sf:#432820;--si:#FFB9A6;--sp:#F68
 .date-cell[aria-pressed="true"]{background:var(--c-marca-suave);color:var(--c-marca-fuerte);border-color:var(--c-marca-suave-hover)}
 .date-cell[aria-current="date"] .date-label{text-decoration:underline;text-underline-offset:3px}
 .marker{min-height:10px;color:var(--si,var(--c-texto-2));display:grid;place-items:center}.marker .ico{width:11px;height:11px;stroke-width:2.25}
-.calendar-help{font:var(--w-medio) var(--t-micro)/1.30 var(--ff-texto);color:var(--c-texto-2);margin:var(--e-2) 4px 0}
+
 .empty{padding:var(--e-3);background:var(--c-superficie);border:1px solid var(--c-borde);border-radius:var(--r-m);font-size:var(--t-pie);color:var(--c-texto-2)}
 .demo-foot{text-align:center;margin:var(--e-3) 0 0;color:var(--c-texto-2);font:var(--w-medio) var(--t-micro)/1.2 var(--ff-texto)}
 .footer{margin-top:var(--e-2);padding:var(--e-2) 0 max(var(--e-2),env(safe-area-inset-bottom))}
@@ -382,13 +382,13 @@ dialog::backdrop{background:var(--c-velo)}
 <main>
 <section aria-labelledby="periodo-titulo">
 <div class="period-head"><h2 class="section-label" id="periodo-titulo" aria-live="polite">Cuota · Noviembre 2026</h2><p class="cutoff">Al <time datetime="2026-12-04">4 dic 2026</time></p></div>
-<section class="totals" aria-labelledby="saldo-titulo" aria-describedby="alcance">
+<section class="totals" aria-labelledby="saldo-titulo">
  <div class="totals-head"><h2 class="totals-title" id="saldo-titulo">Por cobrar</h2><span class="currency" aria-label="Pesos uruguayos"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>UYU</span></div>
  <p class="amount" id="por-cobrar">$ 3.400</p>
- <p class="scope" id="alcance">Del período indicado arriba, solo las cuotas vencidas o que vencen hoy.</p>
+
  <dl class="breakdown"><div data-state="late"><dt>Vencido</dt><dd id="vencido"></dd></div><div data-state="today"><dt>Vence hoy</dt><dd id="hoy"></dd></div><div class="received" data-state="paid"><dt>Cobrado del período</dt><dd id="cobrado"></dd></div></dl>
 </section>
-<p class="later-note" id="proximos"></p>
+
 </section>
 <div class="modes" role="group" aria-label="Vista de cobros">
  <button type="button" data-mode="list" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Lista</button>
@@ -398,15 +398,15 @@ dialog::backdrop{background:var(--c-velo)}
 <section class="calendar" id="calendario" aria-labelledby="cal-titulo" hidden>
  <div class="calendar-top"><button class="arrow previous" id="prev" type="button" aria-label="Ir al período anterior del calendario"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button><h2 id="cal-titulo"></h2><button class="arrow" id="next" type="button" aria-label="Ir al período siguiente del calendario"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button></div>
  <div class="calendar-grid"><div class="date-grid" id="dow" aria-hidden="true"></div><div class="date-grid" id="fechas" role="group" aria-label="Seleccionar fecha de vencimiento"></div></div>
- <p class="calendar-help">El calendario agrupa por vencimiento. Los importes y estados aparecen debajo, en el día seleccionado.</p>
+
 </section>
 <div class="confirm" role="status" id="confirmacion"></div>
 <section aria-labelledby="lista-titulo">
  <div class="selection-head"><h2 id="lista-titulo">Mensualidades</h2><p id="lista-total"></p></div>
- <p class="list-help" id="lista-ayuda">Tocá una cuota para ver el detalle o registrar un pago.</p>
+
  <ul class="ledger" id="lista"></ul>
 </section>
-<p class="demo-foot">Vista de ejemplo · importes y nombres ficticios</p>
+
 </main>
 <footer class="footer"><nav class="tabs" aria-label="Pestañas ilustrativas: solo Cobros está disponible"><span><svg class="ico" aria-hidden="true"><use href="#i-sol"/></svg>Hoy</span><span><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg>Clases</span><span><svg class="ico" aria-hidden="true"><use href="#i-alumnos"/></svg>Alumnos</span><span aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-cobros"/></svg>Cobros</span></nav></footer>
 </div>
@@ -456,15 +456,15 @@ const plus=rs=>rs.reduce((a,r)=>a+r.amount,0);
 function renderTotals(){
  $('periodo-titulo').textContent=`Cuota · ${monthName(period)}`;
  const group=records(),sum=s=>plus(group.filter(r=>state(r)===s));
- const late=sum('late'), due=sum('today'),future=sum('future');
+ const late=sum('late'), due=sum('today');
  $('por-cobrar').textContent=money(late+due);$('vencido').textContent=money(late);$('hoy').textContent=money(due);$('cobrado').textContent=money(sum('paid'));
- $('proximos').textContent=`Vencimientos futuros: ${money(future)} · fuera de «Por cobrar».`;
+
 }
 function renderList(){
  const data=records().filter(r=>mode==='list'||r.due===chosen).sort((a,b)=>rank[state(a)]-rank[state(b)]||a.due.localeCompare(b.due));
  $('lista-titulo').textContent=mode==='list'?'Mensualidades':`Vencimientos · ${short(chosen)}`;
  $('lista-total').textContent=`${data.length} ${data.length===1?'cuota':'cuotas'}`;
- $('lista-ayuda').hidden=!data.length;
+
  $('lista').innerHTML=data.length?data.map(r=>{
    const s=state(r), caption=r.paid?`Registrado el ${short(r.paid)}`:s==='late'?`Venció el ${short(r.due)}`:`Vence el ${short(r.due)}`;
    return `<li><button type="button" class="charge${recent===r.id?' recent':''}" data-id="${r.id}" data-state="${s}" aria-haspopup="dialog"><span class="person">${r.name}</span><span class="line-money">${money(r.amount)}</span><span class="line-date">${caption}</span>${badge(s)}</button></li>`;
