@@ -427,7 +427,7 @@ t('Clases a 320px: el desplegable baja a su propio renglón, sin partir el rótu
 });
 
 /* ------------------------------------------------- Cobros: número + urgencia */
-t('Cobros: lo cobrado del mes es el número protagonista', async () => {
+t('Cobros: la cifra protagonista es «Por cobrar» con el monto pendiente (mock)', async () => {
   const p = await pagina();
   await abrir(p, '#v-cobros');
   const cifra = p.locator('#v-cobros .cobros-cifra');
@@ -435,7 +435,13 @@ t('Cobros: lo cobrado del mes es el número protagonista', async () => {
   assert.match(await cifra.innerText(), /^\$\s?[\d.]+$/);
   const px = await cifra.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   assert.ok(px >= 32, `cifra protagonista (${px}px)`);
-  assert.match(await p.locator('#v-cobros .cobros-hero').innerText(), /Cobrado en diciembre/);
+  assert.match((await p.locator('#v-cobros .cobros-hero-rotulo').innerText()).trim(), /^Por cobrar$/);
+  // Coherente con el KPI «Por cobrar» de Hoy: mismo resumen, mismo importe.
+  const kpiHoy = await p.locator('#v-hoy .kpi-por .kpi-valor').evaluate((el) => el.textContent ?? '');
+  assert.equal((await cifra.innerText()).trim(), kpiHoy.trim(), 'la cifra = el pendiente del resumen');
+  // El cobrado queda como dato secundario, en el desglose.
+  assert.match(await p.locator('#v-cobros .cobros-desglose [data-estado="pagado"] dd').innerText(), /^\$\s?[\d.]+$/);
+  assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /Cobrado en diciembre/);
   await p.context().close();
 });
 
@@ -635,6 +641,12 @@ t('Historial vacío y Cobros sin alumnos usan el mismo componente de vacío', as
   const p = await pagina({ estado: { version: 2, clases: [], alumnos: [], pagos: [], rutinas: [] } });
   await abrir(p, '#v-cobros');
   assert.match(await p.locator('#lista-cobros .vacio').innerText(), /Todavía no hay cobros/);
+  // Con todo en cero la cifra no queda como un «$0» enorme sin contexto:
+  // el estado ocupa su lugar, en tamaño chico.
+  const cifra = p.locator('#v-cobros .cobros-cifra');
+  assert.equal((await cifra.innerText()).trim(), 'Sin deuda por cobrar');
+  const px = await cifra.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(px < 32, `sin cifra enorme en el vacío (${px}px)`);
   await p.click('#abrir-historial');
   const dlg = p.getByRole('dialog', { name: 'Historial de pagos' });
   await dlg.waitFor();

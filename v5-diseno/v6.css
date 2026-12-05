@@ -363,6 +363,9 @@ html[data-tema] .mes-leyenda .ley-canc { width: 11px; height: 3px; border-radius
   margin-top: var(--e-2); font: var(--w-extra) var(--t-cifra)/1 var(--ff-display); letter-spacing: var(--tr-display);
   font-variant-numeric: tabular-nums; color: var(--c-texto);
 }
+/* Sin deuda: el estado ocupa el lugar de la cifra, en su tamaño — nunca
+   un «$0» enorme sin contexto (hallazgo de la re-verificación). */
+.cobros-cifra-estado { font: var(--w-negrita) var(--t-titulo)/1.3 var(--ff-texto); letter-spacing: normal; color: var(--c-aldia-texto); }
 .cobros-hero-pie { display: flex; flex-wrap: wrap; gap: 4px var(--e-4); margin-top: var(--e-3); color: var(--c-texto-2); font-size: var(--t-pie); }
 .cobros-hero-pie b { color: var(--c-texto); font-weight: var(--w-extra); font-variant-numeric: tabular-nums; }
 .cobros-hero-pie .kpi-vencen .kpi-valor { font: inherit; font-weight: var(--w-extra); }

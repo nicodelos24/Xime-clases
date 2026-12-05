@@ -2765,7 +2765,7 @@ function pintarCobros() {
   const r = verCobros();
   const kpis: Record<string, string> = {
     '#v-hoy .kpi-cobrado': uyu(r.cobradoHoy), '#v-hoy .kpi-por': uyu(r.porCobrar),
-    '#v-hoy .kpi-vencen': String(r.vencenHoy.length), '#v-cobros .kpi-cobrado': uyu(r.cobradoMes),
+    '#v-hoy .kpi-vencen': String(r.vencenHoy.length),
     '#v-cobros .kpi-vencen': String(r.vencenHoy.length),
   };
   for (const [selector, valor] of Object.entries(kpis)) $(`${selector} .kpi-valor`)!.textContent = valor;
@@ -2774,8 +2774,10 @@ function pintarCobros() {
   $('#v-cobros .conteo')!.textContent = mesCobros.replace(/^./, (letra) => letra.toUpperCase());
   const periodoHero = $('#v-cobros .cobros-hero-periodo');
   if (periodoHero) periodoHero.textContent = mesCobros;
-  const rotuloCobrado = $('#v-cobros .cobros-hero-rotulo');
-  if (rotuloCobrado) rotuloCobrado.textContent = `Cobrado en ${mesCobros.replace(/\s+\d{4}$/, '').toLowerCase()}`;
+  // Jerarquía del mock: el rótulo nombra lo pendiente; el mes ya está
+  // en el periodo de abajo y el cobrado, en el desglose.
+  const rotuloPorCobrar = $('#v-cobros .cobros-hero-rotulo');
+  if (rotuloPorCobrar) rotuloPorCobrar.textContent = 'Por cobrar';
   const n = r.vencenHoy.length;
   // Estado vacío = información neutra, no alerta ámbar (sin vencimientos no hay nada que alertar).
   $('#v-hoy .aviso')!.classList.toggle('vacio', n === 0);
@@ -2928,6 +2930,14 @@ function pintarCobros() {
   pintarDesglose('#v-cobros .desglose-vencido', r.vencido);
   pintarDesglose('#v-cobros .desglose-hoy', r.venceHoy);
   pintarDesglose('#v-cobros .desglose-cobrado', r.cobradoMes);
+  // Cifra protagonista: lo que falta cobrar (mock). Con todo en cero no
+  // queda un «$0» enorme sin contexto: manda el estado, en su tamaño.
+  const cifraHero = $('#v-cobros .cobros-cifra');
+  if (cifraHero) {
+    const sinDeuda = r.porCobrar === 0;
+    cifraHero.textContent = sinDeuda ? 'Sin deuda por cobrar' : uyu(r.porCobrar);
+    cifraHero.classList.toggle('cobros-cifra-estado', sinDeuda);
+  }
   // Vista Mes/Semana (pedido de Nico 26/11 y 27/11): la leyenda se pinta siempre
   // y el calendario solo cuando está visible; `aplicarModoCobros` lo repinta al cambiar.
   pintarLeyendaCobros();
