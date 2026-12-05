@@ -121,7 +121,7 @@ export type Vacio = {
   icono: string;
   titulo: string;
   texto: string;
-  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'limpiar-filtro-cobros' | 'ir-agendar' | null;
+  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'ir-agendar' | null;
   etiqueta: string | null;
 };
 
@@ -140,13 +140,13 @@ export function vacioAlumnos(e: { total: number; busqueda: string; filtros: numb
   return { icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.', accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros' };
 }
 
-/** Cobros: sin nada que cobrar, o con un filtro que dejó la lista vacía. */
-export function vacioCobros(e: { total: number; filtroActivo: boolean }): Vacio | null {
-  if (e.total === 0) {
-    return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
-  }
-  if (e.filtroActivo) {
-    return { icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.', accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos' };
+/**
+ * Cobros: sin nada que cobrar. Título y acción, sin frase explicativa — la
+ * app se entiende sin leer (hallazgo 4 de la revisión prepublicación).
+ */
+export function vacioCobros(total: number): Vacio | null {
+  if (total === 0) {
+    return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: '', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
   }
   return null;
 }

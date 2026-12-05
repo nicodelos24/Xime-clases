@@ -33,6 +33,10 @@ html.con-sheet, body.con-sheet {
   touch-action: none;
 }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; }
+/* La nav fija (70 px de alto + 14 px del borde) vive sobre el contenido:
+   el scroll reservado evita que teclado, anclas o scrollIntoView dejen un
+   control debajo de ella. Solo afecta a cómo se desplaza, no al layout. */
+html { scroll-padding-bottom: calc(70px + 14px + 16px + env(safe-area-inset-bottom)); }
 /* En móvil el contenido conserva el margen lateral del panel; solo sube arriba. */
 @media (max-width: 430px) {
   body { padding: 22px var(--margen-panel) calc(97px + env(safe-area-inset-bottom)); }

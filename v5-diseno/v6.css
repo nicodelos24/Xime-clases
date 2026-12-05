@@ -618,7 +618,7 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
 }
 #v-hoy .hero-prox[hidden] { display: none; }
 #v-hoy .hero-hora { font: var(--w-extra) var(--t-cuerpo)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
-#v-hoy .hero-grupo { font: var(--w-semi) var(--t-cuerpo-s)/1.2 var(--ff-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v-hoy .hero-grupo { font: var(--w-semi) var(--t-cuerpo-s)/1.2 var(--ff-texto); overflow-wrap: break-word; }
 #v-hoy .hero-estado-clase { justify-self: end; }
 #v-hoy .hero-estado-clase .chip { min-height: 26px; padding-inline: 8px; gap: 4px; cursor: default; }
 #v-hoy .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -679,3 +679,20 @@ html[data-tema="oscuro"] .cobro-tarjeta.vencido { border-left-color: #F68B72; }
 html[data-tema="oscuro"] .cobro-tarjeta.vencido .cobro-tarjeta-estado { background: #432820; color: #FFB9A6; }
 html[data-tema] .cobro-tarjeta.porvencer { border-left-color: var(--c-porclase-texto); }
 html[data-tema] .cobro-tarjeta.porvencer .cobro-tarjeta-estado { background: var(--c-porclase-fondo); color: var(--c-porclase-texto); }
+
+/* =====================================================================
+   Cobros · desglose por estado del período (card del mock aprobado):
+   tres columnas — Vencido, Vence hoy, Cobrado del período — con el
+   color de cada estado. Mismo molde que .breakdown del mock; el color
+   carga el dato, sin frase explicativa.
+   ===================================================================== */
+.cobros-desglose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: var(--e-3); border-top: 1px solid var(--c-borde); padding-top: var(--e-3); }
+.cobros-desglose div { --si: var(--c-texto-2); min-width: 0; }
+.cobros-desglose div:first-child, .cobros-desglose div:nth-child(2) { border-right: 1px solid var(--c-borde); padding-right: 4px; }
+.cobros-desglose dt { min-block-size: 2.4em; font: var(--w-semi) var(--t-micro)/1.2 var(--ff-texto); color: var(--si); }
+.cobros-desglose dd { font: var(--w-extra) var(--t-cuerpo)/1.2 var(--ff-display); margin-top: var(--e-1); white-space: nowrap; letter-spacing: var(--tr-display); font-variant-numeric: tabular-nums; color: var(--si); }
+.cobros-desglose [data-estado="vencido"] { --si: #873725; }
+.cobros-desglose [data-estado="hoy"] { --si: var(--c-porvencer-texto); }
+.cobros-desglose [data-estado="pagado"] { --si: var(--c-aldia-texto); }
+html[data-tema="oscuro"] .cobros-desglose [data-estado="vencido"] { --si: #FFB9A6; }
+@media (max-width: 360px) { .cobros-desglose { gap: 4px; } .cobros-desglose dd { font-size: var(--t-cuerpo-s); } }

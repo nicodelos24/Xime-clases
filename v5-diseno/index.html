@@ -230,6 +230,13 @@
           <span class="kpi-vencen"><b class="kpi-valor">—</b> vencen hoy</span>
           <span class="cobros-hero-deben"></span>
         </p>
+        <!-- Desglose por estado del período (mock aprobado): tres montos,
+             sin frase explicativa — el color de cada estado carga el dato. -->
+        <dl class="cobros-desglose">
+          <div data-estado="vencido"><dt>Vencido</dt><dd class="desglose-vencido">—</dd></div>
+          <div data-estado="hoy"><dt>Vence hoy</dt><dd class="desglose-hoy">—</dd></div>
+          <div data-estado="pagado"><dt>Cobrado del período</dt><dd class="desglose-cobrado">—</dd></div>
+        </dl>
       </section>
       <div class="cobros-modos" role="group" aria-label="Vista de cobros">
         <button class="cobros-modo activo" data-modo="lista" type="button" aria-pressed="true">Lista</button>
@@ -261,15 +268,6 @@
         <ol class="linea linea-cobros" id="linea-cobros-mes"></ol>
       </div>
       <div id="v-cobros-lista">
-      <div class="filtros" id="filtros-cobros" role="group" aria-label="Filtrar y ordenar cobros">
-        <button class="f-chip activo" data-todos type="button" aria-pressed="true">Todos</button>
-        <button class="f-chip" data-estado="deben" type="button" aria-pressed="false">Deben <span class="n"></span></button>
-        <button class="f-chip" data-estado="vencido" type="button" aria-pressed="false">Vencido</button>
-        <button class="f-chip" data-estado="porvencer" type="button" aria-pressed="false">Por vencer</button>
-        <button class="f-chip" data-estado="pagado" type="button" aria-pressed="false">Pagado</button>
-        <button class="f-chip" data-orden-cobro="vencimiento" type="button" aria-pressed="false">Vencimiento</button>
-        <button class="f-chip" data-orden-cobro="alumno" type="button" aria-pressed="false">Alumno</button>
-      </div>
       <ul class="lista-cobros" id="lista-cobros"></ul>
       </div>
     </section>

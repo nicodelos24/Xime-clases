@@ -145,31 +145,14 @@ export function anularPago(pagos: readonly Pago[], id: string, datos: Anulacion)
  * acotan; «Pagado» es lo liquidado del período. Se devuelven TODAS las filas
  * sin filtrar cuando no hay estado: la lista base no cambia.
  */
-export type EstadoCobro = 'todos' | 'deben' | 'vencido' | 'porvencer' | 'pagado';
 export type OrdenCobro = 'vencimiento' | 'alumno';
 
-/** La forma mínima que usan filtro y orden; `resumenCobros` la cumple. */
+/** La forma mínima que usa el orden; `resumenCobros` la cumple. */
 export type FilaFiltrable = {
   dias: number;
   alumno: { nombre: string };
   pago?: { id: string } | null;
 };
-
-export function filtrarCobros<T extends FilaFiltrable>(
-  filas: readonly T[],
-  estado: EstadoCobro,
-  diasAviso: 0 | 7 | 10 = 7,
-): T[] {
-  if (estado === 'todos') return [...filas];
-  const out = filas.filter((f) => {
-    if (estado === 'pagado') return f.pago != null;
-    if (f.pago) return false;
-    if (estado === 'deben') return f.dias <= diasAviso;
-    if (estado === 'vencido') return f.dias < 0;
-    return f.dias >= 0 && f.dias <= diasAviso;
-  });
-  return out;
-}
 
 /**
  * Orden elegido: por vencimiento (vencidos primero, el más atrasado arriba;
@@ -306,6 +289,10 @@ export function resumenCobros(alumnos: readonly AlumnoCobro[], pagos: readonly P
   return {
     periodo, filas, vencenHoy,
     avisos: pendientes.filter((f) => f.dias >= 0 && f.dias <= diasAviso),
+    // Desglose por estado del período (card aprobado de Cobros): vencido,
+    // vence hoy y cobrado, en importes. Mismo alcance que `porCobrar`.
+    vencido: pendientes.filter((f) => f.dias < 0).reduce((total, f) => total + f.alumno.montoUYU, 0),
+    venceHoy: vencenHoy.reduce((total, f) => total + f.alumno.montoUYU, 0),
     // «Por cobrar» = deuda cobrable HOY: vencida (dias < 0), del período en
     // curso (periodo === hoy.slice(0, 7)) o que vence hoy (dias === 0). Lo que
     // vence en un mes futuro todavía no es cobrable: la lista entera (filas)

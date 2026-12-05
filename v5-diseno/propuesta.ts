@@ -8,8 +8,8 @@ import type { DiaSemana } from './src/agendar.ts';
 import { CLAVE_ESTADO, RepositorioClases, almacenLocalStorage, modoDemo, reiniciarDatosDemo, type RepositorioDeClases } from './src/repositorio.ts';
 import { alumnosCobrosDemo, datosDemo, fichasDemo } from './src/demo.ts';
 import {
-  resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, filtrarCobros, ordenarCobros,
-  type EstadoCobro, type OrdenCobro, type Pago, type AlumnoCobro, type DeudaIndividual,
+  resumenCobros, cobrosIndividuales, deudaIndividual as deudaInd, ordenarCobros,
+  type OrdenCobro, type Pago, type AlumnoCobro, type DeudaIndividual,
 } from './src/cobros.ts';
 import { cobrosDeLaSemana, estadoCobro, tieneCobros, type FilaAgendaCobro } from './src/agenda-cobros.ts';
 import { precioPrecargado, precio } from './src/tarifas.ts';
@@ -100,7 +100,7 @@ function vacioHtml(v: Vacio, envoltorio: 'div' | 'li' = 'div'): string {
   const cuerpo = `<div class="vacio" role="status">
     <span class="vacio-ico" aria-hidden="true"><svg class="ico" width="26" height="26"><use href="#i-${esc(v.icono)}"/></svg></span>
     <p class="vacio-titulo">${esc(v.titulo)}</p>
-    <p class="vacio-texto">${esc(v.texto)}</p>
+    ${v.texto ? `<p class="vacio-texto">${esc(v.texto)}</p>` : ''}
     ${v.accion && v.etiqueta ? `<button type="button" class="vacio-accion" data-vacio-accion="${v.accion}">${esc(v.etiqueta)}</button>` : ''}
   </div>`;
   return envoltorio === 'li' ? `<li class="vacio-item">${cuerpo}</li>` : cuerpo;
@@ -2489,10 +2489,6 @@ const verCobrosIndividuales = () => cobrosIndividuales(
 );
 type CobroIndividualVista = ReturnType<typeof verCobrosIndividuales>[number];
 
-/* Estado del filtro y del orden de Cobros (rediseño 23-nov, B6).
-   En memoria, como los de Alumnos: no se guardan en localStorage. */
-let estadoCobros: EstadoCobro = 'todos';
-let ordenCobros: OrdenCobro = 'vencimiento';
 /** Semana mirada en la agenda de Cobros (lunes "AAAA-MM-DD"). */
 let lunesCobros: string | null = null;
 /** Día elegido en la tira de Cobros; si no, se resalta el de hoy. */
@@ -2515,9 +2511,8 @@ function filasAgendaCobros(r: ReturnType<typeof verCobros>): FilaAgendaCobro[] {
   const mensuales = r.filas.map((f) => ({
     fecha: f.fecha, alumno: f.alumno, estado: estadoCobro(f.dias, Boolean(f.pago)),
   }));
-  // Misma fuente que la lista: se respeta el filtro si el dueño eligió uno.
-  return [...individuales, ...mensuales].filter((f) => estadoCobros === 'todos'
-    || (estadoCobros === 'pagado' ? f.estado === 'pagado' : f.estado !== 'pagado'));
+  // Misma fuente que la lista, completa: Cobros ya no ofrece filtros.
+  return [...individuales, ...mensuales];
 }
 
 /** Semana o mes mirados en Cobros; el mes es «AAAA-MM-01» como en Agenda. */
@@ -2803,14 +2798,12 @@ function pintarCobros() {
   campana.querySelector<HTMLElement>('.campana-punto')!.hidden = avisos === 0;
 
   const filasIndividuales = verCobrosIndividuales();
-  const filasVisibles = ordenarCobros(filtrarCobros(r.filas, estadoCobros), ordenCobros);
-  const individualesVisibles = filasIndividuales.filter((f) => filtrarCobros([{
-    dias: -1, alumno: { nombre: f.alumno.nombre }, pago: f.pago,
-  }], estadoCobros).length > 0);
+  const filasVisibles = ordenarCobros(r.filas, 'vencimiento');
+  const individualesVisibles = filasIndividuales;
   // v6 (01-dic): cada fila es una tarjeta con la fila de datos (abre la ficha
   // o el pago, como antes) y, si debe, «Avisar» + «Registrar pago» al lado.
-  // La lista conserva filtro y orden de siempre (ordenarCobros) y, con el
-  // orden por vencimiento, se corta en tramos de urgencia (gruposDeCobro).
+  // La lista muestra todas las filas en orden por vencimiento y se corta en
+  // tramos de urgencia (gruposDeCobro), igual que el mock aprobado.
   const fichasPorId = new Map(repo.listarAlumnos().map((a) => [a.id, a]));
   const svgAccion = (icono: string) => `<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-${icono}"/></svg>`;
   const botonAvisar = (nombre: string, idAlumno: string, link: string | null) => link
@@ -2876,9 +2869,8 @@ function pintarCobros() {
   </li>` };
   });
   const items = [...itemsIndividuales, ...itemsMensuales];
-  listaCobros.innerHTML = ordenCobros === 'vencimiento'
-    ? gruposDeCobro(items.map((i) => i.urgencia)).map((g) => `<li class="cobros-grupo cobros-grupo-${g.clave}"><h3>${g.titulo}</h3></li>${g.indices.map((i) => items[i].html).join('')}`).join('')
-    : items.map((i) => i.html).join('');
+  listaCobros.innerHTML = gruposDeCobro(items.map((i) => i.urgencia))
+    .map((g) => `<li class="cobros-grupo cobros-grupo-${g.clave}"><h3>${g.titulo}</h3></li>${g.indices.map((i) => items[i].html).join('')}`).join('');
   // Acciones de la fila: los mismos caminos que la ficha (abrirPago /
   // abrirPagoIndividual) y el aviso de WhatsApp de la campana.
   listaCobros.querySelectorAll<HTMLButtonElement>('[data-registrar]').forEach((b) => {
@@ -2919,33 +2911,23 @@ function pintarCobros() {
       abrirFichaConCobro(ficha, b);
     });
   });
-  const visibles = filasVisibles.length + individualesVisibles.length;
   const total = r.filas.length + filasIndividuales.length;
-  const filtroActivo = estadoCobros !== 'todos';
-  const vacioLista = visibles === 0 ? vacioCobros({ total, filtroActivo }) : null;
+  const vacioLista = vacioCobros(total);
   if (vacioLista) listaCobros.innerHTML = vacioHtml(vacioLista, 'li');
-  // Chips: marca el estado y el orden elegidos; «Todos» activo solo si no hay
-  // filtro. El texto del chip muestra cuántas filas hay con el filtro.
-  $$('#filtros-cobros [data-estado]').forEach((b) => {
-    const on = (b as HTMLElement).dataset.estado === estadoCobros;
-    b.classList.toggle('activo', on);
-    b.setAttribute('aria-pressed', String(on));
-  });
-  $$('#filtros-cobros [data-orden-cobro]').forEach((b) => {
-    const on = (b as HTMLElement).dataset.ordenCobro === ordenCobros;
-    b.classList.toggle('activo', on);
-    b.setAttribute('aria-pressed', String(on));
-  });
-  const bTodos = $('#filtros-cobros [data-todos]');
-  bTodos?.classList.toggle('activo', !filtroActivo);
-  bTodos?.setAttribute('aria-pressed', String(!filtroActivo));
   const pendientes = pendientesDeCobro(r.filas, filasIndividuales);
-  const chipDeben = $('#filtros-cobros [data-estado="deben"] .n');
-  if (chipDeben) chipDeben.textContent = pendientes.chip;
   const pieDeben = $('#v-cobros .cobros-hero-deben');
   // Cuenta filas de cobro (vencidas + por vencer en 7 días + clases sueltas),
-  // no personas: el pie dice «N cobros pendientes», igual que el chip.
+  // no personas: el pie dice «N cobros pendientes».
   if (pieDeben) pieDeben.innerHTML = pendientes.pie.numero === null ? pendientes.pie.texto : `<b>${pendientes.pie.numero}</b> ${pendientes.pie.texto}`;
+  // Desglose por estado del período (card del mock aprobado): los tres
+  // montos que el dominio ya suma. Sin texto explicativo: color y jerarquía.
+  const pintarDesglose = (selector: string, valor: number) => {
+    const el = $(selector);
+    if (el) el.textContent = uyu(valor);
+  };
+  pintarDesglose('#v-cobros .desglose-vencido', r.vencido);
+  pintarDesglose('#v-cobros .desglose-hoy', r.venceHoy);
+  pintarDesglose('#v-cobros .desglose-cobrado', r.cobradoMes);
   // Vista Mes/Semana (pedido de Nico 26/11 y 27/11): la leyenda se pinta siempre
   // y el calendario solo cuando está visible; `aplicarModoCobros` lo repinta al cambiar.
   pintarLeyendaCobros();
@@ -2969,7 +2951,6 @@ function aplicarModoCobros(modo: ModoAgendaCobros): void {
   });
   if (modo === 'semana') pintarAgendaCobros();
   if (modo === 'mes') pintarMesCobros();
-  actualizarPistaCobros();
 }
 $$('#v-cobros .cobros-modo').forEach((b) => b.addEventListener('click', () => {
   aplicarModoCobros((b as HTMLElement).dataset.modo as ModoAgendaCobros);
@@ -3011,27 +2992,10 @@ $('#cobros-mes-siguiente')?.addEventListener('click', () => {
   pintarMesCobros();
 });
 
-/* Filtro y orden de Cobros (rediseño 23-nov, B6): mismos chips que Alumnos,
-   con «Todos» que limpia. El orden es un par de chips exclusivos. */
-$('#filtros-cobros')?.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest('.f-chip') as HTMLElement | null;
-  if (!b) return;
-  if (b.hasAttribute('data-todos')) estadoCobros = 'todos';
-  else if (b.dataset.estado) estadoCobros = b.dataset.estado as EstadoCobro;
-  else if (b.dataset.ordenCobro) ordenCobros = b.dataset.ordenCobro as OrdenCobro;
-  pintarCobros();
-});
-
-/* Acciones del vacío de Cobros (hallazgo 5). */
+/* Acción del vacío de Cobros (hallazgo 5). */
 listaCobros.addEventListener('click', (e) => {
   const accion = (e.target as HTMLElement).closest<HTMLElement>('[data-vacio-accion]')?.dataset.vacioAccion;
-  if (accion === 'limpiar-filtro-cobros') {
-    estadoCobros = 'todos';
-    pintarCobros();
-    ($('#filtros-cobros [data-todos]') as HTMLElement | null)?.focus();
-  } else if (accion === 'ir-alumnos') {
-    irA('v-alumnos');
-  }
+  if (accion === 'ir-alumnos') irA('v-alumnos');
 });
 
 function nombrePago(pago: Pago) {
@@ -3633,7 +3597,6 @@ function irA(id: string, fijarHash = true, enfocarDestino = false) {
   });
   pintarTitulo(id);
   if (id === 'v-alumnos') actualizarPistaFiltros();
-  if (id === 'v-cobros') actualizarPistaCobros();
   if (fijarHash && history.replaceState) history.replaceState(null, '', '#' + id);
   pintarSemana();
   refrescar();
@@ -3766,25 +3729,6 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) actualizarPistaFiltros();
 });
 
-/* La tira de Cobros (B6) usa la misma pista de scroll que la de Alumnos. */
-function actualizarPistaCobros() {
-  const tira = $('#cobros-filtros');
-  const filtros = $('#filtros-cobros');
-  if (!tira || !filtros) return;
-  const pista = pistaDeTira({
-    scrollLeft: filtros.scrollLeft,
-    scrollWidth: filtros.scrollWidth,
-    clientWidth: filtros.clientWidth,
-  });
-  tira.classList.toggle('pista-inicio', pista.inicio);
-  tira.classList.toggle('pista-fin', pista.fin);
-}
-$('#filtros-cobros')?.addEventListener('scroll', actualizarPistaCobros, { passive: true });
-window.addEventListener('resize', actualizarPistaCobros, { passive: true });
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) actualizarPistaCobros();
-});
-requestAnimationFrame(actualizarPistaCobros);
 // Primer cálculo tras el layout inicial (fuentes y estilos ya aplicados).
 requestAnimationFrame(actualizarPistaFiltros);
 

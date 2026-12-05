@@ -119,16 +119,13 @@ test('vacío de Alumnos: búsqueda sin resultados ≠ filtros sin resultados, ca
   });
 });
 
-test('vacío de Cobros e Historial: mismo componente, mensaje que dice qué hacer', () => {
-  assert.deepEqual(vacioCobros({ total: 0, filtroActivo: false }), {
-    icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.',
+test('vacío de Cobros e Historial: mismo componente; Cobros va SIN frase (hallazgo 4)', () => {
+  assert.deepEqual(vacioCobros(0), {
+    icono: 'cobros', titulo: 'Todavía no hay cobros', texto: '',
     accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos',
   });
-  assert.deepEqual(vacioCobros({ total: 4, filtroActivo: true }), {
-    icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.',
-    accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos',
-  });
-  assert.equal(vacioCobros({ total: 4, filtroActivo: false }), null);
+  // Sin filtros en Cobros: con datos no hay vacío.
+  assert.equal(vacioCobros(4), null);
   assert.deepEqual(VACIO_HISTORIAL, {
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.',
     accion: null, etiqueta: null,
@@ -162,16 +159,19 @@ test('los cuatro vacíos comparten la forma del componente y cada uno trae su pr
     VACIO_HOY,
     vacioClases({ esHoy: true }),
     vacioAlumnos({ total: 0, busqueda: '', filtros: 0 }),
-    vacioCobros({ total: 0, filtroActivo: false })!,
+    vacioCobros(0)!,
   ];
   for (const v of todos) {
     assert.deepEqual(Object.keys(v).sort(), ['accion', 'etiqueta', 'icono', 'texto', 'titulo']);
-    assert.ok(v.icono && v.titulo && v.texto, 'ícono, qué falta y qué hacer');
-    // «Qué hacer» siempre está en el texto, haya botón o no.
-    assert.match(v.texto, /\.$/);
+    assert.ok(v.icono && v.titulo, 'ícono y qué falta');
+    // «Qué hacer» siempre está en el texto, haya botón o no… excepto en
+    // Cobros, que va sin frase: la app se entiende sin leer (hallazgo 4).
+    if (v.texto) assert.match(v.texto, /\.$/);
     assert.equal(v.accion === null, v.etiqueta === null);
   }
   assert.deepEqual(todos.map((v) => v.icono), ['hoy', 'agenda', 'persona', 'cobros']);
+  assert.equal(todos[3].texto, '', 'Cobros vacío: título y acción, sin frase');
+  assert.equal(todos[3].accion, 'ir-alumnos');
 });
 
 /* ------------------------- Vuelta 2: pie del hero de Cobros cuenta COBROS */

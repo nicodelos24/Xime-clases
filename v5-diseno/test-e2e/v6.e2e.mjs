@@ -334,6 +334,68 @@ for (const ancho of [320, 390]) {
   });
 }
 
+/* ---------------- Hallazgo 1: la banda del hero no trunca el nombre ---- */
+t('Hoy a 320px: el nombre en la banda del hero se lee completo, en uno o dos renglones', async () => {
+  const p = await pagina({ ancho: 320, reducir: true });
+  await abrir(p, '#v-hoy');
+  const m = await p.evaluate(() => {
+    const g = document.querySelector('#v-hoy .hero-grupo');
+    const cs = getComputedStyle(g);
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    return {
+      truncado: g.scrollWidth > g.clientWidth + 1,
+      lineas: Math.round(g.getBoundingClientRect().height / lh),
+      texto: g.textContent.trim(),
+    };
+  });
+  assert.ok(m.texto.length > 0, 'hay nombre de grupo');
+  assert.equal(m.truncado, false, `sin recorte: el texto completo entra («${m.texto}»)`);
+  assert.ok(m.lineas >= 1 && m.lineas <= 2, `en uno o dos renglones, como el mock (${m.lineas})`);
+  await p.context().close();
+});
+
+/* --------- Hallazgo 2: ningún control queda debajo de la nav fija ------ */
+for (const ancho of [320, 390]) {
+  t(`Nav fija a ${ancho}px: el Tab y el final del scroll nunca dejan un control debajo de la barra`, async () => {
+    const p = await pagina({ ancho, reducir: true });
+    await abrir(p, '#v-hoy');
+    // Recorrido con Tab: el scroll reservado (scroll-padding) mantiene el
+    // control enfocado por encima de la nav; la nav misma queda excluida.
+    let enfocadoDebajo = null;
+    for (let i = 0; i < 60 && !enfocadoDebajo; i++) {
+      await p.keyboard.press('Tab');
+      const m = await p.evaluate(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body || a.closest?.('.tabbar') || a.closest?.('dialog')) return null;
+        const nav = document.querySelector('.tabbar').getBoundingClientRect();
+        const r = a.getBoundingClientRect();
+        return { etiqueta: a.tagName.toLowerCase(), texto: (a.textContent || '').trim().slice(0, 24), debajo: r.bottom > nav.top && r.top < nav.bottom };
+      });
+      if (m && m.debajo) enfocadoDebajo = m;
+    }
+    assert.equal(enfocadoDebajo, null, `control enfocado bajo la nav: ${JSON.stringify(enfocadoDebajo)}`);
+    // Final del scroll: el último control queda por encima de la nav.
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(150);
+    const fin = await p.evaluate(() => {
+      const nav = document.querySelector('.tabbar').getBoundingClientRect();
+      const controles = [...document.querySelectorAll('#v-hoy .chip, #v-hoy a, #v-hoy button')]
+        .filter((el) => el.checkVisibility?.({ visibilityProperty: true }));
+      return {
+        navTop: Math.round(nav.top),
+        tapados: controles.filter((el) => el.getBoundingClientRect().bottom > nav.top)
+          .map((el) => el.textContent.trim().slice(0, 20)),
+        // Hueco real bajo el contenido al final del scroll (barra + aire).
+        hueco: Math.round(innerHeight - document.querySelector('#v-hoy').getBoundingClientRect().bottom),
+      };
+    });
+    assert.deepEqual(fin.tapados, [], `controles bajo la nav al final del scroll (navTop=${fin.navTop})`);
+    // El espacio bajo el contenido es el de siempre (nav + aire), sin hueco de más.
+    assert.ok(fin.hueco >= 84 && fin.hueco <= 140, `hueco inferior ${fin.hueco}px (esperado 84..140)`);
+    await p.context().close();
+  });
+}
+
 /* ---------------- Clases: «Ver quiénes van» en un renglón propio a 320 px */
 t('Clases a 320px: el desplegable baja a su propio renglón, sin partir el rótulo y sin scroll horizontal', async () => {
   const p = await pagina({ ancho: 320, reducir: true });
@@ -404,7 +466,7 @@ t('Cobros: la lista va por urgencia y cada cobro pendiente tiene «Avisar» y «
 });
 
 /* --------------- Vuelta 2: el pie del hero de Cobros cuenta cobros, no personas */
-t('Cobros: el pie del hero cuenta COBROS pendientes y el chip «Deben», la misma cantidad de filas', async () => {
+t('Cobros: el pie del hero cuenta COBROS pendientes y el desglose repite el mismo estado', async () => {
   const p = await pagina();
   await abrir(p, '#v-cobros');
   // Demo del martes 1: 3 mensualidades en la semana + 2 clases sueltas sin pagar.
@@ -412,7 +474,31 @@ t('Cobros: el pie del hero cuenta COBROS pendientes y el chip «Deben», la mism
   assert.equal(pendientes, 5);
   assert.equal((await p.locator('#v-cobros .cobros-hero-deben').innerText()).trim(), '5 cobros pendientes');
   assert.doesNotMatch(await p.locator('#v-cobros .cobros-hero').innerText(), /deben/i);
-  assert.equal((await p.locator('#filtros-cobros [data-estado="deben"] .n').innerText()).trim(), '5');
+  await p.context().close();
+});
+
+/* ------------- Hallazgo 3: desglose por estado y sin barras de filtro */
+t('Cobros: el card trae el desglose Vencido / Vence hoy / Cobrado del período, «Pagado» en la primera pantalla y sin filtros', async () => {
+  const p = await pagina();
+  await abrir(p, '#v-cobros');
+  await p.evaluate(() => window.scrollTo(0, 0));
+  const desglose = p.locator('#v-cobros .cobros-desglose');
+  assert.equal(await desglose.isVisible(), true, 'el desglose está en el hero');
+  const rotulos = (await desglose.locator('dt').allTextContents()).map((s) => s.trim());
+  assert.deepEqual(rotulos, ['Vencido', 'Vence hoy', 'Cobrado del período']);
+  for (const valor of await desglose.locator('dd').allTextContents()) {
+    assert.match(valor.trim(), /^\$\s?[\d.]+$/, `monto del desglose: ${valor}`);
+  }
+  // El estado «Pagado» aparece en la primera pantalla con datos: el desglose
+  // lo muestra como «Cobrado del período», como en el mock aprobado.
+  const cobrado = await desglose.locator('[data-estado="pagado"]').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), enPantalla: r.top >= 0 && r.bottom <= innerHeight };
+  });
+  assert.ok(cobrado.enPantalla, `«Cobrado del período» visible sin scroll (${JSON.stringify(cobrado)})`);
+  // Sin barras de filtro: el mock solo trae el switch Lista / Semana / Mes.
+  assert.equal(await p.locator('#filtros-cobros').count(), 0, 'sin barra de filtros');
+  assert.equal(await p.locator('#v-cobros .cobros-modo').count(), 3);
   await p.context().close();
 });
 
