@@ -20,8 +20,9 @@ export type HeroHoy =
   | { tipo: 'libre'; titulo: string; texto: string; progreso: string };
 
 /**
- * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
- * acción «Marcar como dada»). El progreso del día queda como dato chico.
+ * El hero de Hoy muestra UNA cosa: la próxima clase por dar (o «Día
+ * completo» cuando no queda ninguna), sin acción: el estado de cada clase
+ * lo pone el horario. El progreso del día queda como dato chico (el anillo).
  */
 export function heroDeHoy(r: ResumenHoy, ahoraMinutos?: number): HeroHoy {
   const [dadas, total] = r.anillo;
@@ -48,6 +49,26 @@ export function heroDeHoy(r: ResumenHoy, ahoraMinutos?: number): HeroHoy {
     return { tipo: 'completo', titulo: 'Día completo', texto: `Diste ${dadas} de ${plural(total, 'clase', 'clases')} de hoy.`, progreso };
   }
   return { tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso };
+}
+
+/* ------------------------------------------- Hoy: banda de la próxima clase */
+export type BandaHero = { hora: string; grupo: string; estado: 'pordar' | 'dada' | 'cancelada' } | null;
+
+/**
+ * Contenido de la banda del hero de Hoy: hora, grupo y chip de estado de la
+ * clase que se muestra. Mientras queda una «por dar» es la próxima; cuando ya
+ * no queda ninguna, la última del día (como en la composición publicada); si
+ * el día no tiene clases, no hay banda. No marca nada: el estado es el que
+ * calculó el dominio por horario.
+ */
+export function bandaHero(r: ResumenHoy, ahoraMinutos?: number): BandaHero {
+  const h = heroDeHoy(r, ahoraMinutos);
+  const clase = h.tipo === 'proxima'
+    ? h.clase
+    : [...r.clases].reverse().find((c) => c.estado !== 'cancelada');
+  if (!clase) return null;
+  const estado = clase.estado === 'dada' ? 'dada' : clase.estado === 'cancelada' ? 'cancelada' : 'pordar';
+  return { hora: horaClase(clase), grupo: clase.nombre, estado };
 }
 
 /* ------------------------------------------- Agenda mensual: estado del día */

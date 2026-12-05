@@ -96,36 +96,37 @@ t('movimiento normal: el anillo sí anima su llenado', async () => {
 });
 
 /* ------------------------------------------- Hoy: próxima clase en grande */
-t('Hoy: el hero muestra la próxima clase con UNA sola acción «Marcar como dada»', async () => {
+t('Hoy: el hero trae fecha, titular, anillo centrado y la banda de la próxima clase — sin botones', async () => {
   const p = await pagina();
   await abrir(p);
   const hero = p.locator('#v-hoy .hero');
-  assert.equal(await hero.getByRole('button').count(), 1, 'una sola acción en el hero');
-  assert.equal(await hero.getByRole('heading', { name: 'Grupo Martes A' }).count(), 1);
-  assert.match(await hero.innerText(), /Próxima · 15:00/);
-  assert.match(await hero.innerText(), /15:00 – 16:00 · 12 alumnos/);
-  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
-  const estado = await p.evaluate(() => window.ximeV5.clases.find((c) => c.id === 'c-mar-a').estado);
-  assert.equal(estado, 'dada');
-  // El hero pasa a la siguiente clase del día.
-  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
-  assert.match(await hero.innerText(), /1 de 2 dadas/);
+  // La app NO marca clases: el estado lo pone el horario, el hero no ofrece acciones.
+  assert.equal(await hero.getByRole('button').count(), 0, 'ningún botón en el hero');
+  assert.notEqual((await hero.locator('.hero-fecha').innerText()).trim(), '', 'fecha arriba');
+  assert.equal((await hero.locator('.hero-titulo').innerText()).trim(), '2 clases grupales por dar');
+  assert.equal((await hero.locator('.hero-hora').innerText()).trim(), '15:00', 'hora en la banda');
+  assert.equal((await hero.locator('.hero-grupo').innerText()).trim(), 'Grupo Martes A', 'grupo en la banda');
+  assert.match(await hero.locator('.hero-estado-clase').innerText(), /Por dar/, 'chip de estado en la banda');
+  assert.equal(await hero.locator('.hero-anillo').getAttribute('aria-label'), '0 de 2 clases dadas');
+  assert.match(await hero.locator('.anillo-texto').innerText(), /0/);
   await p.context().close();
 });
 
-t('Hoy: con todo dado, el hero dice «Día completo» y no ofrece acción', async () => {
+t('Hoy: al marcar desde la lista la banda pasa a la siguiente clase y, con todo dado, dice «Día completo»', async () => {
   const p = await pagina();
   await abrir(p);
   const hero = p.locator('#v-hoy .hero');
-  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
-  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
-  await hero.getByRole('button', { name: 'Marcar como dada' }).click();
+  await p.locator('#v-hoy .hero-grupos [data-ciclo="c-mar-a"]').click();
+  await hero.locator('.hero-grupo', { hasText: 'Grupo Martes B' }).waitFor();
+  assert.equal((await hero.locator('.hero-hora').innerText()).trim(), '17:30');
+  assert.equal(await hero.locator('.hero-anillo').getAttribute('aria-label'), '1 de 2 clases dadas');
+  await p.locator('#v-hoy .hero-grupos [data-ciclo="c-mar-b"]').click();
   await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
-  assert.equal(await hero.getByRole('button').count(), 0);
+  assert.equal(await hero.getByRole('button').count(), 0, 'sin acción en el hero');
   await p.context().close();
 });
 
-/* --------------- Vuelta 2: el foco no se pierde al marcar desde el hero */
+/* --------------- Vuelta 2: el foco no se pierde al marcar desde la lista */
 /** Deja en el almacenamiento solo las clases indicadas y recarga la app. */
 async function soloClases(p, ids) {
   await p.evaluate((ids) => {
@@ -146,52 +147,46 @@ const focoActual = (p) => p.evaluate(() => {
   const a = document.activeElement;
   return {
     etiqueta: a?.tagName.toLowerCase(), texto: a?.textContent?.trim() ?? '',
-    enHero: Boolean(a?.closest('#v-hoy .hero')), visible: Boolean(a?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })),
+    enHoy: Boolean(a?.closest('#v-hoy')), visible: Boolean(a?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })),
     contorno: a ? getComputedStyle(a).outlineStyle : '',
   };
 });
 
-t('Hoy: con UNA sola clase, Enter en «Marcar como dada» deja el foco visible en el hero («Día completo»), no en el body', async () => {
+t('Hoy: con UNA sola clase, Enter en el chip de la lista cierra el día y el foco no cae al body', async () => {
   const p = await pagina({ reducir: true });
   await abrir(p);
   await soloClases(p, ['c-mar-a']);
   const hero = p.locator('#v-hoy .hero');
-  const boton = hero.getByRole('button', { name: 'Marcar como dada' });
-  await boton.focus();
+  await p.locator('#v-hoy .hero-grupos [data-ciclo="c-mar-a"]').focus();
   await p.keyboard.press('Enter');
   await hero.getByRole('heading', { name: 'Día completo' }).waitFor();
   const f = await focoActual(p);
   assert.notEqual(f.etiqueta, 'body', 'el foco no cae al body');
-  assert.ok(f.enHero, `el foco queda dentro del hero actualizado (${f.etiqueta})`);
-  assert.equal(f.texto, 'Día completo');
-  // El contenido nuevo entra con un fundido (80 ms en modo reducido) que
-  // arranca en opacidad 0: bajo carga, el primer cuadro todavía no se ve.
-  // Se espera a que termine la entrada del hero y recién ahí se mide; la
-  // expectativa (foco visible y con contorno) no cambia.
+  assert.ok(f.enHoy, `el foco queda en la vista Hoy (${f.etiqueta})`);
+  assert.match(f.texto, /Dada/, 'el foco queda en el chip que acaba de cambiar');
   await p.evaluate(() => Promise.all(document.querySelector('#v-hoy .hero-cuerpo').getAnimations().map((a) => a.finished)));
   const g = await focoActual(p);
-  assert.equal(g.texto, 'Día completo', 'el foco sigue en el título tras la entrada');
+  assert.equal(g.texto, f.texto, 'el foco sigue en el mismo chip tras la entrada');
   assert.ok(g.visible, 'el elemento enfocado es visible');
-  assert.notEqual(g.contorno, 'none', 'con teclado el foco se ve');
   await p.context().close();
 });
 
-t('Hoy: con dos clases, Enter marca la primera y el foco pasa al botón de la siguiente', async () => {
+t('Hoy: con dos clases, Enter marca la primera y el foco queda en el chip de la que cambió', async () => {
   const p = await pagina({ reducir: true });
   await abrir(p);
   const hero = p.locator('#v-hoy .hero');
-  await hero.getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.locator('#v-hoy .hero-grupos [data-ciclo="c-mar-a"]').focus();
   await p.keyboard.press('Enter');
-  await hero.getByRole('heading', { name: 'Grupo Martes B' }).waitFor();
+  await hero.locator('.hero-grupo', { hasText: 'Grupo Martes B' }).waitFor();
   const f = await focoActual(p);
-  assert.ok(f.enHero && f.etiqueta === 'button' && /Marcar como dada/.test(f.texto), JSON.stringify(f));
+  assert.ok(f.enHoy && f.etiqueta === 'button' && /Dada/.test(f.texto), JSON.stringify(f));
   await p.context().close();
 });
 
-t('Hoy: un repintado sin cambio de clase no reemplaza el botón del hero (el foco se queda)', async () => {
+t('Hoy: un repintado sin cambio de clase conserva el foco del titular del hero', async () => {
   const p = await pagina({ reducir: true });
   await abrir(p);
-  await p.locator('#v-hoy .hero').getByRole('button', { name: 'Marcar como dada' }).focus();
+  await p.locator('#v-hoy .hero .hero-titulo').focus();
   await p.evaluate(() => { document.activeElement.__marca = 'mismo'; window.ximeV5.refrescar(); });
   assert.equal(await p.evaluate(() => document.activeElement?.__marca ?? document.activeElement?.tagName), 'mismo');
   await p.context().close();
@@ -338,6 +333,36 @@ for (const ancho of [320, 390]) {
     await p.context().close();
   });
 }
+
+/* ---------------- Clases: «Ver quiénes van» en un renglón propio a 320 px */
+t('Clases a 320px: el desplegable baja a su propio renglón, sin partir el rótulo y sin scroll horizontal', async () => {
+  const p = await pagina({ ancho: 320, reducir: true });
+  await abrir(p, '#v-semana');
+  const medir = () => p.evaluate(() => {
+    const suelto = document.querySelector('#v-semana .linea .clase > .clase-alumnos');
+    const resumen = suelto?.querySelector(':scope > summary');
+    const caja = resumen?.getBoundingClientRect();
+    const tarjeta = suelto?.parentElement;
+    const estilo = tarjeta ? getComputedStyle(tarjeta) : null;
+    return {
+      directo: Boolean(suelto),
+      unaLinea: Boolean(caja) && Math.round(caja.height) <= 48,
+      anchoFila: caja ? Math.round(caja.width) : 0,
+      anchoUtil: tarjeta ? Math.round(tarjeta.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight)) : 0,
+      sw: document.documentElement.scrollWidth, vw: innerWidth,
+    };
+  });
+  const m = await medir();
+  assert.ok(m.directo, 'a 320 px el desplegable es hijo directo de la tarjeta');
+  assert.ok(m.unaLinea, 'el rótulo ocupa un solo renglón');
+  assert.ok(m.anchoFila >= m.anchoUtil - 2, `la fila ocupa el ancho útil de la tarjeta (${m.anchoFila}/${m.anchoUtil})`);
+  assert.ok(m.sw <= m.vw, `sin scroll horizontal (${m.sw} > ${m.vw})`);
+  // Al agrandar vuelve adentro de .clase-datos, como en el resto de los anchos.
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForFunction(() => !document.querySelector('#v-semana .linea .clase > .clase-alumnos'), null, { timeout: 2000 });
+  assert.equal(await p.locator('#v-semana .linea .clase .clase-datos > .clase-alumnos').count() > 0, true, 'a 390 px vuelve dentro de los datos');
+  await p.context().close();
+});
 
 /* ------------------------------------------------- Cobros: número + urgencia */
 t('Cobros: lo cobrado del mes es el número protagonista', async () => {

@@ -36,7 +36,7 @@ html[data-arranque="cargando"] .kpi-valor,
 html[data-arranque="cargando"] .aviso,
 html[data-arranque="cargando"] .hoy-clases { visibility: hidden; }
 /* Carga: el hero respira (brillo que pasa) en lugar de mostrar datos falsos. */
-html[data-arranque="cargando"] .hero-cuerpo { animation: v6-respirar 1.4s var(--curva-estandar) infinite alternate; }
+html[data-arranque="cargando"] .hero-cuerpo, html[data-arranque="cargando"] .hero-encabezado { animation: v6-respirar 1.4s var(--curva-estandar) infinite alternate; }
 @keyframes v6-respirar { from { opacity: .55; } to { opacity: 1; } }
 
 /* ---------- Movimiento reducido: sin demoras (hallazgo 2) ----------
@@ -220,19 +220,6 @@ html[data-tema] .aviso .aviso-sub { color: var(--c-porvencer-texto); }
 html[data-tema] .aviso.vacio { background: var(--c-superficie); color: var(--c-texto-2); }
 html[data-tema] .aviso.vacio .aviso-ico { background: var(--c-aldia-fondo); color: var(--c-aldia-texto); }
 html[data-tema] .aviso.vacio .aviso-sub { color: var(--c-texto-2); }
-.aviso-link {
-  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--e-3);
-  margin-left: auto; border-radius: var(--r-pildora);
-  color: var(--c-marca-fuerte); background: var(--c-superficie); box-shadow: var(--sh-reposo);
-  font: var(--w-negrita) var(--t-pie)/1 var(--ff-texto); text-decoration: none;
-  transition: transform var(--m-rapido) var(--curva-estandar), box-shadow var(--m-rapido) var(--curva-estandar);
-}
-.aviso-link[hidden] { display: none; }
-.aviso-link .ico { transition: transform var(--m-rapido) var(--curva-estandar); }
-.aviso-link:hover { box-shadow: var(--sh-elevada); }
-.aviso-link:hover .ico { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) { .aviso-link:hover .ico { transform: none; } }
-
 /* ---------- KPIs ---------- */
 html[data-tema] .kpi {
   border: 0; border-radius: var(--r-l); background: var(--c-superficie); box-shadow: var(--sh-reposo);
@@ -441,7 +428,8 @@ html[data-tema] .cobro-item .cobro-vence {
   background: var(--c-sininiciar-fondo); color: var(--c-sininiciar-texto); font: var(--w-semi) var(--t-micro)/1 var(--ff-texto);
 }
 .cobro-item .cobro-vence i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-html[data-tema] .cobro-item .cobro-vence.pronto { background: var(--c-porvencer-fondo); color: var(--c-porvencer-texto); }
+html[data-tema] .cobro-item .cobro-vence.hoy { background: var(--c-porvencer-fondo); color: var(--c-porvencer-texto); }
+html[data-tema] .cobro-item .cobro-vence.porvencer { background: var(--c-porclase-fondo); color: var(--c-porclase-texto); }
 html[data-tema] .cobro-item .cobro-vence.vencido { background: var(--c-vencida-fondo); color: var(--c-vencida-texto); }
 .cobro-acciones { display: grid; grid-template-columns: 1fr 1.35fr; gap: var(--e-2); padding: 0 var(--e-4) var(--e-4); }
 .cobro-accion {
@@ -603,3 +591,91 @@ html[data-tema] .tira-dia.activo .marca-estado { color: currentColor; }
   .marca-estado { width: 10px; height: 10px; bottom: 2px; }
   .leyenda-estados { gap: var(--e-1) var(--e-3); }
 }
+
+
+/* =====================================================================
+   Hoy · composición publicada (04-dic): fecha y titular arriba, el anillo
+   grande centrado con su animación y, adentro, la banda de la próxima
+   clase. Debajo, las tres tarjetas de resumen y el aviso; la lista va
+   al final.
+   ===================================================================== */
+#v-hoy .hero-arriba { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--e-3); }
+#v-hoy .hero-encabezado { width: 100%; }
+#v-hoy .hero-titulo { margin-top: var(--e-1); font-size: clamp(1.25rem, 6vw, 1.75rem); }
+#v-hoy .hero .hero-anillo { width: clamp(110px, 33vw, 128px); height: clamp(110px, 33vw, 128px); }
+#v-hoy .hero-anillo :is(.anillo-fondo, .anillo-valor, .anillo-brillo) { stroke-width: 10; }
+#v-hoy .hero-anillo .anillo-valor { stroke: var(--c-hero-texto); }
+#v-hoy .hero-anillo .anillo-texto { display: flex; align-items: baseline; place-content: center; align-content: center; flex-wrap: wrap; gap: 4px; color: var(--c-hero-texto); }
+#v-hoy .hero-anillo .anillo-texto strong { font: var(--w-extra) clamp(1.5rem, 8vw, 2.125rem)/1 var(--ff-display); }
+#v-hoy .hero-anillo .anillo-texto span { color: var(--c-hero-texto-2); font: var(--w-semi) var(--t-cuerpo)/1 var(--ff-texto); }
+#v-hoy .hero-prox {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: clamp(6px, 2vw, 10px); align-items: center; min-height: 48px;
+  padding: 8px clamp(8px, 2.8vw, 12px); margin-top: var(--e-3);
+  position: relative; z-index: 1; background: var(--c-hero-vidrio);
+  border: 1px solid var(--c-hero-vidrio-borde); border-radius: var(--r-med);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#v-hoy .hero-prox[hidden] { display: none; }
+#v-hoy .hero-hora { font: var(--w-extra) var(--t-cuerpo)/1 var(--ff-display); font-variant-numeric: tabular-nums; }
+#v-hoy .hero-grupo { font: var(--w-semi) var(--t-cuerpo-s)/1.2 var(--ff-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v-hoy .hero-estado-clase { justify-self: end; }
+#v-hoy .hero-estado-clase .chip { min-height: 26px; padding-inline: 8px; gap: 4px; cursor: default; }
+#v-hoy .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-tema] #v-hoy .kpi { min-width: 0; padding-inline: clamp(8px, 3vw, 12px); }
+#v-hoy .kpi-ico { border-radius: 50%; }
+#v-hoy .kpi-valor { font-size: clamp(1.05rem, 5.2vw, 1.35rem); white-space: nowrap; }
+html[data-tema] #v-hoy .kpi-punto { background: var(--kpi-color); }
+#v-hoy .kpi-cobrado { --kpi-color: var(--c-aldia-punto); }
+#v-hoy .kpi-por { --kpi-color: var(--c-porvencer-punto); }
+#v-hoy .kpi-vencen { --kpi-color: var(--c-peligro); }
+html[data-tema] #v-hoy .kpi-por .kpi-ico { background: var(--c-porvencer-fondo); color: var(--c-porvencer-texto); }
+html[data-tema] #v-hoy .kpi-vencen .kpi-ico { background: var(--c-vencida-fondo); color: var(--c-vencida-texto); }
+html[data-tema] #v-hoy .aviso { position: relative; margin-top: var(--e-3); flex-wrap: nowrap; }
+#v-hoy .aviso-texto { flex-basis: auto; }
+#v-hoy .aviso-enlace { color: inherit; font-weight: var(--w-negrita); text-decoration: underline; text-underline-offset: .17em; }
+#v-hoy .aviso-enlace[hidden] { display: none; }
+#v-hoy .aviso-enlace::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-l); }
+#v-hoy .aviso-enlace:focus-visible::after { outline: 2px solid var(--c-foco); outline-offset: 2px; }
+
+/* =====================================================================
+   Clases · «Ver quiénes van» en un renglón propio a 320 px: en pantallas
+   angostas el desplegable es hijo directo de la tarjeta (propuesta.ts lo
+   reubica) y ocupa el ancho completo con el rótulo sin partirse.
+   ===================================================================== */
+#v-semana .agenda-titulo h2 { min-width: 0; }
+#v-semana .linea .clase > .clase-alumnos { flex: 1 0 100%; border-top: 1px solid var(--c-borde); margin-top: 2px; }
+#v-semana .linea .clase > .clase-alumnos > summary { display: flex; align-items: center; min-height: var(--toque-min, 44px); white-space: nowrap; }
+#v-semana .linea .clase > .clase-alumnos > ul { margin-top: 0; }
+@media (max-width: 360px) { #v-semana .linea .clase.cancelada .clase-datos { min-width: 0; } }
+
+/* =====================================================================
+   Cobros · los cuatro estados con color y fondo tenue (misma regla de la
+   leyenda, la tira y el mes): vencido terracota, vence hoy ámbar, por
+   vencer azul, pagado verde. El fondo mezcla el tinte del estado con la
+   superficie y el canto izquierdo lleva el tinte pleno. Los hex del
+   terracota son los de la composición publicada (no tienen token propio).
+   ===================================================================== */
+html[data-tema] #lista-cobros > li.cobro-item.vencido { --sf: #FBE4DC; --si: #873725; }
+html[data-tema="oscuro"] #lista-cobros > li.cobro-item.vencido { --sf: #432820; --si: #FFB9A6; }
+html[data-tema] #lista-cobros > li.cobro-item.hoy { --sf: var(--c-porvencer-fondo); --si: var(--c-porvencer-texto); }
+html[data-tema] #lista-cobros > li.cobro-item.porvencer { --sf: var(--c-porclase-fondo); --si: var(--c-porclase-texto); }
+html[data-tema] #lista-cobros > li.cobro-item.pagado { --sf: var(--c-aldia-fondo); --si: var(--c-aldia-texto); }
+html[data-tema] #lista-cobros > li.cobro-item:is(.vencido, .hoy, .porvencer, .pagado) {
+  background: color-mix(in srgb, var(--sf) 52%, var(--c-superficie));
+  border-inline-start: 3px solid var(--si);
+  box-shadow: none;
+}
+html[data-tema] #lista-cobros > li.cobro-item:is(.vencido, .hoy, .porvencer, .pagado) .cobro-vence {
+  background: var(--sf); color: var(--si);
+}
+/* Leyenda y tarjetas de la agenda de Cobros: mismos cuatro colores. */
+html[data-tema] .cobros-leyenda-item.vencido { color: #873725; }
+html[data-tema="oscuro"] .cobros-leyenda-item.vencido { color: #FFB9A6; }
+html[data-tema] .cobros-leyenda-item.porvencer { color: var(--c-porclase-texto); }
+html[data-tema] .cobro-tarjeta.vencido { border-left-color: #873725; }
+html[data-tema] .cobro-tarjeta.vencido .cobro-tarjeta-estado { background: #FBE4DC; color: #873725; }
+html[data-tema="oscuro"] .cobro-tarjeta.vencido { border-left-color: #F68B72; }
+html[data-tema="oscuro"] .cobro-tarjeta.vencido .cobro-tarjeta-estado { background: #432820; color: #FFB9A6; }
+html[data-tema] .cobro-tarjeta.porvencer { border-left-color: var(--c-porclase-texto); }
+html[data-tema] .cobro-tarjeta.porvencer .cobro-tarjeta-estado { background: var(--c-porclase-fondo); color: var(--c-porclase-texto); }

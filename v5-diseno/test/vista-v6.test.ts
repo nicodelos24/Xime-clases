@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
+import { heroDeHoy, bandaHero, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -212,4 +212,21 @@ test('leyenda de estados: lista rotulada con ícono SVG + texto en el orden Por 
   const items = [...html.matchAll(/<li[^>]*><svg[^>]*aria-hidden="true"[^>]*><use href="#i-([a-z-]+)"\/><\/svg>([^<]+)<\/li>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(items, [['por-dar', 'Por dar'], ['dada', 'Dada'], ['cancelar', 'Cancelada']]);
   assert.doesNotMatch(html, /<i /, 'sin las marcas geométricas viejas');
+});
+
+/* --------------------------------------- Hoy: banda de la próxima clase */
+test('banda del hero: mientras queda una «por dar» muestra hora, grupo y chip «Por dar»', () => {
+  const r = resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'programada', 2)], '2026-12-01', 870);
+  assert.deepEqual(bandaHero(r, 870), { hora: '17:30', grupo: 'Grupo B', estado: 'pordar' });
+});
+
+test('banda del hero: con el día cerrado muestra la última del día, ya dada (no ofrece acción)', () => {
+  const r = resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'dada')], '2026-12-01', 1200);
+  assert.deepEqual(bandaHero(r, 1200), { hora: '17:30', grupo: 'Grupo B', estado: 'dada' });
+});
+
+test('banda del hero: sin clases no hay banda y una cancelada no puede ser la que se muestra', () => {
+  assert.equal(bandaHero(resumenHoy([], '2026-12-01', 900), 900), null);
+  const r = resumenHoy([clase('A', 900, 'cancelada')], '2026-12-01', 900);
+  assert.equal(bandaHero(r, 900), null, 'solo canceladas: no hay banda');
 });
