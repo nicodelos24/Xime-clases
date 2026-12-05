@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { Clase } from '../src/clases.ts';
 import { resumenHoy } from '../src/resumen.ts';
-import { heroDeHoy, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
+import { heroDeHoy, bandaHero, estadoDiaMes, gruposDeCobro, vacioAlumnos, vacioClases, vacioCobros, VACIO_HISTORIAL, VACIO_HOY, pendientesDeCobro, ICONO_ESTADO_DIA, marcaEstadoDia, leyendaEstados } from '../src/vista-v6.ts';
 
 const clase = (id: string, minutos: number, estado: Clase['estado'], alumnos = 3): Clase => ({
   id, nombre: `Grupo ${id}`, fecha: '2026-12-01', minutos, duracionMin: 60, estado,
@@ -119,16 +119,13 @@ test('vacío de Alumnos: búsqueda sin resultados ≠ filtros sin resultados, ca
   });
 });
 
-test('vacío de Cobros e Historial: mismo componente, mensaje que dice qué hacer', () => {
-  assert.deepEqual(vacioCobros({ total: 0, filtroActivo: false }), {
-    icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.',
+test('vacío de Cobros e Historial: mismo componente; Cobros va SIN frase (hallazgo 4)', () => {
+  assert.deepEqual(vacioCobros(0), {
+    icono: 'cobros', titulo: 'Todavía no hay cobros', texto: '',
     accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos',
   });
-  assert.deepEqual(vacioCobros({ total: 4, filtroActivo: true }), {
-    icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.',
-    accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos',
-  });
-  assert.equal(vacioCobros({ total: 4, filtroActivo: false }), null);
+  // Sin filtros en Cobros: con datos no hay vacío.
+  assert.equal(vacioCobros(4), null);
   assert.deepEqual(VACIO_HISTORIAL, {
     icono: 'reloj', titulo: 'Todavía no registraste pagos', texto: 'Cuando registres uno, queda acá con su fecha y quién lo cargó.',
     accion: null, etiqueta: null,
@@ -162,16 +159,19 @@ test('los cuatro vacíos comparten la forma del componente y cada uno trae su pr
     VACIO_HOY,
     vacioClases({ esHoy: true }),
     vacioAlumnos({ total: 0, busqueda: '', filtros: 0 }),
-    vacioCobros({ total: 0, filtroActivo: false })!,
+    vacioCobros(0)!,
   ];
   for (const v of todos) {
     assert.deepEqual(Object.keys(v).sort(), ['accion', 'etiqueta', 'icono', 'texto', 'titulo']);
-    assert.ok(v.icono && v.titulo && v.texto, 'ícono, qué falta y qué hacer');
-    // «Qué hacer» siempre está en el texto, haya botón o no.
-    assert.match(v.texto, /\.$/);
+    assert.ok(v.icono && v.titulo, 'ícono y qué falta');
+    // «Qué hacer» siempre está en el texto, haya botón o no… excepto en
+    // Cobros, que va sin frase: la app se entiende sin leer (hallazgo 4).
+    if (v.texto) assert.match(v.texto, /\.$/);
     assert.equal(v.accion === null, v.etiqueta === null);
   }
   assert.deepEqual(todos.map((v) => v.icono), ['hoy', 'agenda', 'persona', 'cobros']);
+  assert.equal(todos[3].texto, '', 'Cobros vacío: título y acción, sin frase');
+  assert.equal(todos[3].accion, 'ir-alumnos');
 });
 
 /* ------------------------- Vuelta 2: pie del hero de Cobros cuenta COBROS */
@@ -212,4 +212,21 @@ test('leyenda de estados: lista rotulada con ícono SVG + texto en el orden Por 
   const items = [...html.matchAll(/<li[^>]*><svg[^>]*aria-hidden="true"[^>]*><use href="#i-([a-z-]+)"\/><\/svg>([^<]+)<\/li>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(items, [['por-dar', 'Por dar'], ['dada', 'Dada'], ['cancelar', 'Cancelada']]);
   assert.doesNotMatch(html, /<i /, 'sin las marcas geométricas viejas');
+});
+
+/* --------------------------------------- Hoy: banda de la próxima clase */
+test('banda del hero: mientras queda una «por dar» muestra hora, grupo y chip «Por dar»', () => {
+  const r = resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'programada', 2)], '2026-12-01', 870);
+  assert.deepEqual(bandaHero(r, 870), { hora: '17:30', grupo: 'Grupo B', estado: 'pordar' });
+});
+
+test('banda del hero: con el día cerrado muestra la última del día, ya dada (no ofrece acción)', () => {
+  const r = resumenHoy([clase('A', 900, 'dada'), clase('B', 1050, 'dada')], '2026-12-01', 1200);
+  assert.deepEqual(bandaHero(r, 1200), { hora: '17:30', grupo: 'Grupo B', estado: 'dada' });
+});
+
+test('banda del hero: sin clases no hay banda y una cancelada no puede ser la que se muestra', () => {
+  assert.equal(bandaHero(resumenHoy([], '2026-12-01', 900), 900), null);
+  const r = resumenHoy([clase('A', 900, 'cancelada')], '2026-12-01', 900);
+  assert.equal(bandaHero(r, 900), null, 'solo canceladas: no hay banda');
 });

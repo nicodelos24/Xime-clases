@@ -1,4 +1,4 @@
-import { lunesDe, sumarDias } from './fechas.js?v=202612040555';
+import { lunesDe, sumarDias } from './fechas.js?v=202612051929';
 const plural = (n, uno, muchos) => (n === 1 ? uno : muchos);
 /** "15:00" a partir de los minutos locales del día (0 = medianoche). */
 function horaDeMinutos(minutos) {

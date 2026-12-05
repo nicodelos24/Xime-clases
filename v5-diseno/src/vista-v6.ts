@@ -20,8 +20,9 @@ export type HeroHoy =
   | { tipo: 'libre'; titulo: string; texto: string; progreso: string };
 
 /**
- * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
- * acción «Marcar como dada»). El progreso del día queda como dato chico.
+ * El hero de Hoy muestra UNA cosa: la próxima clase por dar (o «Día
+ * completo» cuando no queda ninguna), sin acción: el estado de cada clase
+ * lo pone el horario. El progreso del día queda como dato chico (el anillo).
  */
 export function heroDeHoy(r: ResumenHoy, ahoraMinutos?: number): HeroHoy {
   const [dadas, total] = r.anillo;
@@ -48,6 +49,26 @@ export function heroDeHoy(r: ResumenHoy, ahoraMinutos?: number): HeroHoy {
     return { tipo: 'completo', titulo: 'Día completo', texto: `Diste ${dadas} de ${plural(total, 'clase', 'clases')} de hoy.`, progreso };
   }
   return { tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso };
+}
+
+/* ------------------------------------------- Hoy: banda de la próxima clase */
+export type BandaHero = { hora: string; grupo: string; estado: 'pordar' | 'dada' | 'cancelada' } | null;
+
+/**
+ * Contenido de la banda del hero de Hoy: hora, grupo y chip de estado de la
+ * clase que se muestra. Mientras queda una «por dar» es la próxima; cuando ya
+ * no queda ninguna, la última del día (como en la composición publicada); si
+ * el día no tiene clases, no hay banda. No marca nada: el estado es el que
+ * calculó el dominio por horario.
+ */
+export function bandaHero(r: ResumenHoy, ahoraMinutos?: number): BandaHero {
+  const h = heroDeHoy(r, ahoraMinutos);
+  const clase = h.tipo === 'proxima'
+    ? h.clase
+    : [...r.clases].reverse().find((c) => c.estado !== 'cancelada');
+  if (!clase) return null;
+  const estado = clase.estado === 'dada' ? 'dada' : clase.estado === 'cancelada' ? 'cancelada' : 'pordar';
+  return { hora: horaClase(clase), grupo: clase.nombre, estado };
 }
 
 /* ------------------------------------------- Agenda mensual: estado del día */
@@ -100,7 +121,7 @@ export type Vacio = {
   icono: string;
   titulo: string;
   texto: string;
-  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'limpiar-filtro-cobros' | 'ir-agendar' | null;
+  accion: 'nuevo-alumno' | 'limpiar-busqueda' | 'limpiar-filtros' | 'limpiar-todo' | 'ir-alumnos' | 'ir-agendar' | null;
   etiqueta: string | null;
 };
 
@@ -119,13 +140,13 @@ export function vacioAlumnos(e: { total: number; busqueda: string; filtros: numb
   return { icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.', accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros' };
 }
 
-/** Cobros: sin nada que cobrar, o con un filtro que dejó la lista vacía. */
-export function vacioCobros(e: { total: number; filtroActivo: boolean }): Vacio | null {
-  if (e.total === 0) {
-    return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
-  }
-  if (e.filtroActivo) {
-    return { icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.', accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos' };
+/**
+ * Cobros: sin nada que cobrar. Título y acción, sin frase explicativa — la
+ * app se entiende sin leer (hallazgo 4 de la revisión prepublicación).
+ */
+export function vacioCobros(total: number): Vacio | null {
+  if (total === 0) {
+    return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: '', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
   }
   return null;
 }

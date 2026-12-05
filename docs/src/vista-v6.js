@@ -6,12 +6,13 @@
  * de vencimiento ni estados: si algo de eso cambiara, el cambio va en el
  * dominio (src/cobros.ts, src/resumen.ts), no acá. Sin DOM, para probarlo.
  */
-import { finClase } from './clases.js?v=202612040555';
-import { formatoHora } from './reloj.js?v=202612040555';
+import { finClase, horaClase } from './clases.js?v=202612051929';
+import { formatoHora } from './reloj.js?v=202612051929';
 const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 /**
- * El hero de Hoy muestra UNA cosa: la próxima clase por dar (con su única
- * acción «Marcar como dada»). El progreso del día queda como dato chico.
+ * El hero de Hoy muestra UNA cosa: la próxima clase por dar (o «Día
+ * completo» cuando no queda ninguna), sin acción: el estado de cada clase
+ * lo pone el horario. El progreso del día queda como dato chico (el anillo).
  */
 export function heroDeHoy(r, ahoraMinutos) {
     const [dadas, total] = r.anillo;
@@ -38,6 +39,23 @@ export function heroDeHoy(r, ahoraMinutos) {
         return { tipo: 'completo', titulo: 'Día completo', texto: `Diste ${dadas} de ${plural(total, 'clase', 'clases')} de hoy.`, progreso };
     }
     return { tipo: 'libre', titulo: 'Sin clases hoy', texto: 'Cuando agendes una, aparece acá.', progreso };
+}
+/**
+ * Contenido de la banda del hero de Hoy: hora, grupo y chip de estado de la
+ * clase que se muestra. Mientras queda una «por dar» es la próxima; cuando ya
+ * no queda ninguna, la última del día (como en la composición publicada); si
+ * el día no tiene clases, no hay banda. No marca nada: el estado es el que
+ * calculó el dominio por horario.
+ */
+export function bandaHero(r, ahoraMinutos) {
+    const h = heroDeHoy(r, ahoraMinutos);
+    const clase = h.tipo === 'proxima'
+        ? h.clase
+        : [...r.clases].reverse().find((c) => c.estado !== 'cancelada');
+    if (!clase)
+        return null;
+    const estado = clase.estado === 'dada' ? 'dada' : clase.estado === 'cancelada' ? 'cancelada' : 'pordar';
+    return { hora: horaClase(clase), grupo: clase.nombre, estado };
 }
 /**
  * Estado de un día del calendario (misma regla que v5: si hay alguna
@@ -94,13 +112,13 @@ export function vacioAlumnos(e) {
     }
     return { icono: 'buscar', titulo: 'Ningún alumno con estos filtros', texto: 'Probá con menos filtros o con otra combinación.', accion: 'limpiar-filtros', etiqueta: 'Limpiar filtros' };
 }
-/** Cobros: sin nada que cobrar, o con un filtro que dejó la lista vacía. */
-export function vacioCobros(e) {
-    if (e.total === 0) {
-        return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: 'Aparecen cuando cargues alumnos con su tarifa.', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
-    }
-    if (e.filtroActivo) {
-        return { icono: 'buscar', titulo: 'Ningún cobro con este filtro', texto: 'Probá con «Todos» para ver la lista completa.', accion: 'limpiar-filtro-cobros', etiqueta: 'Ver todos' };
+/**
+ * Cobros: sin nada que cobrar. Título y acción, sin frase explicativa — la
+ * app se entiende sin leer (hallazgo 4 de la revisión prepublicación).
+ */
+export function vacioCobros(total) {
+    if (total === 0) {
+        return { icono: 'cobros', titulo: 'Todavía no hay cobros', texto: '', accion: 'ir-alumnos', etiqueta: 'Ir a Alumnos' };
     }
     return null;
 }

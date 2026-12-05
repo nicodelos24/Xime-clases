@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { anularPago, corregirFechaPago, registrarPago, resumenCobros, vencimientoDelMes, filtrarCobros, ordenarCobros, cobrosIndividuales, type EstadoCobro, type OrdenCobro, type PagoNuevo } from '../src/cobros.ts';
+import { anularPago, corregirFechaPago, registrarPago, resumenCobros, vencimientoDelMes, ordenarCobros, cobrosIndividuales, type OrdenCobro, type PagoNuevo } from '../src/cobros.ts';
 import { alumnosCobrosDemo, datosDemo } from '../src/demo.ts';
 import { hoyLocal, relojFalso } from '../src/reloj.ts';
 import { almacenLocalStorage, almacenMemoria, RepositorioClases, VERSION_ESTADO } from '../src/repositorio.ts';
@@ -19,6 +19,9 @@ function verificarTotales(r: ReturnType<typeof resumenCobros>) {
   const cobrable = r.filas.reduce((total, f) => total + (f.pago || f.dias > 0 ? 0 : f.alumno.montoUYU), 0);
   assert.equal(r.porCobrar, cobrable);
   assert.equal(r.vencenHoy.length, r.filas.filter((f) => !f.pago && f.dias === 0).length);
+  // Desglose por estado del período: los tres montos salen de las mismas filas.
+  assert.equal(r.vencido, r.filas.reduce((total, f) => total + (f.pago || f.dias >= 0 ? 0 : f.alumno.montoUYU), 0));
+  assert.equal(r.venceHoy, r.filas.reduce((total, f) => total + (f.pago || f.dias !== 0 ? 0 : f.alumno.montoUYU), 0));
 }
 
 test('registro, anulación y segundo registro conservan importe y actores del original', () => {
@@ -236,27 +239,16 @@ const datos: FilaPrueba[] = [
   fila(3, 'Diego pronto'), fila(9, 'Eva lejos'), fila(0, 'Zuni pagada', true),
 ];
 
-test('filtro Cobros: todos devuelve todo; deben = vencidos+hoy+por vencer (7 días)', () => {
-  assert.equal(filtrarCobros(datos, 'todos' as EstadoCobro).length, 6);
-  const deben = filtrarCobros(datos, 'deben' as EstadoCobro);
-  assert.deepEqual(deben.map((f) => f.alumno.nombre), ['Carla vencida', 'Beto ayer', 'Ana hoy', 'Diego pronto']);
-  assert.ok(filtrarCobros(datos, 'deben' as EstadoCobro).every((f) => !f.pago), 'pagadas fuera');
-  const vencido = filtrarCobros(datos, 'vencido' as EstadoCobro);
-  assert.deepEqual(vencido.map((f) => f.dias), [-13, -1]);
-  const porvencer = filtrarCobros(datos, 'porvencer' as EstadoCobro);
-  assert.deepEqual(porvencer.map((f) => f.dias), [0, 3]);
-  const pagado = filtrarCobros(datos, 'pagado' as EstadoCobro);
-  assert.deepEqual(pagado.map((f) => f.alumno.nombre), ['Zuni pagada']);
-  // Con diasAviso 0, «por vencer» es solo lo que vence hoy.
-  assert.deepEqual(filtrarCobros(datos, 'porvencer' as EstadoCobro, 0).map((f) => f.dias), [0]);
+test('orden Cobros no muta la lista original', () => {
+  const original = [...datos];
+  ordenarCobros(datos, 'alumno' as OrdenCobro);
+  ordenarCobros(datos, 'vencimiento' as OrdenCobro);
+  assert.deepEqual(datos, original);
 });
 
-test('filtro Cobros no muta la lista original y «deben» con aviso 7 coincide con la ventana de la campana', () => {
-  const original = [...datos];
-  filtrarCobros(datos, 'deben' as EstadoCobro);
-  filtrarCobros(datos, 'vencido' as EstadoCobro);
-  ordenarCobros(datos, 'alumno' as OrdenCobro);
-  assert.deepEqual(datos, original);
+test('orden Cobros: vencidos primero y luego por días de vencimiento', () => {
+  const ordenado = ordenarCobros(datos, 'vencimiento' as OrdenCobro);
+  assert.deepEqual(ordenado.map((f) => f.dias), [-1, -13, 0, 0, 3, 9]);
 });
 
 test('forma de pago define la deuda: por clase no genera mensualidad y viceversa', () => {
